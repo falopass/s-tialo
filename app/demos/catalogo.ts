@@ -1509,12 +1509,6 @@ const BLITZ: Blitz[] = [
     city: 'Talcahuano',
   },
   {
-    slug: 'marco-molina-repuestos',
-    name: 'Marco Molina Repuestos',
-    rubro: 'Tienda de repuestos automotrices',
-    city: 'Linares',
-  },
-  {
     slug: 'freeride-sport-talca',
     name: 'Freeride Sport Talca',
     rubro: 'Tienda de motocicletas',
@@ -3913,7 +3907,6 @@ const BLITZ: Blitz[] = [
   { slug: 'sur-salud-puerto-montt', name: 'Sur Salud', rubro: 'Clínica dental', city: 'Puerto Montt' },
   { slug: 'jesica-munoz-peluqueria-puerto-montt', name: 'Jesica Peluquería', rubro: 'Peluquería y centro de estética', city: 'Puerto Montt' },
   { slug: 'quincho-de-don-pancho-osorno', name: 'Quincho de Don Pancho', rubro: 'Quincho y centro de eventos', city: 'Osorno' },
-  { slug: 'ferreteria-el-gaucho-nunez-valdivia', name: 'Ferretería El Gaucho Núñez', rubro: 'Ferretería', city: 'Valdivia' },
   { slug: 'cabanas-loft-angelmo-puerto-montt', name: 'Cabañas Loft Angelmó', rubro: 'Cabañas', city: 'Puerto Montt' },
   { slug: 'impresiones-digitales-serfocomp-concepcion', name: 'Serfocomp', rubro: 'Imprenta digital', city: 'Concepción' },
   { slug: 'cvm-mecanicos-a-domicilio-osorno', name: 'CVM Mecánicos a Domicilio', rubro: 'Taller mecánico', city: 'Osorno' },
