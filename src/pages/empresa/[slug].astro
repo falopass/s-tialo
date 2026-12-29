@@ -2,11 +2,14 @@
 import { env } from "cloudflare:workers";
 import Base from "../../layouts/Base.astro";
 import Clics from "../../components/Clics.astro";
-import Empresas from "../../components/Empresas.astro";
+import Muro from "../../components/Muro.astro";
+import Plancha from "../../components/Plancha.astro";
+import Timbre from "../../components/Timbre.astro";
 import { SITE } from "../../config.ts";
 import { cercanas, ficha, leer, type Empresa, type Resumen } from "../../lib/empresas.ts";
-import { comunaPorCut, regionPorId, rubroPorSlug, rutaComuna, rutaRegion, rutaRubroComuna } from "../../lib/lugares.ts";
-import { CACHE_DIRECTORIO, capital, descripcion, enlaceTelefono, enlaceWhatsApp, fechaLarga, resumenOg, telefonoLegible, titulo, urlSegura } from "../../lib/textos.ts";
+import { comunaPorCut, regionPorId, rubroPorSlug, rutaComuna, rutaRegion, rutaRubro, rutaRubroComuna } from "../../lib/lugares.ts";
+import { tinta } from "../../lib/plancha.ts";
+import { CACHE_DIRECTORIO, capital, descripcion, enlaceTelefono, enlaceWhatsApp, fechaLarga, resumenOg, telefonoCorto, telefonoLegible, titulo, urlSegura } from "../../lib/textos.ts";
 
 const slug = Astro.params.slug ?? "";
 if (!/^[a-z0-9-]{1,160}$/.test(slug)) return Astro.rewrite("/404/");
@@ -70,6 +73,22 @@ const ld = {
   ...(instagram || facebook ? { sameAs: [instagram, facebook].filter(Boolean) } : {}),
 };
 
+// El botón rojo llama; sin teléfono, escribe por WhatsApp, y sin ninguno lleva al mapa.
+const boton = e.telefono
+  ? { texto: `Llamar al ${telefonoCorto(e.telefono)}`, href: enlaceTelefono(e.telefono), clic: "tel" }
+  : e.whatsapp
+    ? { texto: "Escribir por WhatsApp", href: enlaceWhatsApp(e.whatsapp), clic: "wa" }
+    : { texto: "Cómo llegar", href: mapa, clic: "mapa" };
+const usuario = instagram && /^https?:\/\/(?:www\.)?instagram\.com\/([\w.]+)\/?(?:\?|$)/.exec(instagram)?.[1];
+const mismaComuna = otras.every((o) => o.cut === e.cut);
+const relacionados = otras.map((o) => ({
+  nombre: o.nombre,
+  href: `/empresa/${o.slug}/`,
+  tinta: tinta(o.slug),
+  tam: "g2",
+  nota: o.cut === e.cut ? undefined : comunaPorCut.get(o.cut)?.nombre,
+}));
+
 Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
 ---
 <Base
@@ -78,36 +97,59 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
   ogDescripcion={resumenOg(`${capital(rubro.singular)} en ${comuna.nombre}: datos de contacto y cómo llegar.`)}
   ruta={`/empresa/${e.slug}/`}
   robots={e.completa ? "index, follow" : "noindex, follow"}
-  migas={[{ nombre: "Directorio", href: "/directorio/" }, { nombre: `${rubro.nombre} en ${comuna.nombre}`, href: rutaRubroComuna(rubro, comuna) }, { nombre: e.nombre }]}
+  migas={[{ nombre: rubro.nombre, href: rutaRubro(rubro) }, { nombre: comuna.nombre, href: rutaRubroComuna(rubro, comuna) }]}
   ld={[ld]}
+  pintura="empresa"
 >
-  <div class="marco">
-    <h1>{e.nombre}</h1>
-    <p>{e.detalle ?? capital(rubro.singular)} en <a href={rutaComuna(comuna)}>{comuna.nombre}</a>, <a href={rutaRegion(region)}>{region.nombre}</a></p>
-    <dl>
-      <dt>Rubro</dt>
-      <dd><a href={rutaRubroComuna(rubro, comuna)}>{rubro.nombre} en {comuna.nombre}</a></dd>
-      {e.direccion && (<Fragment><dt>Dirección</dt><dd>{e.direccion}, {comuna.nombre}</dd></Fragment>)}
-      {e.telefono && (<Fragment><dt>Teléfono</dt><dd><a class="cifra" href={enlaceTelefono(e.telefono)} data-clic="tel" data-slug={e.slug}>{telefonoLegible(e.telefono)}</a></dd></Fragment>)}
-      {e.whatsapp && (<Fragment><dt>WhatsApp</dt><dd><a class="cifra" href={enlaceWhatsApp(e.whatsapp)} data-clic="wa" data-slug={e.slug} target="_blank" rel="noopener noreferrer">{telefonoLegible(e.whatsapp)}</a></dd></Fragment>)}
-      {e.horario && (<Fragment><dt>Horario</dt><dd class="pre">{e.horario}</dd></Fragment>)}
-      {web && (<Fragment><dt>Sitio web</dt><dd><a href={web} data-clic="web" data-slug={e.slug} target="_blank" rel="noopener noreferrer nofollow">{new URL(web).hostname.replace(/^www\./, "")}</a></dd></Fragment>)}
-      {instagram && (<Fragment><dt>Instagram</dt><dd><a href={instagram} data-clic="ig" data-slug={e.slug} target="_blank" rel="noopener noreferrer nofollow">Ver Instagram</a></dd></Fragment>)}
-      {facebook && (<Fragment><dt>Facebook</dt><dd><a href={facebook} data-clic="fb" data-slug={e.slug} target="_blank" rel="noopener noreferrer nofollow">Ver Facebook</a></dd></Fragment>)}
-    </dl>
-    <p><a class="boton timbre" href={mapa} data-clic="mapa" data-slug={e.slug} target="_blank" rel="noopener noreferrer">Cómo llegar</a></p>
-    {demo && <p><a href={demo}>Ver su página de muestra</a></p>}
-    <p>
-      Fuente: {fuente ? <a href={fuente} target="_blank" rel="noopener noreferrer nofollow">{FUENTES[e.fuente_tipo] ?? "Fuente pública"}</a> : (FUENTES[e.fuente_tipo] ?? "Fuente pública")}.
-      Leído el {leido}.
-    </p>
-    <p><a href={`/publicar-empresa/?empresa=${e.slug}&tipo=correccion`}>¿Ves un error o es tu negocio? Corrige o reclama esta ficha</a></p>
-    {otras.length > 0 && (
-      <section>
-        <h2>{rubro.nombre} cerca</h2>
-        <Empresas empresas={otras} />
-      </section>
-    )}
+  <div class="ancho">
+    <div class="ficha">
+      <Plancha colgada tinta={tinta(e.slug)} nombre={e.nombre} encabezado bajada={`${e.detalle ?? capital(rubro.singular)} en ${comuna.nombre}`} />
+      <div class="llama">
+        {e.telefono && <h2>Toca el timbre</h2>}
+        <Timbre lleno href={boton.href} externo={boton.clic !== "tel"} data-clic={boton.clic} data-slug={e.slug}>{boton.texto}</Timbre>
+        <div class="acciones">
+          {e.whatsapp && boton.clic !== "wa" && <a class="boton" href={enlaceWhatsApp(e.whatsapp)} data-clic="wa" data-slug={e.slug} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+          {boton.clic !== "mapa" && <a class="boton" href={mapa} data-clic="mapa" data-slug={e.slug} target="_blank" rel="noopener noreferrer">Cómo llegar</a>}
+          {e.telefono && <button type="button" class="boton" data-copia={telefonoLegible(e.telefono)} hidden>Copiar teléfono</button>}
+        </div>
+      </div>
+      <div class="fierro">
+        <img src="/img/timbre-recorte.webp" alt="" width="286" height="1000" loading="lazy" />
+      </div>
+      <div>
+        <dl>
+          <div><dt>Comuna</dt><dd><a href={rutaComuna(comuna)}>{comuna.nombre}</a>, <a href={rutaRegion(region)}>{region.nombre}</a></dd></div>
+          {e.direccion && <div><dt>Dirección</dt><dd>{e.direccion}, {comuna.nombre}</dd></div>}
+          {e.horario && <div><dt>Horario</dt><dd class="pre">{e.horario}</dd></div>}
+          {web && <div><dt>Sitio web</dt><dd><a href={web} data-clic="web" data-slug={e.slug} target="_blank" rel="noopener noreferrer nofollow">{new URL(web).hostname.replace(/^www\./, "")}</a></dd></div>}
+          {instagram && <div><dt>Instagram</dt><dd><a href={instagram} data-clic="ig" data-slug={e.slug} target="_blank" rel="noopener noreferrer nofollow">{usuario ? `@${usuario}` : "Ver Instagram"}</a></dd></div>}
+          {facebook && <div><dt>Facebook</dt><dd><a href={facebook} data-clic="fb" data-slug={e.slug} target="_blank" rel="noopener noreferrer nofollow">Ver Facebook</a></dd></div>}
+          {demo && <div><dt>Su página</dt><dd><a href={demo}>Ver su página de muestra</a></dd></div>}
+        </dl>
+        <p class="fuente">
+          Fuente: {fuente ? <a href={fuente} target="_blank" rel="noopener noreferrer nofollow">{FUENTES[e.fuente_tipo] ?? "Fuente pública"}</a> : (FUENTES[e.fuente_tipo] ?? "Fuente pública")}.
+          Leído el {leido}. <a href={`/publicar-empresa/?empresa=${e.slug}&tipo=correccion`}>¿Ves un error o es tu negocio? Corrige o reclama esta ficha</a>
+        </p>
+      </div>
+    </div>
   </div>
+  {relacionados.length > 0 && (
+    <section class="muro">
+      <div class="ancho">
+        <h2>Más {rubro.nombre.toLocaleLowerCase("es")} en {comuna.nombre}{mismaComuna ? "" : " y alrededores"}</h2>
+        <Muro items={relacionados} />
+      </div>
+    </section>
+  )}
   <Clics />
+  <script>
+    const boton = document.querySelector<HTMLButtonElement>("[data-copia]");
+    if (boton && navigator.clipboard) {
+      boton.hidden = false;
+      boton.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(boton.dataset.copia ?? "");
+        boton.textContent = "Teléfono copiado";
+      });
+    }
+  </script>
 </Base>

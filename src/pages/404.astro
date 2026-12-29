@@ -1,14 +1,17 @@
 ---
 import Base from "../layouts/Base.astro";
 import Buscar from "../components/Buscar.astro";
+import Plancha from "../components/Plancha.astro";
 
 Astro.response.status = 404;
 Astro.response.headers.set("cache-control", "no-store");
 ---
-<Base titulo="Página no encontrada | Sitiazo" descripcion="Esta dirección no existe. Busca en el directorio de empresas y servicios de Chile." ruta="/404/" robots="noindex, follow" pintura="gris">
-  <div class="marco">
+<Base titulo="Página no encontrada | Sitiazo" descripcion="Esta dirección no existe. Busca en el directorio de empresas y servicios de Chile." ruta="/404/" robots="noindex, follow" pintura="taller">
+  <div class="ancho tope">
+    <div class="transito"><Plancha colgada tinta="t-amarillo" nombre="En tránsito" /></div>
     <h1>Esta página no existe.</h1>
     <Buscar />
     <p><a href="/">Volver al inicio</a> · <a href="/directorio/">Ver el directorio</a></p>
   </div>
+  <img class="paradero" src="/img/paradero-recorte.webp" alt="" width="1000" height="599" loading="lazy" />
 </Base>

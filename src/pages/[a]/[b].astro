@@ -5,9 +5,14 @@
  */
 import { env } from "cloudflare:workers";
 import Base from "../../layouts/Base.astro";
-import Empresas from "../../components/Empresas.astro";
+import Filtros from "../../components/Filtros.astro";
+import Negocio from "../../components/Negocio.astro";
 import Paginacion from "../../components/Paginacion.astro";
-import { conteosDeLugar, conteosEn, type Conteo } from "../../lib/conteos.ts";
+import Parabrisas from "../../components/Parabrisas.astro";
+import Plancha from "../../components/Plancha.astro";
+import Recorrido from "../../components/Recorrido.astro";
+import Timbre from "../../components/Timbre.astro";
+import { conteosDeLugar, conteosDeRubro, conteosEn, type Conteo } from "../../lib/conteos.ts";
 import { deComuna, delRubroEnComuna, leer, POR_PAGINA, type Resumen } from "../../lib/empresas.ts";
 import { comunaPorCut, comunaPorSlug, regionPorId, regionPorSlug, rubroPorSlug, rutaComuna, rutaRegion, rutaRubro, rutaRubroComuna } from "../../lib/lugares.ts";
 import { CACHE_DIRECTORIO, descripcion, listaLd, negocios, numero, paginaPedida, resumenOg, titulo } from "../../lib/textos.ts";
@@ -24,7 +29,7 @@ const cuts = vecinas.map((v) => v.cut);
 const datos = await leer(
   env.DB,
   rubro
-    ? [conteosEn(env.DB, rubro.slug, [comuna.cut, ...cuts, "cl"]), delRubroEnComuna(env.DB, rubro.slug, comuna.cut, pagina)]
+    ? [conteosDeRubro(env.DB, rubro.slug), delRubroEnComuna(env.DB, rubro.slug, comuna.cut, pagina)]
     : [conteosDeLugar(env.DB, comuna.cut), deComuna(env.DB, comuna.cut, pagina), conteosEn(env.DB, "*", cuts)],
 );
 if (!datos) return Astro.rewrite("/sin-datos/");
@@ -36,10 +41,21 @@ const propio = conteos.find((c) => (rubro ? c.lugar === comuna.cut : c.rubro ===
 const total = propio?.n ?? 0;
 if (total && pagina > 1 && !empresas.length) return Astro.rewrite("/404/");
 
+const cuantos = new Map(enVecinas.map((c) => [c.lugar, c.n]));
 const cercanas = vecinas.flatMap((v) => {
-  const n = enVecinas.find((c) => c.lugar === v.cut)?.n;
+  const n = cuantos.get(v.cut);
   return n ? [{ comuna: v, n }] : [];
 });
+// Las planchas chicas del letrero: primero las vecinas y después las que más tienen.
+const otras = rubro
+  ? conteos
+      .flatMap((c) => {
+        const otra = c.lugar === comuna.cut ? undefined : comunaPorCut.get(c.lugar);
+        return otra ? [{ comuna: otra, n: c.n }] : [];
+      })
+      .sort((x, y) => Number(comuna.vecinas.includes(y.comuna.cut)) - Number(comuna.vecinas.includes(x.comuna.cut)) || y.n - x.n)
+      .slice(0, 8)
+  : [];
 const rubrosAqui = rubro
   ? []
   : conteos
@@ -80,44 +96,78 @@ Astro.response.headers.set("cache-control", total ? CACHE_DIRECTORIO : "no-store
   robots={indexable ? "index, follow" : "noindex, follow"}
   migas={total ? migas : []}
   ld={total ? [listaLd(empresas.map((e) => ({ nombre: e.nombre, ruta: `/empresa/${e.slug}/` })), (pagina - 1) * POR_PAGINA)] : []}
-  pintura={rubro ? "naranjo" : "crema"}
+  pintura={rubro ? "listado" : "lugar"}
+  marco={Boolean(rubro)}
 >
-  <div class="marco">
-    <h1>{h1}</h1>
-    {total ? (
-      <p>{negocios(total)}.</p>
-    ) : (
-      <p>Todavía no hay negocios de este tipo en el directorio para {comuna.nombre}. <a href="/publicar-empresa/">Publica el tuyo</a></p>
-    )}
-    {rubrosAqui.length > 0 && (
-      <section>
-        <h2>Rubros</h2>
-        <ul class="columnas-lista">
-          {rubrosAqui.map((x) => <li><a href={rutaRubroComuna(x.rubro, comuna)}>{x.rubro.nombre}</a> <span class="cifra">{numero(x.n)}</span></li>)}
-        </ul>
-      </section>
-    )}
-    {total > 0 && (
-      <section>
-        <h2>Negocios</h2>
-        <Empresas empresas={empresas} />
-        <Paginacion ruta={ruta} pagina={pagina} total={total} />
-        {rubro && total >= 5 && <p><a href={`/top/${rubro.slug}/${comuna.slug}/`}>{h1}: fichas completas primero</a></p>}
-      </section>
-    )}
-    {cercanas.length > 0 && (
-      <section>
-        <h2>Comunas vecinas que también tienen</h2>
-        <ul class="columnas-lista">
-          {cercanas.map((x) => <li><a href={rubro ? rutaRubroComuna(rubro, x.comuna) : rutaComuna(x.comuna)}>{x.comuna.nombre}</a> <span class="cifra">{numero(x.n)}</span></li>)}
-        </ul>
-      </section>
-    )}
-    {!total && (
+  {rubro ? (
+    <Fragment>
+      <div class="ancho tope">
+        <Parabrisas>
+          <h1><Plancha etiqueta="span" colgada class="rubro" nombre={rubro.nombre} /><span class="sr"> en </span><Plancha etiqueta="span" colgada class="comuna" tinta="t-rojo" nombre={comuna.nombre} /></h1>
+          {total > 0 && (
+            <Plancha colgada class="numero" tinta="t-amarillo"><b>{numero(total)}</b><small>{total === 1 ? "negocio" : "negocios"}</small></Plancha>
+          )}
+          {otras.length > 0 && (
+            <div class="pasa">
+              <p>{total ? "También hay en" : "Sí hay en"}</p>
+              <ul>{otras.map((x) => <li><a class="chica" href={rutaRubroComuna(rubro, x.comuna)}>{x.comuna.nombre} <b>{numero(x.n)}</b></a></li>)}</ul>
+            </div>
+          )}
+        </Parabrisas>
+      </div>
+      {total > 0 && (
+        <div class="ancho bajo-letrero">
+          <Filtros />
+          <ul class="negocios">
+            {empresas.map((e) => <Negocio negocio={e} />)}
+          </ul>
+          <Paginacion ruta={ruta} pagina={pagina} total={total} />
+          {total >= 5 && <p class="despues"><a href={`/top/${rubro.slug}/${comuna.slug}/`}>{h1}: fichas completas primero</a></p>}
+        </div>
+      )}
+    </Fragment>
+  ) : (
+    <Fragment>
+      <div class="ancho tope">
+        <h1>{h1}</h1>
+        {total > 0 && <p>{negocios(total)}.</p>}
+        {rubrosAqui.length > 0 && <Recorrido paradas={rubrosAqui.map((x) => ({ nombre: x.rubro.nombre, n: x.n, href: rutaRubroComuna(x.rubro, comuna) }))} />}
+      </div>
+      {total > 0 && (
+        <div class="ancho bajo-letrero">
+          <h2>Negocios</h2>
+          <ul class="negocios">
+            {empresas.map((e) => <Negocio negocio={e} />)}
+          </ul>
+          <Paginacion ruta={ruta} pagina={pagina} total={total} />
+        </div>
+      )}
+    </Fragment>
+  )}
+
+  {!total && (
+    <div class="ancho bloque">
+      <p class="medida">Todavía no hay negocios de este tipo en el directorio para {comuna.nombre}.</p>
+      <div class="falta">
+        <div class="falta-plancha">
+          <img src="/img/plancha-recorte.webp" alt="" width="1000" height="462" loading="lazy" />
+          <p class="pinta">Falta tu negocio</p>
+        </div>
+        <Timbre href="/publicar-empresa/">Publicar mi empresa</Timbre>
+      </div>
       <p>
         {rubro && conteos.some((c) => c.lugar === "cl") && <Fragment><a href={rutaRubro(rubro)}>{rubro.nombre} en todo Chile</a> · </Fragment>}
         <a href="/directorio/">Ver el directorio</a>
       </p>
-    )}
-  </div>
+    </div>
+  )}
+
+  {cercanas.length > 0 && (!rubro || !total) && (
+    <div class="ancho bloque">
+      <h2>Comunas vecinas que también tienen</h2>
+      <ul class="acciones">
+        {cercanas.map((x) => <li><a class="chica" href={rubro ? rutaRubroComuna(rubro, x.comuna) : rutaComuna(x.comuna)}>{x.comuna.nombre} <b>{numero(x.n)}</b></a></li>)}
+      </ul>
+    </div>
+  )}
 </Base>

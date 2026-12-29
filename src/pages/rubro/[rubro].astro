@@ -1,22 +1,26 @@
 ---
 import { env } from "cloudflare:workers";
 import Base from "../../layouts/Base.astro";
-import Empresas from "../../components/Empresas.astro";
-import Paginacion from "../../components/Paginacion.astro";
-import { conteosDeRubro, type Conteo } from "../../lib/conteos.ts";
-import { delRubro, leer, POR_PAGINA, type Resumen } from "../../lib/empresas.ts";
+import Negocio from "../../components/Negocio.astro";
+import Plancha from "../../components/Plancha.astro";
+import { comunasConMas, conteosDeRubro, type Conteo } from "../../lib/conteos.ts";
+import { destacadas, leer, POR_PAGINA, type Resumen } from "../../lib/empresas.ts";
 import { comunaPorCut, rubroPorSlug, rutaRubro, rutaRubroComuna } from "../../lib/lugares.ts";
-import { CACHE_DIRECTORIO, descripcion, listaLd, negocios, numero, paginaPedida, plural, resumenOg, titulo } from "../../lib/textos.ts";
+import { CACHE_DIRECTORIO, descripcion, listaLd, negocios, numero, plural, resumenOg, titulo } from "../../lib/textos.ts";
 
 const rubro = rubroPorSlug.get(Astro.params.rubro ?? "");
 if (!rubro) return Astro.rewrite("/404/");
-const pagina = paginaPedida(Astro.url);
-const datos = await leer(env.DB, [conteosDeRubro(env.DB, rubro.slug), delRubro(env.DB, rubro.slug, pagina)]);
+const datos = await leer(env.DB, [conteosDeRubro(env.DB, rubro.slug)]);
 if (!datos) return Astro.rewrite("/sin-datos/");
-const [conteos, empresas] = datos as [Conteo[], Resumen[]];
+const conteos = datos[0] as Conteo[];
 
 const total = conteos.find((c) => c.lugar === "cl")?.n ?? 0;
-if (!total || (pagina > 1 && !empresas.length)) return Astro.rewrite("/404/");
+const { cuts, soloCompletas } = comunasConMas(conteos, 10, POR_PAGINA);
+if (!total || !cuts.length) return Astro.rewrite("/404/");
+const lista = await leer(env.DB, [destacadas(env.DB, rubro.slug, cuts, soloCompletas, POR_PAGINA)]);
+if (!lista) return Astro.rewrite("/sin-datos/");
+const empresas = lista[0] as Resumen[];
+
 const comunas = conteos
   .flatMap((c) => {
     const comuna = comunaPorCut.get(c.lugar);
@@ -26,7 +30,7 @@ const comunas = conteos
 
 const ruta = rutaRubro(rubro);
 const h1 = `${rubro.nombre} en Chile`;
-const desc = descripcion(`${rubro.nombre} en Chile: ${negocios(total)} en ${plural(comunas.length, "comuna", "comunas")}${pagina > 1 ? `, página ${pagina}` : ""}.`, [
+const desc = descripcion(`${rubro.nombre} en Chile: ${negocios(total)} en ${plural(comunas.length, "comuna", "comunas")}.`, [
   "Teléfono, WhatsApp y dirección cuando el dato existe.",
   "Elige tu comuna y habla directo con el negocio.",
   "Cada ficha dice de dónde salió y cuándo se leyó.",
@@ -37,25 +41,47 @@ const desc = descripcion(`${rubro.nombre} en Chile: ${negocios(total)} en ${plur
 Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
 ---
 <Base
-  titulo={titulo(pagina > 1 ? `${h1}, página ${pagina}` : h1)}
+  titulo={titulo(h1)}
   descripcion={desc}
   ogDescripcion={resumenOg(`${rubro.nombre} por comuna, con teléfono y dirección.`)}
-  ruta={pagina > 1 ? `${ruta}?p=${pagina}` : ruta}
-  robots={total >= 5 && pagina === 1 ? "index, follow" : "noindex, follow"}
+  ruta={ruta}
+  robots={total >= 5 ? "index, follow" : "noindex, follow"}
   migas={[{ nombre: "Directorio", href: "/directorio/" }, { nombre: rubro.nombre }]}
-  ld={[listaLd(empresas.map((e) => ({ nombre: e.nombre, ruta: `/empresa/${e.slug}/` })), (pagina - 1) * POR_PAGINA)]}
-  pintura="amarillo"
+  ld={[listaLd(empresas.map((e) => ({ nombre: e.nombre, ruta: `/empresa/${e.slug}/` })))]}
+  pintura="rubro"
 >
-  <div class="marco">
-    <h1>{h1}</h1>
+  <div class="ancho tope">
+    <div class="tablon">
+      <Plancha colgada nombre={rubro.nombre} encabezado sufijo=" en Chile" />
+      <Plancha colgada class="numero" tinta="t-amarillo"><b>{numero(total)}</b><small>{total === 1 ? "negocio" : "negocios"}</small></Plancha>
+    </div>
     <p>{negocios(total)} en {plural(comunas.length, "comuna", "comunas")}.</p>
-    <h2>Comunas</h2>
-    <ul class="columnas-lista">
-      {comunas.map(({ comuna, n }) => <li><a href={rutaRubroComuna(rubro, comuna)}>{comuna.nombre}</a> <span class="cifra">{numero(n)}</span></li>)}
+    {comunas.length > 12 && <label class="campo medida" hidden>Busca tu comuna<input type="search" data-comunas autocomplete="off" /></label>}
+    <ul class="acciones">
+      {comunas.map(({ comuna, n }) => <li><a class="chica" href={rutaRubroComuna(rubro, comuna)}>{comuna.nombre} <b>{numero(n)}</b></a></li>)}
     </ul>
-    <h2>Negocios</h2>
-    <Empresas empresas={empresas} />
-    <Paginacion ruta={ruta} pagina={pagina} total={total} />
-    {total >= 5 && <p><a href={`/top/${rubro.slug}/`}>{rubro.nombre}: fichas completas primero</a></p>}
   </div>
+  <div class="ancho bajo-letrero">
+    {total > empresas.length && <p>Aquí van {numero(empresas.length)} de {numero(total)}. Elige tu comuna para ver el resto.</p>}
+    <ul class="negocios">
+      {empresas.map((e) => <Negocio negocio={e} conComuna />)}
+    </ul>
+    {total >= 5 && <p class="despues"><a href={`/top/${rubro.slug}/`}>{rubro.nombre}: fichas completas primero</a></p>}
+  </div>
+  <script>
+    import { normalizar } from "../../lib/textos.ts";
+
+    const campo = document.querySelector<HTMLInputElement>("[data-comunas]");
+    if (campo) {
+      const filas = [...document.querySelectorAll<HTMLElement>(".tope .acciones li")].map((fila) => ({ fila, texto: normalizar(fila.textContent ?? "") }));
+      const etiqueta = campo.closest("label");
+      if (etiqueta) etiqueta.hidden = false;
+      const filtra = () => {
+        const q = normalizar(campo.value.trim());
+        for (const { fila, texto } of filas) fila.hidden = !texto.includes(q);
+      };
+      campo.addEventListener("input", filtra);
+      filtra();
+    }
+  </script>
 </Base>

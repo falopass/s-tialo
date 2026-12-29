@@ -2,9 +2,9 @@
 /** /top/<rubro>/ y /top/<rubro>/<comuna>/: ordena por ficha completa y lo dice. Sin indexar por ahora. */
 import { env } from "cloudflare:workers";
 import Base from "../../../layouts/Base.astro";
-import Empresas from "../../../components/Empresas.astro";
-import { conteosEn, type Conteo } from "../../../lib/conteos.ts";
-import { enOrden, leer, type Resumen } from "../../../lib/empresas.ts";
+import Negocio from "../../../components/Negocio.astro";
+import { comunasConMas, conteosDeRubro, conteosEn, type Conteo } from "../../../lib/conteos.ts";
+import { destacadas, enOrden, leer, type Resumen } from "../../../lib/empresas.ts";
 import { comunaPorSlug, rubroPorSlug, rutaRubro, rutaRubroComuna } from "../../../lib/lugares.ts";
 import { CACHE_DIRECTORIO, descripcion, listaLd, negocios, resumenOg, titulo } from "../../../lib/textos.ts";
 
@@ -12,20 +12,29 @@ const rubro = rubroPorSlug.get(Astro.params.rubro ?? "");
 const pedida = Astro.params.comuna;
 const comuna = pedida ? comunaPorSlug.get(pedida) : undefined;
 if (!rubro || (pedida && !comuna)) return Astro.rewrite("/404/");
-const lugar = comuna?.cut ?? "cl";
 
-const datos = await leer(env.DB, [conteosEn(env.DB, rubro.slug, [lugar]), enOrden(env.DB, rubro.slug, comuna?.cut ?? null)]);
+const datos = await leer(env.DB, [comuna ? conteosEn(env.DB, rubro.slug, [comuna.cut]) : conteosDeRubro(env.DB, rubro.slug)]);
 if (!datos) return Astro.rewrite("/sin-datos/");
-const [conteos, empresas] = datos as [Conteo[], Resumen[]];
-const total = conteos[0]?.n ?? 0;
+const conteos = datos[0] as Conteo[];
+const total = conteos.find((c) => c.lugar === (comuna?.cut ?? "cl"))?.n ?? 0;
 if (total < 5) return Astro.rewrite("/404/");
+
+// En todo Chile se leen solo las fichas completas de las 10 comunas que más tienen, no el rubro entero.
+const cuts = comuna ? [] : comunasConMas(conteos.filter((c) => c.completas > 0), 10, Infinity).cuts;
+if (!comuna && !cuts.length) return Astro.rewrite("/404/");
+const lista = await leer(env.DB, [comuna ? enOrden(env.DB, rubro.slug, comuna.cut) : destacadas(env.DB, rubro.slug, cuts, true, 50)]);
+if (!lista) return Astro.rewrite("/sin-datos/");
+const empresas = lista[0] as Resumen[];
+if (!empresas.length) return Astro.rewrite("/404/");
 
 const donde = comuna?.nombre ?? "Chile";
 const listado = comuna ? rutaRubroComuna(rubro, comuna) : rutaRubro(rubro);
 const h1 = `${rubro.nombre} en ${donde}: fichas completas primero`;
-const criterio = "Primero las fichas completas, con teléfono o WhatsApp y dirección; después, por orden alfabético. No mide calidad.";
+const criterio = comuna
+  ? "Primero las fichas completas, con teléfono o WhatsApp y dirección; después, por orden alfabético. No mide calidad."
+  : "Fichas completas, con teléfono o WhatsApp y dirección, de las 10 comunas que más tienen, por orden alfabético. No mide calidad.";
 const desc = descripcion(`${rubro.nombre} en ${donde}: ${negocios(total)}.`, [
-  "Primero las fichas completas y después por orden alfabético.",
+  comuna ? "Primero las fichas completas y después por orden alfabético." : "Fichas completas de las comunas que más tienen, en orden alfabético.",
   "Teléfono y dirección cuando el dato existe.",
   "No mide calidad.",
   "Directorio Sitiazo.",
@@ -42,12 +51,16 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
   robots="noindex, follow"
   migas={[{ nombre: "Directorio", href: "/directorio/" }, { nombre: `${rubro.nombre} en ${donde}`, href: listado }, { nombre: "Fichas completas primero" }]}
   ld={[listaLd(empresas.map((e) => ({ nombre: e.nombre, ruta: `/empresa/${e.slug}/` })))]}
-  pintura="verde"
+  pintura="top"
 >
-  <div class="marco">
+  <div class="ancho tope">
     <h1>{h1}</h1>
     <p>{criterio}</p>
-    <Empresas empresas={empresas} />
-    <p><a href={listado}>Ver {total > empresas.length ? "todos " : ""}{rubro.nombre.toLocaleLowerCase("es")} en {donde}</a></p>
+  </div>
+  <div class="ancho bajo-letrero">
+    <ol class="negocios">
+      {empresas.map((e, i) => <Negocio negocio={e} conComuna={!comuna} puesto={i + 1} />)}
+    </ol>
+    <p class="despues"><a href={listado}>Ver {total > empresas.length ? "todos " : ""}{rubro.nombre.toLocaleLowerCase("es")} en {donde}</a></p>
   </div>
 </Base>
