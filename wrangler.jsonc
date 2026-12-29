@@ -12,5 +12,9 @@
     { "binding": "DB", "database_name": "sitiazo-directorio", "database_id": "d5dc61af-5520-4a8f-b9ee-3aa392743efb", "migrations_dir": "migrations" }
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sitiazo-media" }],
-  "previews": {}
+  // Sin estas conexiones, la dirección de cada rama no lee el directorio ni el sitio anterior.
+  "previews": {
+    "d1_databases": [{ "binding": "DB", "database_name": "sitiazo-directorio", "database_id": "d5dc61af-5520-4a8f-b9ee-3aa392743efb" }],
+    "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sitiazo-media" }]
+  }
 }
