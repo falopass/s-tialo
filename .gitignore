@@ -39,3 +39,8 @@ nul
 
 # imágenes generadas en el build por scripts/dither.mjs
 public/dither/
+
+# datos de prospectos y sesión de WhatsApp: nunca al repo público
+prospeccion/envios/
+scripts/_enviar-*.mjs
+creds-respaldo.json

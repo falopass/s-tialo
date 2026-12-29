@@ -10,6 +10,7 @@ const BASE = SITE.url.replace(/\/$/, '')
 export const DEMOS_NOINDEX: ReadonlySet<string> = new Set([
   'rancho-itahue',
   'zerok',
+  'hasbu-motos',
 ])
 
 /**
