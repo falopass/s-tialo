@@ -14,3 +14,6 @@ if (filtros) {
     if (cuenta) cuenta.textContent = n ? `${n} de ${filas.length}` : "Ninguno cumple todo. Quita un filtro.";
   });
 }
+
+// Sin importaciones, TypeScript lo tomaría por un guion global.
+export {};
