@@ -1,0 +1,15 @@
+---
+/** Cualquier fallo al armar una página. Sin esta ruta, Astro busca «/500/», lo atrapa `[a]` y responde 404. */
+import Base from "../layouts/Base.astro";
+import Buscar from "../components/Buscar.astro";
+
+Astro.response.headers.set("retry-after", "120");
+Astro.response.headers.set("cache-control", "no-store");
+---
+<Base titulo="Error del sitio | Sitiazo" descripcion="La página no se pudo armar. Vuelve a intentarlo en unos minutos." ruta="/500/" robots="noindex, follow" pintura="taller">
+  <div class="ancho bloque">
+    <h1>Esta página falló</h1>
+    <p>Vuelve a intentarlo en un par de minutos.</p>
+    <Buscar />
+  </div>
+</Base>
