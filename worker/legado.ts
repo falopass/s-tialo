@@ -28,8 +28,8 @@ function claveR2(ruta: string): string | null {
 
 /** Franja estática al final de la demo: es el enlace de la demo a la ficha del directorio. */
 const franja = (ficha: string) =>
-  `<aside style="display:block;position:static;box-sizing:border-box;width:100%;flex:0 0 auto;margin:0;padding:18px 20px;background:#1A1512;color:#FFFBF0;font:600 16px/1.5 system-ui,sans-serif;text-align:center">` +
-  `<a href="/empresa/${ficha}/" style="display:inline-block;min-height:24px;color:#FFFBF0;text-decoration:underline">Este negocio está en Sitiazo: teléfono, dirección y cómo llegar</a></aside>`;
+  `<aside style="display:block;position:static;box-sizing:border-box;width:100%;flex:0 0 auto;margin:0;padding:18px 20px;border-top:6px solid #7a1e2c;background:#f7b512;color:#1a1512;font:700 16px/1.5 system-ui,sans-serif;text-align:center">` +
+  `<a href="/empresa/${ficha}/" style="display:inline-block;min-height:24px;color:#1a1512;text-decoration:underline">Este negocio está en Sitiazo: teléfono, dirección y cómo llegar</a></aside>`;
 
 function armar(objeto: R2ObjectBody, ruta: string, version: string): Response {
   const esPagina = ruta.endsWith("/");

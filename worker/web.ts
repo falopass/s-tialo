@@ -13,13 +13,22 @@ async function renderizar(request: Request, env: Env, ctx: ExecutionContext): Pr
   return respuesta;
 }
 
+/** Los parámetros que el sitio lee. Con cualquier otro (utm, fbclid) sale la misma página guardada. */
+const PARAMETROS = ["comuna", "empresa", "p", "q", "rubro", "tipo"];
+
 /**
  * Páginas de Astro. Guarda en la caché del centro de datos las que se declaran `public`, separadas por
  * versión publicada. En la dirección de revisión esa caché no actúa: empieza a servir con el dominio propio.
  */
 export async function pagina(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const clave = new URL(request.url);
-  clave.searchParams.sort();
+  const url = new URL(request.url);
+  // Se copia la dirección y se vacía la consulta: una ruta que empiece con "//" no cambia de dominio.
+  const clave = new URL(url);
+  clave.search = "";
+  for (const nombre of PARAMETROS) {
+    const valor = url.searchParams.get(nombre);
+    if (valor !== null) clave.searchParams.set(nombre, valor);
+  }
   clave.searchParams.set("__v", env.VERSION?.id ?? "local");
   const cache = request.method === "GET" ? caches.default : undefined;
   const guardada = await cache?.match(clave.href).catch(() => undefined);

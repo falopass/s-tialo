@@ -1,5 +1,5 @@
-/** /api/: búsqueda, clics, altas y resumen del directorio. */
-import { conteosDeLugar, conteosDeRegiones, type Conteo } from "../src/lib/conteos.ts";
+/** /api/: búsqueda, clics, altas, resumen del directorio y cantidades del letrero. */
+import { conteosDeLugar, conteosDeRegiones, conteosDeRubro, type Conteo } from "../src/lib/conteos.ts";
 import { buscar, consultaFts, idPorSlug, type Resumen } from "../src/lib/empresas.ts";
 import { comunaPorCut, comunaPorSlug, regionPorId, rubroPorSlug } from "../src/lib/lugares.ts";
 import { SEGURIDAD } from "./cabeceras.ts";
@@ -161,10 +161,25 @@ async function apiResumen(url: URL, env: Env, ctx: ExecutionContext): Promise<Re
   });
 }
 
+/** Cuántos negocios de un rubro hay en cada comuna: lo pide el letrero cuando la portada no los trae. */
+async function apiLetrero(url: URL, rubro: string, env: Env, ctx: ExecutionContext): Promise<Response> {
+  return conCache(`${url.origin}${url.pathname}?__v=${env.VERSION?.id ?? "local"}`, ctx, async () => {
+    const { results } = await conteosDeRubro(env.DB, rubro).all<Conteo>();
+    const porComuna = results.flatMap((c) => {
+      const comuna = comunaPorCut.get(c.lugar);
+      return comuna ? [[comuna.slug, c.n] as const] : [];
+    });
+    return publico(Object.fromEntries(porComuna), 43200);
+  });
+}
+
 export async function api(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   const lectura = request.method === "GET" || request.method === "HEAD";
   const envio = request.method === "POST";
   try {
+    const letrero = /^\/api\/letrero\/([a-z0-9-]+)\.json$/.exec(url.pathname)?.[1];
+    if (letrero && rubroPorSlug.has(letrero))
+      return lectura ? await apiLetrero(url, letrero, env, ctx) : fallo(405, "Método no permitido", { allow: "GET, HEAD" });
     switch (url.pathname) {
       case "/api/buscar":
         return lectura ? await apiBuscar(request, url, env, ctx) : fallo(405, "Método no permitido", { allow: "GET, HEAD" });

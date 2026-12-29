@@ -1,6 +1,6 @@
 /** CSP y cabeceras de las páginas nuevas. Las demos no las llevan: romperían sus mapas incrustados. */
 export const SEGURIDAD = {
-  "content-security-policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; worker-src 'self' blob: https:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  "content-security-policy": "script-src 'self' 'unsafe-inline' https:; worker-src 'self' blob: https:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   "x-frame-options": "DENY",
   "strict-transport-security": "max-age=31536000",
 };
