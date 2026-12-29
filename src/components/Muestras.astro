@@ -1,0 +1,32 @@
+---
+/** Demos destacadas con su captura, enlace al demo y "Quiero uno así" por WhatsApp. */
+import imagenes from "../contenido/imagenes.json";
+import { linkDemo } from "../lib/contacto.ts";
+import Captura from "./Captura.astro";
+
+interface Props {
+  ids: string[];
+}
+const lista = Astro.props.ids.flatMap((id) => {
+  const i = imagenes.find((x) => x.id === id);
+  return i?.demo && i.nombre && i.rubro ? [{ id, demo: i.demo, nombre: i.nombre, rubro: i.rubro, ciudad: i.ciudad }] : [];
+});
+---
+<ul class="muestras">
+  {lista.map((m) => (
+    <li>
+      <a href={`/demos/${m.demo}/`}>
+        <Captura id={m.id} sizes="(min-width: 900px) 20vw, 50vw" />
+        <h3>{m.nombre}</h3>
+        <p>{m.rubro}, {m.ciudad}</p>
+      </a>
+      <a href={linkDemo({ demo: { nombre: m.nombre, rubro: m.rubro } })} target="_blank" rel="noopener noreferrer" aria-label={`Quiero uno así, como el demo de ${m.nombre}`}>Quiero uno así</a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .muestras { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1.5rem 1rem; list-style: none; margin: 0; padding: 0; }
+  h3 { font-size: 1.25rem; margin: 0.5rem 0 0; }
+  p { margin: 0; }
+</style>

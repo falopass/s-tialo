@@ -1,0 +1,93 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../layouts/Base.astro";
+import { ORGANIZACION_ID, SITE, EMAIL } from "../config.ts";
+import { conteosDeComunas, conteosDeLugar, conteosDeRegiones, type Conteo } from "../lib/conteos.ts";
+import { leer } from "../lib/empresas.ts";
+import { comunasDe, regiones, rubros, rutaRegion, rutaRubro } from "../lib/lugares.ts";
+import { CACHE_DIRECTORIO, descripcion, negocios, numero, resumenOg } from "../lib/textos.ts";
+
+const datos = await leer(env.DB, [conteosDeLugar(env.DB, "cl"), conteosDeRegiones(env.DB), conteosDeComunas(env.DB)]);
+if (!datos) return Astro.rewrite("/sin-datos/");
+const [pais, porRegion, porComuna] = datos as [Conteo[], Conteo[], Conteo[]];
+
+const total = pais.find((c) => c.rubro === "*")?.n ?? 0;
+const enRubro = new Map(pais.map((c) => [c.rubro, c.n]));
+const enRegion = new Map(porRegion.map((c) => [c.lugar, c.n]));
+const conNegocios = new Set(porComuna.map((c) => c.lugar));
+
+const listaRubros = rubros.filter((r) => enRubro.get(r.slug)).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+const listaRegiones = regiones.filter((r) => enRegion.get(`r${r.id}`));
+
+const desc = descripcion("Empresas y servicios de Chile por rubro y comuna.", [
+  "Teléfono, WhatsApp y dirección cuando el dato existe.",
+  "Cada ficha dice de dónde salió y cuándo se leyó.",
+  "Elige tu comuna y habla directo con el negocio.",
+  "Sin notas ni rankings.",
+  "Publica tu empresa.",
+]);
+
+const ld = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    inLanguage: SITE.locale,
+    publisher: { "@id": ORGANIZACION_ID },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${SITE.url}/buscar/?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
+  },
+  { "@context": "https://schema.org", "@type": "Organization", "@id": ORGANIZACION_ID, name: SITE.name, url: `${SITE.url}/`, logo: `${SITE.url}/apple-touch-icon.png`, email: EMAIL },
+];
+
+Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
+---
+<Base titulo="Directorio de empresas y servicios de Chile | Sitiazo" descripcion={desc} ogDescripcion={resumenOg("Negocios de Chile por rubro y comuna, con teléfono, WhatsApp y dirección.")} ruta="/" ld={ld} pintura="calipso">
+  <div class="marco">
+    <h1>Empresas y servicios de Chile, comuna por comuna</h1>
+    <form class="campos" role="search" action="/ir/" method="get">
+      <div>
+        <label for="rubro">Rubro</label>
+        <select id="rubro" name="rubro">
+          <option value="">Elige un rubro</option>
+          {listaRubros.map((r) => <option value={r.slug}>{r.nombre}</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="comuna">Comuna</label>
+        <select id="comuna" name="comuna">
+          <option value="">Elige una comuna</option>
+          {listaRegiones.map((r) => (
+            <optgroup label={r.nombre}>
+              {comunasDe(r.id).filter((c) => conNegocios.has(c.cut)).map((c) => <option value={c.slug}>{c.nombre}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label for="q">O busca por nombre</label>
+        <input id="q" name="q" type="search" maxlength="60" autocomplete="off" />
+      </div>
+      <button class="boton timbre" type="submit">Buscar</button>
+    </form>
+    <p>{negocios(total)} en el directorio. <a href="/directorio/">Ver rubros por grupo</a></p>
+
+    <h2>Regiones</h2>
+    <ul class="lista">
+      {listaRegiones.map((r) => <li><a href={rutaRegion(r)}>{r.nombre}</a> <span class="cifra">{numero(enRegion.get(`r${r.id}`) ?? 0)}</span></li>)}
+    </ul>
+
+    <h2>Rubros</h2>
+    <ul class="columnas-lista">
+      {listaRubros.map((r) => <li><a href={rutaRubro(r)}>{r.nombre}</a> <span class="cifra">{numero(enRubro.get(r.slug) ?? 0)}</span></li>)}
+    </ul>
+
+    <h2>¿Tienes un negocio?</h2>
+    <p><a href="/publicar-empresa/">Publica tu empresa o corrige su ficha</a></p>
+    <p><a href="/diseno-web/">Diseño de páginas web para tu negocio</a></p>
+  </div>
+</Base>

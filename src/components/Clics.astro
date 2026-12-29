@@ -1,0 +1,11 @@
+---
+/** Suma clics a teléfono, WhatsApp, mapa, web y redes. Astro lo incluye una sola vez por página. */
+---
+<script>
+  // No manda nada que identifique a la persona: solo la ficha y el tipo de enlace.
+  document.addEventListener("click", (evento) => {
+    const enlace = (evento.target as Element).closest<HTMLElement>("[data-clic]");
+    const { slug, clic } = enlace?.dataset ?? {};
+    if (slug && clic) navigator.sendBeacon("/api/clic", JSON.stringify({ slug, tipo: clic }));
+  });
+</script>

@@ -1,0 +1,31 @@
+---
+/** Cómo pagar un plan: la opción elegida muestra su texto y su enlace, sin JavaScript. */
+import type { PlanId } from "../config.ts";
+import { ETIQUETAS_PAGO, linkDemo, pagosDe, textoPago } from "../lib/contacto.ts";
+
+interface Props {
+  plan: PlanId;
+}
+const { plan } = Astro.props;
+---
+<div class="accion">
+  <fieldset>
+    <legend>Cómo quieres pagar</legend>
+    <div class="opciones">
+      {pagosDe(plan).map((pago) => <label><input type="radio" name={`pago-${plan}`} value={pago} checked={pago === "mensual"} /> {ETIQUETAS_PAGO[pago]}</label>)}
+    </div>
+  </fieldset>
+  {pagosDe(plan).map((pago) => (
+    <div data-pago={pago}>
+      <p>{textoPago(plan, pago)}</p>
+      <p><a class="boton" href={linkDemo({ plan, pago })} target="_blank" rel="noopener noreferrer">Quiero este plan</a></p>
+    </div>
+  ))}
+</div>
+
+<style>
+  [data-pago] { display: none; }
+  .accion:has(input[value="mensual"]:checked) [data-pago="mensual"],
+  .accion:has(input[value="anual"]:checked) [data-pago="anual"],
+  .accion:has(input[value="unico"]:checked) [data-pago="unico"] { display: block; }
+</style>

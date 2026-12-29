@@ -1,0 +1,53 @@
+---
+/** /top/<rubro>/ y /top/<rubro>/<comuna>/: ordena por ficha completa y lo dice. Sin indexar por ahora. */
+import { env } from "cloudflare:workers";
+import Base from "../../../layouts/Base.astro";
+import Empresas from "../../../components/Empresas.astro";
+import { conteosEn, type Conteo } from "../../../lib/conteos.ts";
+import { enOrden, leer, type Resumen } from "../../../lib/empresas.ts";
+import { comunaPorSlug, rubroPorSlug, rutaRubro, rutaRubroComuna } from "../../../lib/lugares.ts";
+import { CACHE_DIRECTORIO, descripcion, listaLd, negocios, resumenOg, titulo } from "../../../lib/textos.ts";
+
+const rubro = rubroPorSlug.get(Astro.params.rubro ?? "");
+const pedida = Astro.params.comuna;
+const comuna = pedida ? comunaPorSlug.get(pedida) : undefined;
+if (!rubro || (pedida && !comuna)) return Astro.rewrite("/404/");
+const lugar = comuna?.cut ?? "cl";
+
+const datos = await leer(env.DB, [conteosEn(env.DB, rubro.slug, [lugar]), enOrden(env.DB, rubro.slug, comuna?.cut ?? null)]);
+if (!datos) return Astro.rewrite("/sin-datos/");
+const [conteos, empresas] = datos as [Conteo[], Resumen[]];
+const total = conteos[0]?.n ?? 0;
+if (total < 5) return Astro.rewrite("/404/");
+
+const donde = comuna?.nombre ?? "Chile";
+const listado = comuna ? rutaRubroComuna(rubro, comuna) : rutaRubro(rubro);
+const h1 = `${rubro.nombre} en ${donde}: fichas completas primero`;
+const criterio = "Primero las fichas completas, con teléfono o WhatsApp y dirección; después, por orden alfabético. No mide calidad.";
+const desc = descripcion(`${rubro.nombre} en ${donde}: ${negocios(total)}.`, [
+  "Primero las fichas completas y después por orden alfabético.",
+  "Teléfono y dirección cuando el dato existe.",
+  "No mide calidad.",
+  "Directorio Sitiazo.",
+  "Sin notas ni rankings.",
+]);
+
+Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
+---
+<Base
+  titulo={titulo(`${rubro.nombre} en ${donde}`, [": fichas completas primero | Sitiazo", ": fichas completas primero", " | Directorio Sitiazo", " | Sitiazo", ""])}
+  descripcion={desc}
+  ogDescripcion={resumenOg(`${rubro.nombre} en ${donde}, ordenados por ficha completa.`)}
+  ruta={comuna ? `/top/${rubro.slug}/${comuna.slug}/` : `/top/${rubro.slug}/`}
+  robots="noindex, follow"
+  migas={[{ nombre: "Directorio", href: "/directorio/" }, { nombre: `${rubro.nombre} en ${donde}`, href: listado }, { nombre: "Fichas completas primero" }]}
+  ld={[listaLd(empresas.map((e) => ({ nombre: e.nombre, ruta: `/empresa/${e.slug}/` })))]}
+  pintura="verde"
+>
+  <div class="marco">
+    <h1>{h1}</h1>
+    <p>{criterio}</p>
+    <Empresas empresas={empresas} />
+    <p><a href={listado}>Ver {total > empresas.length ? "todos " : ""}{rubro.nombre.toLocaleLowerCase("es")} en {donde}</a></p>
+  </div>
+</Base>

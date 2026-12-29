@@ -1,0 +1,34 @@
+---
+import AccionPlan from "./AccionPlan.astro";
+import { ACTIVACION_FORMATTED, COMPRA_BASICO_FORMATTED, MESES_PAGADOS_ANUAL, PLAN_COMPRA, PLANS_ARRAY, PRECIOS_NOTA } from "../config.ts";
+
+interface Props {
+  conEnlace?: boolean;
+}
+const { conEnlace = true } = Astro.props;
+---
+<div class="planes">
+  {PLANS_ARRAY.map((p) => (
+    <article>
+      <h3>{p.name}</h3>
+      {p.id === "recomendado" && <p><strong>Más pedido</strong></p>}
+      <p class="precio">{p.priceFormatted}<small>/mes</small></p>
+      <p>Hosting y dominio incluidos. {PRECIOS_NOTA}. {ACTIVACION_FORMATTED} de activación, sin permanencia.</p>
+      <p>o {p.annualFormatted} al año: 12 meses por {MESES_PAGADOS_ANUAL}</p>
+      {p.id === PLAN_COMPRA && <p>o compra única de {COMPRA_BASICO_FORMATTED}</p>}
+      <p>{p.pages}. Lista en {p.deliveryLabel}.</p>
+      <ul>
+        {p.features.filter((f) => !f.startsWith("Entrega")).map((f) => <li>{f}</li>)}
+      </ul>
+      <AccionPlan plan={p.id} />
+    </article>
+  ))}
+</div>
+{conEnlace && <p><a href="/planes/">Compara todo lo que incluye cada plan</a></p>}
+
+<style>
+  .planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2rem; }
+  article { border-top: 2px solid currentColor; }
+  .precio { font: 900 3rem/1 var(--rotulo); margin: 0.5rem 0; }
+  .precio small { font: 400 1rem var(--texto); }
+</style>

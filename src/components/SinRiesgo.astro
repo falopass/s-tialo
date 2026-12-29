@@ -1,0 +1,13 @@
+---
+const GARANTIAS = [
+  "Ver tu demo no cuesta nada.",
+  "Mes a mes, al comenzar solo pagas la activación; el primer mes, cuando te entregamos la web. Sin permanencia.",
+  "Si pagas el año, pagas recién cuando te entregamos la web.",
+];
+---
+<section class="marco">
+  <h2>Sin riesgo para ti.</h2>
+  <ul class="lista">
+    {GARANTIAS.map((g) => <li>{g}</li>)}
+  </ul>
+</section>

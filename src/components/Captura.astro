@@ -1,0 +1,27 @@
+---
+/** Capturas reales de demos y sitios. Las versiones WebP de cada ancho están en R2, bajo /dither/. */
+import imagenes from "../contenido/imagenes.json";
+
+interface Props {
+  id: string;
+  sizes?: string;
+  prioridad?: boolean;
+}
+const { id, sizes = "(min-width: 1024px) 50vw, 100vw", prioridad = false } = Astro.props;
+const i = imagenes.find((x) => x.id === id);
+const anchos = i && i.alto > i.ancho ? [390, 780] : [720, 1440];
+const [chico = 390] = anchos;
+---
+{i && (
+  <img
+    src={`/dither/${id}-${chico}.webp`}
+    srcset={anchos.map((a) => `/dither/${id}-${a}.webp ${a}w`).join(", ")}
+    sizes={sizes}
+    alt={i.alt}
+    width={chico}
+    height={Math.round((chico * i.alto) / i.ancho)}
+    loading={prioridad ? "eager" : "lazy"}
+    fetchpriority={prioridad ? "high" : undefined}
+    decoding="async"
+  />
+)}

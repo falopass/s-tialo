@@ -1,0 +1,49 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../layouts/Base.astro";
+import { conteosDeLugar, conteosDeRegiones, type Conteo } from "../lib/conteos.ts";
+import { leer } from "../lib/empresas.ts";
+import { GRUPOS, regiones, rubros, rutaRegion, rutaRubro } from "../lib/lugares.ts";
+import { CACHE_DIRECTORIO, descripcion, negocios, numero, plural } from "../lib/textos.ts";
+
+const datos = await leer(env.DB, [conteosDeLugar(env.DB, "cl"), conteosDeRegiones(env.DB)]);
+if (!datos) return Astro.rewrite("/sin-datos/");
+const [pais, porRegion] = datos as [Conteo[], Conteo[]];
+
+const total = pais.find((c) => c.rubro === "*")?.n ?? 0;
+const enRubro = new Map(pais.map((c) => [c.rubro, c.n]));
+const enRegion = new Map(porRegion.map((c) => [c.lugar, c.n]));
+const grupos = Object.entries(GRUPOS)
+  .map(([slug, nombre]) => ({ nombre, rubros: rubros.filter((r) => r.grupo === slug && enRubro.get(r.slug)) }))
+  .filter((g) => g.rubros.length > 0);
+const listaRegiones = regiones.filter((r) => enRegion.get(`r${r.id}`));
+const nRubros = grupos.reduce((suma, g) => suma + g.rubros.length, 0);
+
+const desc = descripcion(`${negocios(total)} de ${plural(nRubros, "rubro", "rubros")} en ${plural(listaRegiones.length, "región", "regiones")} de Chile.`, [
+  "Ordenados por rubro y por lugar.",
+  "Teléfono, WhatsApp y dirección cuando el dato existe.",
+  "Cada ficha dice de dónde salió.",
+  "Sin notas ni rankings.",
+  "Directorio Sitiazo.",
+]);
+
+Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
+---
+<Base titulo="Directorio por rubro y región: empresas de Chile | Sitiazo" descripcion={desc} ogDescripcion="Rubros y regiones de Chile con negocios, teléfonos y direcciones." ruta="/directorio/" migas={[{ nombre: "Directorio" }]}>
+  <div class="marco">
+    <h1>Directorio de Chile por rubro y región</h1>
+    <p>{negocios(total)} en el directorio.</p>
+    {grupos.map((g) => (
+      <section>
+        <h2>{g.nombre}</h2>
+        <ul class="columnas-lista">
+          {g.rubros.map((r) => <li><a href={rutaRubro(r)}>{r.nombre}</a> <span class="cifra">{numero(enRubro.get(r.slug) ?? 0)}</span></li>)}
+        </ul>
+      </section>
+    ))}
+    <h2>Regiones</h2>
+    <ul class="columnas-lista">
+      {listaRegiones.map((r) => <li><a href={rutaRegion(r)}>{r.nombre}</a> <span class="cifra">{numero(enRegion.get(`r${r.id}`) ?? 0)}</span></li>)}
+    </ul>
+  </div>
+</Base>

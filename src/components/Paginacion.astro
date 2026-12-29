@@ -1,0 +1,21 @@
+---
+import { POR_PAGINA } from "../lib/empresas.ts";
+
+interface Props {
+  ruta: string;
+  pagina: number;
+  total: number;
+}
+const { ruta, pagina, total } = Astro.props;
+const paginas = Math.ceil(total / POR_PAGINA);
+const enlace = (p: number) => (p === 1 ? ruta : `${ruta}?p=${p}`);
+---
+{paginas > 1 && (
+  <nav aria-label="Páginas">
+    <ul class="fila">
+      {pagina > 1 && <li><a href={enlace(pagina - 1)} rel="prev">Anterior</a></li>}
+      <li>Página {pagina} de {paginas}</li>
+      {pagina < paginas && <li><a href={enlace(pagina + 1)} rel="next">Siguiente</a></li>}
+    </ul>
+  </nav>
+)}

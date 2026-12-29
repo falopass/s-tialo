@@ -1,0 +1,81 @@
+/* Base de la fase 1: colores y letras de REFERENCIAS.md. El diseño llega con los prototipos. */
+:root {
+  --calipso: #1fb5ae;
+  --amarillo: #f7b512;
+  --naranjo: #f58a2b;
+  --crema: #f5ead0;
+  --carton: #ddbe93;
+  --verde: #0f6b3c;
+  --gris: #2b2a2e;
+  --plancha: #fffbf0;
+  --tinta: #1a1512;
+  --rojo: #c4201b;
+  --azul: #1d3f94;
+  --burdeos: #7a1e2c;
+  --rotulo: "Londrina Solid", "Arial Narrow", sans-serif;
+  --texto: "Chivo Variable", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--crema); color: var(--tinta); font: 400 1.0625rem/1.55 var(--texto); overflow-wrap: break-word; }
+body.calipso { background: var(--calipso); }
+body.amarillo { background: var(--amarillo); }
+body.naranjo { background: var(--naranjo); }
+body.carton { background: var(--carton); }
+body.verde { background: var(--verde); color: var(--plancha); }
+body.gris { background: var(--gris); color: var(--plancha); }
+
+h1, h2, h3 { font-family: var(--rotulo); font-weight: 900; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.01em; margin: 1.6em 0 0.5em; }
+h1 { font-size: clamp(2.4rem, 7vw, 4.5rem); margin-top: 0.4em; }
+h2 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); }
+h3 { font-size: 1.5rem; }
+img { max-width: 100%; height: auto; }
+
+a { color: inherit; text-underline-offset: 0.18em; }
+.crema a, .carton a { color: var(--azul); }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+.marco { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+.saltar { position: absolute; left: -999px; }
+.saltar:focus { left: 1rem; top: 1rem; background: var(--plancha); color: var(--tinta); padding: 0.75rem 1rem; z-index: 10; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+header.marco { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; padding-block: 0.75rem; }
+.marca { font: 900 2rem/1 var(--rotulo); text-transform: uppercase; text-decoration: none; color: inherit !important; }
+header nav ul, footer ul, .migas ol, .fila { display: flex; flex-wrap: wrap; gap: 0 1.25rem; list-style: none; margin: 0; padding: 0; }
+header nav a, footer a, .migas a { display: inline-flex; align-items: center; min-height: 44px; }
+.migas { font-size: 0.95rem; }
+.migas li + li::before { content: "/"; margin-right: 1.25rem; opacity: 0.6; }
+main { padding-bottom: 4rem; }
+footer { border-top: 2px solid currentColor; padding-block: 2rem; }
+footer .columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem 2rem; }
+footer ul { flex-direction: column; }
+footer h2 { font-size: 1.3rem; margin: 0.5rem 0; }
+
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista > li { border-top: 1px solid currentColor; padding-block: 0.6rem; }
+.columnas-lista { list-style: none; margin: 0; padding: 0; columns: 16rem; column-gap: 2rem; }
+.columnas-lista li { break-inside: avoid; }
+.columnas-lista a { display: inline-block; padding-block: 0.4rem; }
+.cifra { font-variant-numeric: tabular-nums; }
+.pre { white-space: pre-line; }
+
+.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.6rem 1.4rem; border: 2px solid var(--tinta); border-radius: 999px; background: var(--plancha); color: var(--tinta) !important; font: 700 1.05rem/1.2 var(--texto); text-decoration: none; cursor: pointer; }
+.boton.timbre { background: var(--rojo); color: var(--plancha) !important; }
+.boton:active { transform: translateY(1px); }
+
+form.campos { display: grid; gap: 1rem; max-width: 34rem; }
+label { display: block; font-weight: 700; }
+input:not([type="radio"], [type="checkbox"]), select, textarea { display: block; width: 100%; min-height: 48px; padding: 0.6rem 0.8rem; border: 2px solid var(--tinta); border-radius: 0.4rem; background: var(--plancha); color: var(--tinta); font: 400 1rem/1.4 var(--texto); }
+textarea { min-height: 8rem; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { font-weight: 700; padding: 0; }
+.opciones { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.opciones label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; font-weight: 400; }
+
+details { border-top: 1px solid currentColor; }
+summary { min-height: 48px; padding-block: 0.75rem; font-weight: 700; cursor: pointer; }
+.tabla { overflow-x: auto; }
+table { border-collapse: collapse; min-width: 34rem; width: 100%; text-align: left; }
+th, td { border-bottom: 1px solid currentColor; padding: 0.5rem 0.75rem 0.5rem 0; vertical-align: top; }

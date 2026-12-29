@@ -1,0 +1,96 @@
+---
+import Base from "../layouts/Base.astro";
+import { TURNSTILE_SITE_KEY, WHATSAPP_CONTACTO } from "../config.ts";
+import { comunasDe, regiones, rubros } from "../lib/lugares.ts";
+import { CACHE_TEXTO } from "../lib/textos.ts";
+
+const empresa = /^[a-z0-9-]{1,160}$/.exec(Astro.url.searchParams.get("empresa") ?? "")?.[0] ?? "";
+const pedido = Astro.url.searchParams.get("tipo");
+const TIPOS = [
+  ["alta", "Publicar mi empresa"],
+  ["correccion", "Corregir una ficha"],
+  ["reclamo", "Reclamar una ficha o pedir su retiro"],
+] as const;
+const tipo = TIPOS.find(([valor]) => valor === pedido)?.[0] ?? "alta";
+const porNombre = [...rubros].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base
+  titulo="Publica tu empresa o corrige su ficha | Directorio Sitiazo"
+  descripcion="Publica tu empresa en el directorio de Sitiazo, corrige los datos de una ficha, reclámala como dueño o pide que la retiremos. Revisamos cada envío."
+  ogDescripcion="Publica tu empresa, corrige una ficha o pide su retiro del directorio de Sitiazo."
+  ruta="/publicar-empresa/"
+  migas={[{ nombre: "Publicar empresa" }]}
+  pintura="gris"
+>
+  <div class="marco">
+    <h1>Publica tu empresa</h1>
+    <p>También puedes corregir los datos de una ficha, reclamarla si es tu negocio o pedir que la retiremos. Revisamos cada envío antes de publicarlo.</p>
+    <form id="alta" class="campos" action="/api/alta" method="post">
+      <fieldset>
+        <legend>Qué quieres hacer</legend>
+        <div class="opciones">
+          {TIPOS.map(([valor, etiqueta]) => <label><input type="radio" name="tipo" value={valor} checked={valor === tipo} required /> {etiqueta}</label>)}
+        </div>
+      </fieldset>
+      <div><label for="empresa">Dirección de la ficha, si ya existe</label><input id="empresa" name="empresa" value={empresa} maxlength="220" placeholder="sitiazo.cl/empresa/…" /></div>
+      <div><label for="negocio">Nombre del negocio</label><input id="negocio" name="negocio" required minlength="2" maxlength="120" autocomplete="organization" /></div>
+      <div>
+        <label for="rubro">Rubro</label>
+        <select id="rubro" name="rubro">
+          <option value="">Elige un rubro</option>
+          {porNombre.map((r) => <option value={r.slug}>{r.nombre}</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="comuna">Comuna</label>
+        <select id="comuna" name="comuna">
+          <option value="">Elige una comuna</option>
+          {regiones.map((r) => <optgroup label={r.nombre}>{comunasDe(r.id).map((c) => <option value={c.slug}>{c.nombre}</option>)}</optgroup>)}
+        </select>
+      </div>
+      <div><label for="direccion">Dirección del negocio</label><input id="direccion" name="direccion" maxlength="160" autocomplete="street-address" /></div>
+      <div><label for="telefono">Teléfono o WhatsApp del negocio</label><input id="telefono" name="telefono" type="tel" maxlength="40" /></div>
+      <div><label for="web">Sitio web o redes</label><input id="web" name="web" maxlength="200" /></div>
+      <div><label for="mensaje">Horario, cambios o comentarios</label><textarea id="mensaje" name="mensaje" maxlength="1500"></textarea></div>
+      <div><label for="nombre_contacto">Tu nombre</label><input id="nombre_contacto" name="nombre_contacto" required minlength="2" maxlength="80" autocomplete="name" /></div>
+      <div><label for="contacto">Tu correo o teléfono para responderte</label><input id="contacto" name="contacto" required minlength="5" maxlength="120" /></div>
+      <p>Usamos estos datos para revisar tu pedido y responderte. <a href="/privacidad/">Política de privacidad</a></p>
+      {TURNSTILE_SITE_KEY ? (
+        <Fragment>
+          <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY}></div>
+          <button class="boton timbre" type="submit">Enviar</button>
+        </Fragment>
+      ) : (
+        <p>El envío desde esta página todavía no está habilitado. <a href={WHATSAPP_CONTACTO} target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>.</p>
+      )}
+      <p id="alta-estado" role="status"></p>
+    </form>
+  </div>
+  {TURNSTILE_SITE_KEY && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  <script>
+    const form = document.querySelector<HTMLFormElement>("#alta");
+    const estado = document.querySelector("#alta-estado");
+    form?.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      if (!estado) return;
+      const boton = form.querySelector("button");
+      if (boton) boton.disabled = true;
+      estado.textContent = "Enviando…";
+      try {
+        const cuerpo = new URLSearchParams();
+        for (const [campo, valor] of new FormData(form)) cuerpo.append(campo, String(valor));
+        const respuesta = await fetch("/api/alta", { method: "POST", body: cuerpo });
+        const datos = (await respuesta.json()) as { mensaje?: string; error?: string };
+        estado.textContent = datos.mensaje ?? datos.error ?? "No se pudo enviar.";
+        if (respuesta.ok) form.reset();
+      } catch {
+        estado.textContent = "No se pudo enviar. Revisa tu conexión.";
+      }
+      // El token de Turnstile sirve una sola vez.
+      (window as { turnstile?: { reset(): void } }).turnstile?.reset();
+      if (boton) boton.disabled = false;
+    });
+  </script>
+</Base>

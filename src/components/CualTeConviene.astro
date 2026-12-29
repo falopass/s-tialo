@@ -1,0 +1,73 @@
+---
+/** Tres preguntas y el plan que conviene. La respuesta la arma el navegador con lib/recomendar.ts. */
+const PREGUNTAS = [
+  {
+    nombre: "mostrar",
+    pregunta: "¿Qué necesitas mostrar?",
+    opciones: [
+      ["pagina", "Mi negocio en una página"],
+      ["secciones", "Varias secciones: servicios, carta, equipo"],
+      ["productos", "Productos con foto y precio, o agenda en línea"],
+    ],
+  },
+  { nombre: "google", pregunta: "¿Quieres aparecer en Google cuando busquen tu rubro en tu comuna?", opciones: [["si", "Sí"], ["no", "Da lo mismo"]] },
+  { nombre: "pago", pregunta: "¿Cómo prefieres pagar?", opciones: [["mensual", "Mes a mes"], ["anual", "Un pago al año"], ["unico", "Comprarla de una vez"]] },
+];
+---
+<section class="marco">
+  <h2>¿Cuál te conviene?</h2>
+  <p>Tres preguntas y te decimos qué plan elegir. Sin hablar con un vendedor.</p>
+  <form id="selector">
+    {PREGUNTAS.map((p) => (
+      <fieldset>
+        <legend>{p.pregunta}</legend>
+        <div class="opciones">
+          {p.opciones.map(([valor, etiqueta]) => <label><input type="radio" name={p.nombre} value={valor} /> {etiqueta}</label>)}
+        </div>
+      </fieldset>
+    ))}
+  </form>
+  <div id="recomendacion" aria-live="polite"></div>
+</section>
+<script>
+  import { PLANS } from "../config.ts";
+  import { linkDemo, precioPrincipal, textoPago } from "../lib/contacto.ts";
+  import { recomendarPlan, type Respuestas } from "../lib/recomendar.ts";
+
+  const form = document.querySelector<HTMLFormElement>("#selector");
+  const salida = document.querySelector("#recomendacion");
+
+  const crear = <K extends keyof HTMLElementTagNameMap>(etiqueta: K, texto = "") => {
+    const nodo = document.createElement(etiqueta);
+    nodo.textContent = texto;
+    return nodo;
+  };
+
+  function mostrar() {
+    if (!form || !salida) return;
+    const datos = new FormData(form);
+    const google = datos.get("google");
+    const resultado = recomendarPlan({
+      mostrar: (datos.get("mostrar") ?? undefined) as Respuestas["mostrar"],
+      google: google === null ? undefined : google === "si",
+      pago: (datos.get("pago") ?? undefined) as Respuestas["pago"],
+    });
+    if (!resultado) return;
+    const { plan, pago, razones, nota } = resultado;
+
+    const lista = crear("ul");
+    lista.append(...razones.map((r) => crear("li", r)));
+    const enlace = crear("a", "Quiero este plan");
+    Object.assign(enlace, { href: linkDemo({ plan, pago }), target: "_blank", rel: "noopener noreferrer", className: "boton timbre" });
+    salida.replaceChildren(
+      crear("h3", `Te conviene el plan ${PLANS[plan].name}.`),
+      crear("p", precioPrincipal(plan, pago)),
+      crear("p", textoPago(plan, pago)),
+      lista,
+      ...(nota ? [crear("p", nota)] : []),
+      enlace,
+    );
+  }
+  form?.addEventListener("change", mostrar);
+  mostrar();
+</script>

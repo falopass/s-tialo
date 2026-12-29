@@ -1,0 +1,16 @@
+---
+/** Lo que se ve cuando D1 no responde: 503 sin caché, para que nadie guarde una página vacía. */
+import Base from "../layouts/Base.astro";
+import Buscar from "../components/Buscar.astro";
+
+Astro.response.status = 503;
+Astro.response.headers.set("retry-after", "120");
+Astro.response.headers.set("cache-control", "no-store");
+---
+<Base titulo="Directorio no disponible por ahora | Sitiazo" descripcion="El directorio no respondió. Vuelve a intentarlo en unos minutos." ruta="/sin-datos/" robots="noindex, follow" pintura="gris">
+  <div class="marco">
+    <h1>No pudimos leer el directorio</h1>
+    <p>Vuelve a intentarlo en un par de minutos.</p>
+    <Buscar />
+  </div>
+</Base>

@@ -1,0 +1,61 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../../layouts/Base.astro";
+import Empresas from "../../components/Empresas.astro";
+import Paginacion from "../../components/Paginacion.astro";
+import { conteosDeRubro, type Conteo } from "../../lib/conteos.ts";
+import { delRubro, leer, POR_PAGINA, type Resumen } from "../../lib/empresas.ts";
+import { comunaPorCut, rubroPorSlug, rutaRubro, rutaRubroComuna } from "../../lib/lugares.ts";
+import { CACHE_DIRECTORIO, descripcion, listaLd, negocios, numero, paginaPedida, plural, resumenOg, titulo } from "../../lib/textos.ts";
+
+const rubro = rubroPorSlug.get(Astro.params.rubro ?? "");
+if (!rubro) return Astro.rewrite("/404/");
+const pagina = paginaPedida(Astro.url);
+const datos = await leer(env.DB, [conteosDeRubro(env.DB, rubro.slug), delRubro(env.DB, rubro.slug, pagina)]);
+if (!datos) return Astro.rewrite("/sin-datos/");
+const [conteos, empresas] = datos as [Conteo[], Resumen[]];
+
+const total = conteos.find((c) => c.lugar === "cl")?.n ?? 0;
+if (!total || (pagina > 1 && !empresas.length)) return Astro.rewrite("/404/");
+const comunas = conteos
+  .flatMap((c) => {
+    const comuna = comunaPorCut.get(c.lugar);
+    return comuna ? [{ comuna, n: c.n }] : [];
+  })
+  .sort((a, b) => b.n - a.n || a.comuna.nombre.localeCompare(b.comuna.nombre, "es"));
+
+const ruta = rutaRubro(rubro);
+const h1 = `${rubro.nombre} en Chile`;
+const desc = descripcion(`${rubro.nombre} en Chile: ${negocios(total)} en ${plural(comunas.length, "comuna", "comunas")}${pagina > 1 ? `, página ${pagina}` : ""}.`, [
+  "Teléfono, WhatsApp y dirección cuando el dato existe.",
+  "Elige tu comuna y habla directo con el negocio.",
+  "Cada ficha dice de dónde salió y cuándo se leyó.",
+  "Con enlace para llegar.",
+  "Sin notas ni rankings.",
+]);
+
+Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
+---
+<Base
+  titulo={titulo(pagina > 1 ? `${h1}, página ${pagina}` : h1)}
+  descripcion={desc}
+  ogDescripcion={resumenOg(`${rubro.nombre} por comuna, con teléfono y dirección.`)}
+  ruta={pagina > 1 ? `${ruta}?p=${pagina}` : ruta}
+  robots={total >= 5 && pagina === 1 ? "index, follow" : "noindex, follow"}
+  migas={[{ nombre: "Directorio", href: "/directorio/" }, { nombre: rubro.nombre }]}
+  ld={[listaLd(empresas.map((e) => ({ nombre: e.nombre, ruta: `/empresa/${e.slug}/` })), (pagina - 1) * POR_PAGINA)]}
+  pintura="amarillo"
+>
+  <div class="marco">
+    <h1>{h1}</h1>
+    <p>{negocios(total)} en {plural(comunas.length, "comuna", "comunas")}.</p>
+    <h2>Comunas</h2>
+    <ul class="columnas-lista">
+      {comunas.map(({ comuna, n }) => <li><a href={rutaRubroComuna(rubro, comuna)}>{comuna.nombre}</a> <span class="cifra">{numero(n)}</span></li>)}
+    </ul>
+    <h2>Negocios</h2>
+    <Empresas empresas={empresas} />
+    <Paginacion ruta={ruta} pagina={pagina} total={total} />
+    {total >= 5 && <p><a href={`/top/${rubro.slug}/`}>{rubro.nombre}: fichas completas primero</a></p>}
+  </div>
+</Base>

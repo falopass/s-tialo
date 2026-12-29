@@ -1,0 +1,123 @@
+---
+/**
+ * /<rubro>/<comuna>/ y /<region>/<comuna>/: `a` decide cuál es. Una combinación válida sin negocios
+ * responde 404 con las comunas vecinas que sí tienen.
+ */
+import { env } from "cloudflare:workers";
+import Base from "../../layouts/Base.astro";
+import Empresas from "../../components/Empresas.astro";
+import Paginacion from "../../components/Paginacion.astro";
+import { conteosDeLugar, conteosEn, type Conteo } from "../../lib/conteos.ts";
+import { deComuna, delRubroEnComuna, leer, POR_PAGINA, type Resumen } from "../../lib/empresas.ts";
+import { comunaPorCut, comunaPorSlug, regionPorId, regionPorSlug, rubroPorSlug, rutaComuna, rutaRegion, rutaRubro, rutaRubroComuna } from "../../lib/lugares.ts";
+import { CACHE_DIRECTORIO, descripcion, listaLd, negocios, numero, paginaPedida, resumenOg, titulo } from "../../lib/textos.ts";
+
+const { a = "", b = "" } = Astro.params;
+const comuna = comunaPorSlug.get(b);
+const rubro = rubroPorSlug.get(a);
+const region = comuna ? regionPorId.get(comuna.region) : undefined;
+if (!comuna || !region || (!rubro && regionPorSlug.get(a) !== region)) return Astro.rewrite("/404/");
+
+const pagina = paginaPedida(Astro.url);
+const vecinas = comuna.vecinas.flatMap((cut) => comunaPorCut.get(cut) ?? []);
+const cuts = vecinas.map((v) => v.cut);
+const datos = await leer(
+  env.DB,
+  rubro
+    ? [conteosEn(env.DB, rubro.slug, [comuna.cut, ...cuts, "cl"]), delRubroEnComuna(env.DB, rubro.slug, comuna.cut, pagina)]
+    : [conteosDeLugar(env.DB, comuna.cut), deComuna(env.DB, comuna.cut, pagina), conteosEn(env.DB, "*", cuts)],
+);
+if (!datos) return Astro.rewrite("/sin-datos/");
+const conteos = datos[0] as Conteo[];
+const empresas = datos[1] as Resumen[];
+const enVecinas = rubro ? conteos : (datos[2] as Conteo[]);
+
+const propio = conteos.find((c) => (rubro ? c.lugar === comuna.cut : c.rubro === "*"));
+const total = propio?.n ?? 0;
+if (total && pagina > 1 && !empresas.length) return Astro.rewrite("/404/");
+
+const cercanas = vecinas.flatMap((v) => {
+  const n = enVecinas.find((c) => c.lugar === v.cut)?.n;
+  return n ? [{ comuna: v, n }] : [];
+});
+const rubrosAqui = rubro
+  ? []
+  : conteos
+      .flatMap((c) => {
+        const r = rubroPorSlug.get(c.rubro);
+        return r ? [{ rubro: r, n: c.n }] : [];
+      })
+      .sort((x, y) => y.n - x.n || x.rubro.nombre.localeCompare(y.rubro.nombre, "es"));
+
+const ruta = rubro ? rutaRubroComuna(rubro, comuna) : rutaComuna(comuna);
+const h1 = rubro ? `${rubro.nombre} en ${comuna.nombre}` : `Empresas y servicios en ${comuna.nombre}`;
+const tituloBase = `${rubro ? rubro.nombre : "Empresas"} en ${comuna.nombre}${pagina > 1 ? `, página ${pagina}` : ""}`;
+const desc = descripcion(`${tituloBase}: ${negocios(total)} en el directorio.`, [
+  "Teléfono, WhatsApp y dirección cuando el dato existe.",
+  "Cada ficha dice de dónde salió y cuándo se leyó.",
+  "Habla directo con el negocio.",
+  ...(cercanas[0] ? [`También en comunas vecinas como ${cercanas[0].comuna.nombre}.`] : []),
+  "Con enlace para llegar.",
+  "Sin notas ni rankings.",
+]);
+// Con rubro basta una ficha completa; una comuna entera necesita tres negocios.
+const indexable = pagina === 1 && (rubro ? total >= 3 || (propio?.completas ?? 0) >= 1 : total >= 3);
+
+const migas = [
+  { nombre: "Directorio", href: "/directorio/" },
+  rubro ? { nombre: rubro.nombre, href: rutaRubro(rubro) } : { nombre: region.nombre, href: rutaRegion(region) },
+  { nombre: comuna.nombre },
+];
+
+if (!total) Astro.response.status = 404;
+Astro.response.headers.set("cache-control", total ? CACHE_DIRECTORIO : "no-store");
+---
+<Base
+  titulo={titulo(tituloBase)}
+  descripcion={desc}
+  ogDescripcion={resumenOg(`${tituloBase}, con teléfono y dirección.`)}
+  ruta={pagina > 1 ? `${ruta}?p=${pagina}` : ruta}
+  robots={indexable ? "index, follow" : "noindex, follow"}
+  migas={total ? migas : []}
+  ld={total ? [listaLd(empresas.map((e) => ({ nombre: e.nombre, ruta: `/empresa/${e.slug}/` })), (pagina - 1) * POR_PAGINA)] : []}
+  pintura={rubro ? "naranjo" : "crema"}
+>
+  <div class="marco">
+    <h1>{h1}</h1>
+    {total ? (
+      <p>{negocios(total)}.</p>
+    ) : (
+      <p>Todavía no hay negocios de este tipo en el directorio para {comuna.nombre}. <a href="/publicar-empresa/">Publica el tuyo</a></p>
+    )}
+    {rubrosAqui.length > 0 && (
+      <section>
+        <h2>Rubros</h2>
+        <ul class="columnas-lista">
+          {rubrosAqui.map((x) => <li><a href={rutaRubroComuna(x.rubro, comuna)}>{x.rubro.nombre}</a> <span class="cifra">{numero(x.n)}</span></li>)}
+        </ul>
+      </section>
+    )}
+    {total > 0 && (
+      <section>
+        <h2>Negocios</h2>
+        <Empresas empresas={empresas} />
+        <Paginacion ruta={ruta} pagina={pagina} total={total} />
+        {rubro && total >= 5 && <p><a href={`/top/${rubro.slug}/${comuna.slug}/`}>{h1}: fichas completas primero</a></p>}
+      </section>
+    )}
+    {cercanas.length > 0 && (
+      <section>
+        <h2>Comunas vecinas que también tienen</h2>
+        <ul class="columnas-lista">
+          {cercanas.map((x) => <li><a href={rubro ? rutaRubroComuna(rubro, x.comuna) : rutaComuna(x.comuna)}>{x.comuna.nombre}</a> <span class="cifra">{numero(x.n)}</span></li>)}
+        </ul>
+      </section>
+    )}
+    {!total && (
+      <p>
+        {rubro && conteos.some((c) => c.lugar === "cl") && <Fragment><a href={rutaRubro(rubro)}>{rubro.nombre} en todo Chile</a> · </Fragment>}
+        <a href="/directorio/">Ver el directorio</a>
+      </p>
+    )}
+  </div>
+</Base>

@@ -1,0 +1,13 @@
+---
+interface Props {
+  q?: string;
+}
+const { q = "" } = Astro.props;
+---
+<form class="campos" role="search" action="/buscar/" method="get">
+  <div>
+    <label for="q">Busca por nombre, rubro o comuna</label>
+    <input id="q" name="q" type="search" value={q} minlength="2" maxlength="60" autocomplete="off" required />
+  </div>
+  <button class="boton timbre" type="submit">Buscar</button>
+</form>

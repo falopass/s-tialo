@@ -1,0 +1,113 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../../layouts/Base.astro";
+import Clics from "../../components/Clics.astro";
+import Empresas from "../../components/Empresas.astro";
+import { SITE } from "../../config.ts";
+import { cercanas, ficha, leer, type Empresa, type Resumen } from "../../lib/empresas.ts";
+import { comunaPorCut, regionPorId, rubroPorSlug, rutaComuna, rutaRegion, rutaRubroComuna } from "../../lib/lugares.ts";
+import { CACHE_DIRECTORIO, capital, descripcion, enlaceTelefono, enlaceWhatsApp, fechaLarga, resumenOg, telefonoLegible, titulo, urlSegura } from "../../lib/textos.ts";
+
+const slug = Astro.params.slug ?? "";
+if (!/^[a-z0-9-]{1,160}$/.test(slug)) return Astro.rewrite("/404/");
+const primera = await leer(env.DB, [ficha(env.DB, slug)]);
+if (!primera) return Astro.rewrite("/sin-datos/");
+const e = (primera[0] as Empresa[])[0];
+const rubro = e && rubroPorSlug.get(e.rubro);
+const comuna = e && comunaPorCut.get(e.cut);
+const region = comuna && regionPorId.get(comuna.region);
+if (!e || !rubro || !comuna || !region) return Astro.rewrite("/404/");
+
+const segunda = await leer(env.DB, [cercanas(env.DB, e.rubro, e.cut, comuna.vecinas, e.slug)]);
+if (!segunda) return Astro.rewrite("/sin-datos/");
+const otras = segunda[0] as Resumen[];
+
+const web = urlSegura(e.web);
+const red = (valor: string | null, dominio: string) => urlSegura(valor?.startsWith("@") ? `https://${dominio}/${valor.slice(1)}` : valor);
+const instagram = red(e.instagram, "www.instagram.com");
+const facebook = red(e.facebook, "www.facebook.com");
+const fuente = urlSegura(e.fuente_url);
+const demo = e.tiene_demo && e.demo_slug ? `/demos/${e.demo_slug}/` : null;
+const donde = e.direccion || e.lat === null || e.lon === null ? [e.nombre, e.direccion, comuna.nombre, "Chile"].filter(Boolean).join(", ") : `${e.lat},${e.lon}`;
+const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(donde)}`;
+// Valores de fuente_tipo que escribe la carga.
+const FUENTES: Record<string, string> = {
+  ficha: "Ficha pública del negocio",
+  oficial: "Registro oficial del Estado de Chile",
+  osm: "OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL)",
+};
+const leido = fechaLarga(e.verificado_el);
+
+const conComuna = e.nombre.toLocaleLowerCase("es").includes(comuna.nombre.toLocaleLowerCase("es"));
+const base = conComuna ? e.nombre : `${e.nombre} en ${comuna.nombre}`;
+const datosContacto = [e.telefono && "teléfono", e.direccion && "dirección"].filter(Boolean);
+const hay = datosContacto.join(" y ") || "ficha";
+const lista = datosContacto.join(", ") || "ficha";
+const desc = descripcion(`${e.nombre}, ${rubro.singular} en ${comuna.nombre}.`, [
+  ...(e.direccion ? [`Dirección: ${e.direccion}.`] : []),
+  ...(e.telefono ? [`Teléfono ${telefonoLegible(e.telefono)}.`] : []),
+  ...(e.whatsapp ? ["Escribe por WhatsApp."] : []),
+  "Cómo llegar en el mapa.",
+  `Datos leídos el ${leido}.`,
+  ...(otras.length ? ["Negocios cercanos del mismo rubro."] : []),
+  "Ficha en el directorio Sitiazo.",
+]);
+
+const ld = {
+  "@context": "https://schema.org",
+  "@type": rubro.schema,
+  "@id": `${SITE.url}/empresa/${e.slug}/#negocio`,
+  name: e.nombre,
+  address: {
+    "@type": "PostalAddress",
+    ...(e.direccion ? { streetAddress: e.direccion } : {}),
+    addressLocality: comuna.nombre,
+    addressRegion: region.nombre,
+    addressCountry: "CL",
+  },
+  ...(e.telefono ? { telephone: e.telefono } : {}),
+  ...(web ? { url: web } : {}),
+  ...(instagram || facebook ? { sameAs: [instagram, facebook].filter(Boolean) } : {}),
+};
+
+Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
+---
+<Base
+  titulo={titulo(base, [`: ${lista} y cómo llegar | Sitiazo`, `: ${lista} y mapa | Sitiazo`, `: ${hay} | Sitiazo`, `: ${hay} | Directorio Sitiazo`, `: ${hay}`, " | Directorio Sitiazo", " | Sitiazo", ""])}
+  descripcion={desc}
+  ogDescripcion={resumenOg(`${capital(rubro.singular)} en ${comuna.nombre}: datos de contacto y cómo llegar.`)}
+  ruta={`/empresa/${e.slug}/`}
+  robots={e.completa ? "index, follow" : "noindex, follow"}
+  migas={[{ nombre: "Directorio", href: "/directorio/" }, { nombre: `${rubro.nombre} en ${comuna.nombre}`, href: rutaRubroComuna(rubro, comuna) }, { nombre: e.nombre }]}
+  ld={[ld]}
+>
+  <div class="marco">
+    <h1>{e.nombre}</h1>
+    <p>{e.detalle ?? capital(rubro.singular)} en <a href={rutaComuna(comuna)}>{comuna.nombre}</a>, <a href={rutaRegion(region)}>{region.nombre}</a></p>
+    <dl>
+      <dt>Rubro</dt>
+      <dd><a href={rutaRubroComuna(rubro, comuna)}>{rubro.nombre} en {comuna.nombre}</a></dd>
+      {e.direccion && (<Fragment><dt>Dirección</dt><dd>{e.direccion}, {comuna.nombre}</dd></Fragment>)}
+      {e.telefono && (<Fragment><dt>Teléfono</dt><dd><a class="cifra" href={enlaceTelefono(e.telefono)} data-clic="tel" data-slug={e.slug}>{telefonoLegible(e.telefono)}</a></dd></Fragment>)}
+      {e.whatsapp && (<Fragment><dt>WhatsApp</dt><dd><a class="cifra" href={enlaceWhatsApp(e.whatsapp)} data-clic="wa" data-slug={e.slug} target="_blank" rel="noopener noreferrer">{telefonoLegible(e.whatsapp)}</a></dd></Fragment>)}
+      {e.horario && (<Fragment><dt>Horario</dt><dd class="pre">{e.horario}</dd></Fragment>)}
+      {web && (<Fragment><dt>Sitio web</dt><dd><a href={web} data-clic="web" data-slug={e.slug} target="_blank" rel="noopener noreferrer nofollow">{new URL(web).hostname.replace(/^www\./, "")}</a></dd></Fragment>)}
+      {instagram && (<Fragment><dt>Instagram</dt><dd><a href={instagram} data-clic="ig" data-slug={e.slug} target="_blank" rel="noopener noreferrer nofollow">Ver Instagram</a></dd></Fragment>)}
+      {facebook && (<Fragment><dt>Facebook</dt><dd><a href={facebook} data-clic="fb" data-slug={e.slug} target="_blank" rel="noopener noreferrer nofollow">Ver Facebook</a></dd></Fragment>)}
+    </dl>
+    <p><a class="boton timbre" href={mapa} data-clic="mapa" data-slug={e.slug} target="_blank" rel="noopener noreferrer">Cómo llegar</a></p>
+    {demo && <p><a href={demo}>Ver su página de muestra</a></p>}
+    <p>
+      Fuente: {fuente ? <a href={fuente} target="_blank" rel="noopener noreferrer nofollow">{FUENTES[e.fuente_tipo] ?? "Fuente pública"}</a> : (FUENTES[e.fuente_tipo] ?? "Fuente pública")}.
+      Leído el {leido}.
+    </p>
+    <p><a href={`/publicar-empresa/?empresa=${e.slug}&tipo=correccion`}>¿Ves un error o es tu negocio? Corrige o reclama esta ficha</a></p>
+    {otras.length > 0 && (
+      <section>
+        <h2>{rubro.nombre} cerca</h2>
+        <Empresas empresas={otras} />
+      </section>
+    )}
+  </div>
+  <Clics />
+</Base>
