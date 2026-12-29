@@ -64,6 +64,9 @@ export function telefonoLegible(t: string): string {
     : `+56 ${n.slice(0, 2)} ${n.slice(2, 5)} ${n.slice(5)}`;
 }
 
+/** Como se marca dentro de Chile, sin el +56. */
+export const telefonoCorto = (t: string) => telefonoLegible(t).replace(/^\+56 /, "");
+
 export const enlaceTelefono = (t: string) => `tel:${t.replace(/[^\d+]/g, "")}`;
 
 export function enlaceWhatsApp(t: string): string {

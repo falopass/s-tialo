@@ -1,0 +1,43 @@
+---
+/**
+ * La línea de paraderos. Con `hijas`, cada parada es una región que se abre y muestra sus comunas
+ * (portada y directorio); sin ellas, una lista de paradas con su cantidad (región y comuna).
+ */
+import { numero } from "../lib/textos.ts";
+
+interface Parada {
+  nombre: string;
+  n: number;
+  href: string;
+  abierta?: boolean;
+  hijas?: { nombre: string; n: number; href: string }[];
+}
+interface Props {
+  paradas: Parada[];
+}
+const { paradas } = Astro.props;
+const sola = !paradas.some((p) => p.hijas);
+---
+{sola ? (
+  <div class="linea sola">
+    <ul class="paradas">
+      {paradas.map((p) => <li><a href={p.href}><span>{p.nombre}</span> <b>{numero(p.n)}</b></a></li>)}
+    </ul>
+  </div>
+) : (
+  <div class="linea">
+    {paradas.map((p) => (
+      <details name="recorrido" open={p.abierta}>
+        <summary><span>{p.nombre}</span> <b>{numero(p.n)}</b></summary>
+        <div class="comunas">
+          <div class="plancha colgada t-burdeos">
+            <i class="filete" aria-hidden="true"></i>
+            <h3>{p.nombre}</h3>
+            <ul>{p.hijas?.map((h) => <li><a class="chica" href={h.href}>{h.nombre} <b>{numero(h.n)}</b></a></li>)}</ul>
+            <p><a href={p.href}>Ver toda la región</a></p>
+          </div>
+        </div>
+      </details>
+    ))}
+  </div>
+)}

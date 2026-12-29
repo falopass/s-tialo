@@ -11,7 +11,7 @@ const { plan } = Astro.props;
 <div class="accion">
   <fieldset>
     <legend>Cómo quieres pagar</legend>
-    <div class="opciones">
+    <div class="filtros">
       {pagosDe(plan).map((pago) => <label><input type="radio" name={`pago-${plan}`} value={pago} checked={pago === "mensual"} /> {ETIQUETAS_PAGO[pago]}</label>)}
     </div>
   </fieldset>

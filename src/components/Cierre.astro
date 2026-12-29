@@ -1,4 +1,5 @@
 ---
+import Timbre from "./Timbre.astro";
 import { CTA_DEMO, linkDemo } from "../lib/contacto.ts";
 
 interface Props {
@@ -7,8 +8,8 @@ interface Props {
 }
 const { negocio, bajada = "Mándanos tu Instagram o tu ficha de Google. Verlo no cuesta nada." } = Astro.props;
 ---
-<section class="marco">
+<section class="ancho bloque lectura">
   <h2><slot>Tu demo puede estar listo <em>pasado mañana.</em></slot></h2>
   <p>{bajada}</p>
-  <p><a class="boton timbre" href={linkDemo({ negocio })} target="_blank" rel="noopener noreferrer">{CTA_DEMO}</a></p>
+  <p><Timbre href={linkDemo({ negocio })} externo>{CTA_DEMO}</Timbre></p>
 </section>

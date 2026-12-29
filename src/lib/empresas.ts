@@ -11,12 +11,12 @@ export interface Resumen {
   direccion: string | null;
   telefono: string | null;
   whatsapp: string | null;
+  web: string | null;
+  instagram: string | null;
 }
 
 export interface Empresa extends Resumen {
   region: number;
-  web: string | null;
-  instagram: string | null;
   facebook: string | null;
   horario: string | null;
   lat: number | null;
@@ -31,8 +31,8 @@ export interface Empresa extends Resumen {
 
 export const POR_PAGINA = 24;
 
-const RESUMEN = "slug, nombre, rubro, cut, detalle, direccion, telefono, whatsapp";
-const FICHA = `${RESUMEN}, region, web, instagram, facebook, horario, lat, lon, tiene_demo, demo_slug, fuente_tipo, fuente_url, verificado_el, completa`;
+const RESUMEN = "slug, nombre, rubro, cut, detalle, direccion, telefono, whatsapp, web, instagram";
+const FICHA = `${RESUMEN}, region, facebook, horario, lat, lon, tiene_demo, demo_slug, fuente_tipo, fuente_url, verificado_el, completa`;
 const ACTIVA = "estado = 'activa'";
 
 const salto = (pagina: number) => (pagina - 1) * POR_PAGINA;
@@ -44,11 +44,6 @@ export const ficha = (db: D1Database, slug: string) =>
 export const idPorSlug = (db: D1Database, slug: string) =>
   db.prepare(`SELECT id FROM empresas WHERE slug = ?1 AND ${ACTIVA} LIMIT 1`).bind(slug);
 
-export const delRubro = (db: D1Database, rubro: string, pagina: number) =>
-  db
-    .prepare(`SELECT ${RESUMEN} FROM empresas WHERE rubro = ?1 AND ${ACTIVA} ORDER BY cut, completa DESC, nombre LIMIT ?2 OFFSET ?3`)
-    .bind(rubro, POR_PAGINA, salto(pagina));
-
 export const delRubroEnComuna = (db: D1Database, rubro: string, cut: string, pagina: number) =>
   db
     .prepare(`SELECT ${RESUMEN} FROM empresas WHERE rubro = ?1 AND cut = ?2 AND ${ACTIVA} ORDER BY completa DESC, nombre LIMIT ?3 OFFSET ?4`)
@@ -59,11 +54,17 @@ export const deComuna = (db: D1Database, cut: string, pagina: number) =>
     .prepare(`SELECT ${RESUMEN} FROM empresas WHERE cut = ?1 AND ${ACTIVA} ORDER BY cut, rubro LIMIT ?2 OFFSET ?3`)
     .bind(cut, POR_PAGINA, salto(pagina));
 
-/** El código de comuna empieza con el de su región, con dos cifras: el rango usa el índice. */
-export const deRegion = (db: D1Database, region: number, pagina: number) =>
+/**
+ * Las primeras de un rubro, o de todos con `rubro` nulo, en unas pocas comunas elegidas desde `conteos`:
+ * completas primero y después por nombre. `cuts` no puede venir vacío.
+ */
+export const destacadas = (db: D1Database, rubro: string | null, cuts: string[], soloCompletas: boolean, limite: number) =>
   db
-    .prepare(`SELECT ${RESUMEN} FROM empresas WHERE cut >= ?1 AND cut < ?2 AND ${ACTIVA} ORDER BY cut, rubro LIMIT ?3 OFFSET ?4`)
-    .bind(String(region).padStart(2, "0"), String(region + 1).padStart(2, "0"), POR_PAGINA, salto(pagina));
+    .prepare(
+      `SELECT ${RESUMEN} FROM empresas WHERE ${rubro ? "rubro = ?1 AND " : ""}cut IN (${marcas(cuts.length, rubro ? 2 : 1)}) ` +
+        `${soloCompletas ? "AND completa = 1 " : ""}AND ${ACTIVA} ORDER BY completa DESC, nombre LIMIT ${limite}`,
+    )
+    .bind(...(rubro ? [rubro, ...cuts] : cuts));
 
 /** Mismo rubro: primero la comuna y luego sus vecinas. */
 export const cercanas = (db: D1Database, rubro: string, cut: string, vecinas: string[], slug: string) => {
@@ -77,10 +78,8 @@ export const cercanas = (db: D1Database, rubro: string, cut: string, vecinas: st
 };
 
 /** Orden de /top/: ficha completa primero y después alfabético. */
-export const enOrden = (db: D1Database, rubro: string, cut: string | null) =>
-  cut
-    ? db.prepare(`SELECT ${RESUMEN} FROM empresas WHERE rubro = ?1 AND cut = ?2 AND ${ACTIVA} ORDER BY completa DESC, nombre LIMIT 50`).bind(rubro, cut)
-    : db.prepare(`SELECT ${RESUMEN} FROM empresas WHERE rubro = ?1 AND ${ACTIVA} ORDER BY completa DESC, nombre LIMIT 50`).bind(rubro);
+export const enOrden = (db: D1Database, rubro: string, cut: string) =>
+  db.prepare(`SELECT ${RESUMEN} FROM empresas WHERE rubro = ?1 AND cut = ?2 AND ${ACTIVA} ORDER BY completa DESC, nombre LIMIT 50`).bind(rubro, cut);
 
 /** Para el sitemap: solo las fichas que se indexan. */
 export const completas = (db: D1Database, parte: number, porParte: number) =>

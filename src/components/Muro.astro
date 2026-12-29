@@ -1,0 +1,21 @@
+---
+/** El muro del letrerista: una plancha por enlace. Va dentro de una sección `.muro`. */
+import { numero } from "../lib/textos.ts";
+
+interface Props {
+  items: { nombre: string; href: string; tinta: string; n?: number; tam?: string; nota?: string }[];
+}
+const { items } = Astro.props;
+---
+<ul>
+  {items.map((x) => (
+    <li>
+      <a class:list={["plancha", x.tinta, x.tam]} href={x.href}>
+        <i class="filete" aria-hidden="true"></i>
+        <span>{x.nombre}</span>
+        {x.n !== undefined && <b>{numero(x.n)}</b>}
+        {x.nota && <b>{x.nota}</b>}
+      </a>
+    </li>
+  ))}
+</ul>

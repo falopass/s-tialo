@@ -1,0 +1,41 @@
+---
+/** Una fila del listado: la plancha con el nombre y, al lado, cómo hablar con el negocio. */
+import Clics from "./Clics.astro";
+import Plancha from "./Plancha.astro";
+import type { Resumen } from "../lib/empresas.ts";
+import { comunaPorCut, rubroPorSlug } from "../lib/lugares.ts";
+import { tinta } from "../lib/plancha.ts";
+import { capital, enlaceTelefono, enlaceWhatsApp, telefonoCorto } from "../lib/textos.ts";
+
+interface Props {
+  negocio: Resumen;
+  /** En listas de varias comunas, cada fila dice la suya. */
+  conComuna?: boolean;
+  /** Número de orden de /top/. */
+  puesto?: number;
+}
+const { negocio: e, conComuna = false, puesto } = Astro.props;
+const tiene = [e.whatsapp && "wa", e.direccion && "dir", (e.web || e.instagram) && "web"].filter(Boolean).join(" ");
+const donde = [e.detalle ?? capital(rubroPorSlug.get(e.rubro)?.singular ?? ""), conComuna && comunaPorCut.get(e.cut)?.nombre, e.direccion].filter(Boolean).join(". ");
+const ficha = `/empresa/${e.slug}/`;
+---
+<li class="negocio" data-tiene={tiene}>
+  {puesto === undefined ? (
+    <h2><Plancha etiqueta="a" href={ficha} nombre={e.nombre} tinta={tinta(e.slug)} /></h2>
+  ) : (
+    <div class="puesto">
+      <span class="plancha t-amarillo" aria-hidden="true"><i class="filete"></i><b>{puesto}</b></span>
+      <h2><Plancha etiqueta="a" href={ficha} nombre={e.nombre} tinta={tinta(e.slug)} /></h2>
+    </div>
+  )}
+  <div class="datos">
+    {e.telefono && <p class="tel">{telefonoCorto(e.telefono)}</p>}
+    {donde && <p>{donde}</p>}
+    <div class="acciones">
+      {e.telefono && <a class="boton" href={enlaceTelefono(e.telefono)} data-clic="tel" data-slug={e.slug}>Llamar</a>}
+      {e.whatsapp && <a class="boton" href={enlaceWhatsApp(e.whatsapp)} data-clic="wa" data-slug={e.slug} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+      <a class="boton" href={ficha}>Ver ficha</a>
+    </div>
+  </div>
+</li>
+<Clics />

@@ -1,12 +1,11 @@
 ---
-import "@fontsource/londrina-solid/latin-400.css";
-import "@fontsource/londrina-solid/latin-900.css";
-import "@fontsource-variable/chivo/wght.css";
 import londrina from "@fontsource/londrina-solid/files/londrina-solid-latin-900-normal.woff2?url";
 import chivo from "@fontsource-variable/chivo/files/chivo-latin-wght-normal.woff2?url";
 import "../styles/base.css";
-import { LEGAL, SCHEMA, SITE, WHATSAPP_CONTACTO, CONTACT, MARCA } from "../config.ts";
-import { CTA_DEMO, linkDemo } from "../lib/contacto.ts";
+import Cabecera from "../components/Cabecera.astro";
+import Migas from "../components/Migas.astro";
+import Pie from "../components/Pie.astro";
+import { SCHEMA, SITE, MARCA } from "../config.ts";
 import { jsonSeguro, migasLd } from "../lib/textos.ts";
 
 interface Props {
@@ -22,9 +21,12 @@ interface Props {
   publicado?: string;
   ld?: object[];
   migas?: { nombre: string; href?: string }[];
-  /** Páginas del estudio de diseño web: llevan sus datos estructurados y el botón del demo. */
+  /** Páginas del estudio de diseño web: llevan sus datos estructurados y sus enlaces en el pie. */
   estudio?: boolean;
-  pintura?: "crema" | "calipso" | "amarillo" | "naranjo" | "carton" | "verde" | "gris";
+  /** Color de la página: la clase `p-…` de la hoja de estilos. */
+  pintura?: "portada" | "calipso" | "rubro" | "listado" | "lugar" | "empresa" | "web" | "top" | "taller";
+  /** Precarga la foto del marco del parabrisas. */
+  marco?: boolean;
 }
 
 const {
@@ -34,13 +36,14 @@ const {
   ogDescripcion = descripcion,
   ruta,
   robots = "index, follow",
-  imagen = { url: "/og-image.png", alt: `${MARCA} | ${SITE.tagline.replace(/\.$/, "")}` },
+  imagen = { url: "/img/og.jpg", alt: "Sitiazo: empresas y servicios de Chile, comuna por comuna" },
   tipo = "website",
   publicado,
   ld = [],
   migas = [],
   estudio = false,
-  pintura = "crema",
+  pintura = "lugar",
+  marco = false,
 } = Astro.props;
 
 const canonica = new URL(ruta, SITE.url).href;
@@ -51,21 +54,11 @@ const datos = [
   ...ld,
   ...(migas.length ? [migasLd(migas.map((m) => ({ nombre: m.nombre, ruta: m.href ?? ruta })))] : []),
 ];
-const menu = [
-  ["/directorio/", "Directorio"],
-  ["/publicar-empresa/", "Publicar empresa"],
-  ["/diseno-web/", "Diseño web"],
-  ["/como-funciona/", "Cómo funciona"],
-  ["/planes/", "Planes"],
-  ["/casos/", "Casos"],
-  ["/contacto/", "Contacto"],
-] as const;
-const pie = [
-  { titulo: "Directorio", enlaces: [["/", "Inicio"], ["/directorio/", "Rubros y regiones"], ["/publicar-empresa/", "Publicar empresa"], ["/diseno-web/", "Diseño web"]] },
-  { titulo: "Estudio", enlaces: [["/como-funciona/", "Cómo funciona"], ["/planes/", "Planes"], ["/sobre/", "Sobre el estudio"], ["/preguntas-frecuentes/", "Preguntas frecuentes"]] },
-  { titulo: "Trabajo", enlaces: [["/casos/", "Casos"], ["/casos/rancho-itahue/", "Caso Rancho Itahue"], ["/demos/", "Demos por rubro"], ["/paginas-web-para/", "Webs por rubro"], ["/blog/", "Notas"]] },
-  { titulo: "Legal", enlaces: [["/terminos/", "Términos"], ["/privacidad/", "Privacidad"], ["/contacto/", "Contacto"]] },
-] as const;
+// Solo el juego latino de cada letra: alcanza para el castellano.
+const LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
+const fuentes =
+  `@font-face{font-family:"Londrina Solid";font-style:normal;font-weight:900;font-display:swap;src:url(${londrina}) format("woff2");unicode-range:${LATIN}}` +
+  `@font-face{font-family:"Chivo Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url(${chivo}) format("woff2");unicode-range:${LATIN}}`;
 ---
 <!doctype html>
 <html lang={SITE.locale}>
@@ -77,7 +70,7 @@ const pie = [
     <meta name="robots" content={robots} />
     <link rel="canonical" href={canonica} />
     <meta name="format-detection" content="telephone=no" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -99,44 +92,17 @@ const pie = [
     <meta name="twitter:image:alt" content={imagen.alt} />
     <link rel="preload" as="font" type="font/woff2" href={londrina} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={chivo} crossorigin />
+    {marco && <link rel="preload" as="image" href="/img/parabrisas-marco-vertical.webp" media="(max-width: 640px)" />}
+    {marco && <link rel="preload" as="image" href="/img/parabrisas-marco.webp" media="(min-width: 641px)" />}
+    <style is:inline set:html={fuentes}></style>
     {datos.map((d) => <script is:inline type="application/ld+json" set:html={jsonSeguro(d)} />)}
   </head>
-  <body class={pintura}>
-    <a class="saltar" href="#contenido">Saltar al contenido</a>
-    <header class="marco">
-      <a class="marca" href="/">Sitiazo</a>
-      <nav aria-label="Principal">
-        <ul>
-          {menu.map(([href, nombre]) => <li><a href={href} aria-current={ruta === href ? "page" : undefined}>{nombre}</a></li>)}
-          {estudio && <li><a href={linkDemo()} target="_blank" rel="noopener noreferrer">{CTA_DEMO}</a></li>}
-        </ul>
-      </nav>
-    </header>
+  <body class={`p-${pintura}`}>
+    <Cabecera ruta={ruta} oscura={pintura === "taller" || pintura === "top"} />
     <main id="contenido" tabindex="-1">
-      {rastro.length > 0 && (
-        <nav class="migas marco" aria-label="Ruta">
-          <ol>
-            {rastro.map((m) => <li>{m.href ? <a href={m.href}>{m.nombre}</a> : <span aria-current="page">{m.nombre}</span>}</li>)}
-          </ol>
-        </nav>
-      )}
+      {rastro.length > 0 && <Migas items={rastro} />}
       <slot />
     </main>
-    <footer>
-      <div class="marco">
-        <p>Directorio de empresas y servicios de Chile, comuna por comuna.</p>
-        <p>Estudio de diseño web para pymes chilenas. Trabajamos desde {LEGAL.city}, {LEGAL.region}, para todo Chile.</p>
-        <p><a href={WHATSAPP_CONTACTO} target="_blank" rel="noopener noreferrer">{CONTACT.whatsappDisplay}</a></p>
-        <div class="columnas">
-          {pie.map((col) => (
-            <div>
-              <h2>{col.titulo}</h2>
-              <ul>{col.enlaces.map(([href, nombre]) => <li><a href={href}>{nombre}</a></li>)}</ul>
-            </div>
-          ))}
-        </div>
-        <p>© {new Date().getFullYear()} {MARCA}</p>
-      </div>
-    </footer>
+    <Pie estudio={estudio} />
   </body>
 </html>

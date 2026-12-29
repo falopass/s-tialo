@@ -1,0 +1,12 @@
+---
+/** Los filtros del listado. Nacen ocultos: sin JavaScript no harían nada. */
+---
+<div class="filtros" hidden>
+  <label><input type="checkbox" value="wa" />Con WhatsApp</label>
+  <label><input type="checkbox" value="dir" />Con dirección</label>
+  <label><input type="checkbox" value="web" />Con web o Instagram</label>
+  <p data-cuenta role="status"></p>
+</div>
+<script>
+  import "../scripts/filtros.ts";
+</script>

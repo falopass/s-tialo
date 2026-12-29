@@ -1,0 +1,18 @@
+---
+/** El botón principal. Con `href` es un enlace; sin él, envía el formulario. */
+interface Props {
+  href?: string;
+  lleno?: boolean;
+  /** Abre en otra pestaña. */
+  externo?: boolean;
+  "data-clic"?: string;
+  "data-slug"?: string;
+}
+const { href, lleno = false, externo = false, ...datos } = Astro.props;
+const clases = ["timbre", lleno && "lleno"];
+---
+{href ? (
+  <a class:list={clases} href={href} target={externo ? "_blank" : undefined} rel={externo ? "noopener noreferrer" : undefined} {...datos}><slot /></a>
+) : (
+  <button class:list={clases} type="submit" {...datos}><slot /></button>
+)}

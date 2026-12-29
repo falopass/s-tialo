@@ -6,10 +6,13 @@ interface Props {
   conEnlace?: boolean;
 }
 const { conEnlace = true } = Astro.props;
+// Tres planchas de tinta distinta.
+const TINTA = ["", "t-amarillo", "t-azul"];
 ---
 <div class="planes">
-  {PLANS_ARRAY.map((p) => (
-    <article>
+  {PLANS_ARRAY.map((p, i) => (
+    <article class:list={["plancha", TINTA[i]]}>
+      <i class="filete" aria-hidden="true"></i>
       <h3>{p.name}</h3>
       {p.id === "recomendado" && <p><strong>Más pedido</strong></p>}
       <p class="precio">{p.priceFormatted}<small>/mes</small></p>
@@ -25,10 +28,3 @@ const { conEnlace = true } = Astro.props;
   ))}
 </div>
 {conEnlace && <p><a href="/planes/">Compara todo lo que incluye cada plan</a></p>}
-
-<style>
-  .planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2rem; }
-  article { border-top: 2px solid currentColor; }
-  .precio { font: 900 3rem/1 var(--rotulo); margin: 0.5rem 0; }
-  .precio small { font: 400 1rem var(--texto); }
-</style>

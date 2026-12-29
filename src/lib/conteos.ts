@@ -24,6 +24,24 @@ export const conteosDeComunas = (db: D1Database) => db.prepare(`${SELECT} WHERE 
 export const conteosDeRubro = (db: D1Database, rubro: string) =>
   db.prepare(`${SELECT} WHERE rubro = ?1 AND (lugar < 'a' OR lugar = 'cl') LIMIT 400`).bind(rubro);
 
+/** Todas las comunas con cada rubro (y el total '*'): el letrero de la portada. */
+export const conteosDelLetrero = (db: D1Database) => db.prepare(`${SELECT} WHERE lugar < 'a' LIMIT 50000`);
+
+/**
+ * Las comunas que bastan para llenar una lista sin leer todo el rubro o la región: las de más fichas
+ * completas, hasta `max`. `soloCompletas` dice si con ellas se juntan `meta` completas.
+ */
+export function comunasConMas(conteos: Conteo[], max: number, meta: number) {
+  const cuts: string[] = [];
+  let completas = 0;
+  for (const c of conteos.filter((c) => c.lugar < "a").sort((a, b) => b.completas - a.completas || b.n - a.n)) {
+    if (cuts.length === max || completas >= meta) break;
+    cuts.push(c.lugar);
+    completas += c.completas;
+  }
+  return { cuts, soloCompletas: completas >= meta };
+}
+
 /** Un rubro (o '*') en una lista corta de lugares: comunas vecinas o de una región. */
 export const conteosEn = (db: D1Database, rubro: string, lugares: string[]) =>
   db

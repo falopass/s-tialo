@@ -14,14 +14,14 @@ const PREGUNTAS = [
   { nombre: "pago", pregunta: "¿Cómo prefieres pagar?", opciones: [["mensual", "Mes a mes"], ["anual", "Un pago al año"], ["unico", "Comprarla de una vez"]] },
 ];
 ---
-<section class="marco">
+<section class="ancho bloque lectura">
   <h2>¿Cuál te conviene?</h2>
   <p>Tres preguntas y te decimos qué plan elegir. Sin hablar con un vendedor.</p>
   <form id="selector">
     {PREGUNTAS.map((p) => (
       <fieldset>
         <legend>{p.pregunta}</legend>
-        <div class="opciones">
+        <div class="filtros">
           {p.opciones.map(([valor, etiqueta]) => <label><input type="radio" name={p.nombre} value={valor} /> {etiqueta}</label>)}
         </div>
       </fieldset>
@@ -58,7 +58,7 @@ const PREGUNTAS = [
     const lista = crear("ul");
     lista.append(...razones.map((r) => crear("li", r)));
     const enlace = crear("a", "Quiero este plan");
-    Object.assign(enlace, { href: linkDemo({ plan, pago }), target: "_blank", rel: "noopener noreferrer", className: "boton timbre" });
+    Object.assign(enlace, { href: linkDemo({ plan, pago }), target: "_blank", rel: "noopener noreferrer", className: "timbre" });
     salida.replaceChildren(
       crear("h3", `Te conviene el plan ${PLANS[plan].name}.`),
       crear("p", precioPrincipal(plan, pago)),
