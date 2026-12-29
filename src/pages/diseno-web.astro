@@ -51,23 +51,22 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   imagen={{ url: "/sitio/og/inicio.jpg", alt: "Sitiazo.cl, páginas web que sí venden" }}
   ld={[SCHEMA.offerCatalog, migasLd([{ nombre: "Diseño web", ruta: "/diseno-web/" }])]}
   estudio
-  pintura="carton"
+  pintura="web"
 >
-  <section class="marco" aria-label="Cómo nace tu web">
+  <section class="ancho bloque lectura" aria-label="Cómo nace tu web">
     <h1>Tu página web desde <em>{PLANS.basico.priceFormatted}</em> al mes.</h1>
     <p>Lista en {PLANS.basico.deliveryDays} días. Y antes de pagar, te mandamos gratis un demo con tus fotos por WhatsApp.</p>
     <p>
-      <a class="boton timbre" href={linkDemo()} target="_blank" rel="noopener noreferrer">{CTA_DEMO}</a>
+      <a class="timbre" href={linkDemo()} target="_blank" rel="noopener noreferrer">{CTA_DEMO}</a>
       <a class="boton" href="#planes">Ver precios</a>
     </p>
     <p>Más {ACTIVACION_FORMATTED} de activación. O paga el año: 12 meses por {MESES_PAGADOS_ANUAL} y sin activación.</p>
     <ul>{BENEFICIOS.map((b) => <li>{b}</li>)}</ul>
-    <form id="negocio" class="campos" action="/contacto/" method="get" aria-label="Tu negocio">
-      <div>
-        <label for="nombre-negocio">¿Cómo se llama tu negocio?</label>
+    <form id="negocio" action="/contacto/" method="get" aria-label="Tu negocio">
+      <label class="campo" for="nombre-negocio">¿Cómo se llama tu negocio?
         <input id="nombre-negocio" type="text" maxlength="48" autocomplete="organization" />
-      </div>
-      <button class="boton" type="submit">{CTA_DEMO}</button>
+      </label>
+      <p class="nota"><button class="boton" type="submit">{CTA_DEMO}</button></p>
     </form>
     <p><a href="/demos/peluqueria-fran-wartemberg/"><Captura id="fran-wartemberg" sizes="(min-width: 768px) 390px, 80vw" prioridad /></a></p>
     <ol>
@@ -81,23 +80,25 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     </ol>
   </section>
 
-  <section class="marco" aria-label="Demos de otros rubros">
+  <section class="ancho bloque lectura" aria-label="Demos de otros rubros">
     <Muestras ids={["nailsyus", "san-clemente", "infinity", "mym", "ius", "vista-hermosa", "prosaluddental", "fabiana"]} />
   </section>
 
-  <section class="marco">
+  <section class="ancho bloque lectura">
     <h2>Uno como el tuyo <em>ya existe.</em></h2>
     <p>Demos que armamos para negocios del Maule. Toca uno para verlo completo.</p>
     <Muestras ids={["fran-wartemberg", "los-leones", "servimac", "la-granja", "entre-raices", "my-fusion"]} />
     <p><a href="/demos/">Busca el tuyo entre los {demos.length} demos</a> o mira las <a href="/paginas-web-para/">webs por rubro</a></p>
   </section>
 
-  <section id="planes" class="marco">
+  <section id="planes" class="ancho bloque lectura">
     <h2>Un precio claro para cada tamaño de negocio.</h2>
-    <Planes />
+    <div class="a-lo-ancho">
+      <Planes />
+    </div>
   </section>
 
-  <section class="marco">
+  <section class="ancho bloque lectura">
     <h2>Rancho Itahue ya tiene <em>su web.</em></h2>
     <p>Un multiespacio rural de {RANCHO.city}, con salón de eventos, quinchos, piscinas y canchas. La armamos con el texto del dueño y fotos reales del rancho.</p>
     <blockquote>
@@ -109,7 +110,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <p><Captura id="rancho-movil" sizes="260px" /></p>
   </section>
 
-  <section class="marco">
+  <section class="ancho bloque lectura">
     <h2>Lo esencial, <em>en una ficha.</em></h2>
     <dl>
       {FICHA.map((f) => (
@@ -122,7 +123,10 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     </dl>
   </section>
 
-  <Cierre />
+  <div class="asoma">
+    <Cierre />
+    <img src="/img/transito-recorte.webp" alt="" width="952" height="1000" loading="lazy" />
+  </div>
   <script>
     import { linkDemo, limpiarNegocio } from "../lib/contacto.ts";
 

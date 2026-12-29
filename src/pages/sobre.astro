@@ -15,8 +15,8 @@ const CREENCIAS = [
   "Una web rápida y clara vende más que una llena de adornos.",
 ];
 const STACK = [
-  { area: "Frontend", tools: "Next.js, React y Tailwind" },
-  { area: "Hosting", tools: "Vercel y Cloudflare, sin sorpresas en la cuenta" },
+  { area: "Frontend", tools: "Astro y Tailwind" },
+  { area: "Hosting", tools: "Cloudflare, sin sorpresas en la cuenta" },
   { area: "Integraciones", tools: "WhatsApp Business, Cal.com, Mercado Pago y Schema.org" },
 ];
 
@@ -29,9 +29,9 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   ruta="/sobre/"
   imagen={{ url: "/sitio/og/sobre.jpg", alt: "Sobre Sitiazo.cl" }}
   estudio
-  pintura="carton"
+  pintura="web"
 >
-  <div class="marco">
+  <div class="ancho bloque lectura">
     <h1>Un estudio chico que diseña para <em>pymes chilenas.</em></h1>
     <p>Estudio independiente de diseño web con base en el Maule. Atendemos pymes de todo Chile de forma remota. Hacemos páginas que venden, no que impresionan.</p>
 

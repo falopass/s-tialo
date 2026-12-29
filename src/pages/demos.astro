@@ -23,9 +23,9 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   imagen={{ url: "/sitio/og/demos.jpg", alt: "Demos por rubro de Sitiazo.cl" }}
   ld={[migasLd([{ nombre: "Demos", ruta: "/demos/" }])]}
   estudio
-  pintura="carton"
+  pintura="web"
 >
-  <div class="marco">
+  <div class="ancho bloque lectura">
     <h1>{demos.length} demos. <em>Busca el tuyo.</em></h1>
     <p>Webs de muestra que armamos para negocios de Chile, con sus fotos y sus datos. Si tu rubro está aquí, ya sabes cómo se vería la tuya.</p>
     <section aria-label="Demos destacados">
@@ -36,19 +36,16 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
       {rubrosPublicados(demos).map((r) => <Fragment> <a href={`/paginas-web-para/${r.slug}/`}>{r.nombre}</a></Fragment>)}
     </p>
     <section aria-label="Catálogo de demos">
-      <form class="campos" onsubmit="return false">
-        <div>
-          <label for="buscar-demo">Busca por rubro, nombre o ciudad</label>
-          <input id="buscar-demo" type="search" placeholder="Busca tu rubro o tu ciudad" autocomplete="off" />
-        </div>
-      </form>
+      <label class="campo" for="buscar-demo" hidden>Busca por rubro, nombre o ciudad
+        <input id="buscar-demo" type="search" placeholder="Busca tu rubro o tu ciudad" autocomplete="off" />
+      </label>
       <p id="cuantos" aria-live="polite">{demos.length} demos</p>
-      <ul class="fila">
-        {familias.map((f, i) => <li><a href={`#familia-${i}`}>{f.titulo} <span class="cifra">{f.demos.length}</span></a></li>)}
+      <ul class="acciones">
+        {familias.map((f, i) => <li><a class="chica" href={`#familia-${i}`}>{f.titulo} <b>{f.demos.length}</b></a></li>)}
       </ul>
       {familias.map((f, i) => (
-        <section class="familia" id={`familia-${i}`} aria-label={f.titulo}>
-          <h2>{f.titulo} <span class="cifra">{f.demos.length}</span></h2>
+        <section data-familia id={`familia-${i}`} aria-label={f.titulo}>
+          <h2>{f.titulo} <span>{f.demos.length}</span></h2>
           <ul class="lista">
             {f.demos.map((d) => <li><a href={`/demos/${d.slug}/`}>{d.nombre}</a> · {d.rubro} · {d.ciudad}</li>)}
           </ul>
@@ -64,7 +61,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     const campo = document.querySelector<HTMLInputElement>("#buscar-demo");
     const cuantos = document.querySelector("#cuantos");
     const vacio = document.querySelector<HTMLElement>("#sin-resultados");
-    const secciones = [...document.querySelectorAll<HTMLElement>(".familia")].map((seccion) => ({
+    const secciones = [...document.querySelectorAll<HTMLElement>("[data-familia]")].map((seccion) => ({
       seccion,
       filas: [...seccion.querySelectorAll("li")].map((fila) => ({ fila, texto: normalizar(`${fila.textContent} ${seccion.ariaLabel}`) })),
     }));
@@ -85,6 +82,8 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
       if (cuantos) cuantos.textContent = visibles === total ? `${total} demos` : `${visibles} de ${total} demos`;
       if (vacio) vacio.hidden = visibles > 0;
     }
+    const etiqueta = campo?.closest("label");
+    if (etiqueta) etiqueta.hidden = false;
     campo?.addEventListener("input", filtrar);
     // El navegador puede restaurar lo escrito al volver atrás.
     filtrar();

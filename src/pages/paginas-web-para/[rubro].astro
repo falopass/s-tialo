@@ -32,9 +32,9 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   imagen={{ url: "/sitio/og/demos.jpg", alt: r.titulo }}
   ld={[migasLd([{ nombre: "Webs por rubro", ruta: "/paginas-web-para/" }, { nombre: r.titulo, ruta }]), faqJsonLd(faqs)]}
   estudio
-  pintura="carton"
+  pintura="web"
 >
-  <div class="marco">
+  <div class="ancho bloque lectura">
     <h1>{r.titulo}</h1>
     <p>{r.intro}</p>
 
@@ -58,16 +58,17 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <h2>El plan que te recomendamos.</h2>
     <p>{r.porQue}</p>
     <p><a href="/planes/">Comparar los tres planes</a></p>
-    <article>
+    <article class="plancha t-amarillo un-plan">
+      <i class="filete" aria-hidden="true"></i>
       <h3>Plan {plan.name}</h3>
-      <p><strong>{plan.priceFormatted}</strong>/mes</p>
+      <p><strong class="precio">{plan.priceFormatted}</strong>/mes</p>
       <p>Hosting y dominio incluidos. {PRECIOS_NOTA}. {ACTIVACION_FORMATTED} de activación, sin permanencia.</p>
       <p>o {plan.annualFormatted} al año: 12 meses por {MESES_PAGADOS_ANUAL}</p>
       <AccionPlan plan={r.plan} />
     </article>
   </div>
   <SinRiesgo />
-  <section class="marco">
+  <section class="ancho bloque lectura">
     <h2>Preguntas de {r.nombre}.</h2>
     <Preguntas items={faqs} />
   </section>

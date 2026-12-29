@@ -15,8 +15,8 @@ const DESCRIPCION = "Términos y condiciones de los servicios de diseño web de 
 
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
-<Base titulo="Términos y Condiciones | Sitiazo.cl" descripcion={DESCRIPCION} ogTitulo="Términos y Condiciones" ruta="/terminos/" estudio pintura="carton">
-  <article class="marco">
+<Base titulo="Términos y Condiciones | Sitiazo.cl" descripcion={DESCRIPCION} ogTitulo="Términos y Condiciones" ruta="/terminos/" imagen={{ url: "/og-image.png", alt: "Sitiazo.cl | Páginas web que sí venden" }} estudio pintura="web">
+  <article class="ancho bloque lectura">
     <h1>Términos y Condiciones</h1>
     <p><strong>Última actualización</strong>: Noviembre 2026</p>
     <hr>
@@ -85,14 +85,14 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <p><strong>8.1.</strong> El servicio de hosting incluye:</p>
     <ul>
     <li>Dominio (.cl o el que se acuerde) con renovación anual</li>
-    <li>Hosting en infraestructura cloud (Vercel u otra equivalente)</li>
+    <li>Hosting en infraestructura cloud (Cloudflare u otra equivalente)</li>
     <li>Certificado SSL</li>
     <li>Backups automáticos</li>
     <li>Soporte técnico por WhatsApp en horario hábil</li>
     </ul>
     <p><strong>8.2.</strong> El cliente puede solicitar la migración de su sitio a otro proveedor en cualquier momento. Sitiazo entregará todos los archivos necesarios y dará apoyo técnico básico durante la migración.</p>
     <p><strong>8.3.</strong> En caso de cancelación del servicio de hosting, el cliente tiene 60 días para realizar la migración. Pasado ese plazo, Sitiazo no garantiza la conservación de archivos, backups o configuraciones específicas.</p>
-    <p><strong>8.4.</strong> Sitiazo no garantiza un uptime del 100%. El proveedor de infraestructura (Vercel u otro) garantiza un SLA del 99.99%, que es el estándar de la industria.</p>
+    <p><strong>8.4.</strong> Sitiazo no garantiza un uptime del 100%. El proveedor de infraestructura (Cloudflare u otro) garantiza un SLA del 99.99%, que es el estándar de la industria.</p>
     <hr>
     <h2>9. Cancelaciones y reembolsos</h2>
     <p><strong>9.1.</strong> El cliente puede cancelar el proyecto en cualquier momento. Las condiciones de reembolso son:</p>
@@ -109,7 +109,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <ul>
     <li>Pérdidas comerciales, económicas o de oportunidad derivadas del uso del sitio.</li>
     <li>Errores o problemas causados por modificaciones realizadas por el cliente o terceros después de la entrega.</li>
-    <li>Caídas del servicio causadas por proveedores de infraestructura externos (Vercel, Cloudflare, etc.).</li>
+    <li>Caídas del servicio causadas por proveedores de infraestructura externos (Cloudflare, etc.).</li>
     <li>Contenido ilegal, inapropiado o que infrinja derechos de terceros publicado por el cliente.</li>
     </ul>
     <p><strong>10.2.</strong> La responsabilidad máxima de Sitiazo en cualquier reclamo se limita al monto total pagado por el cliente por el proyecto en los últimos 12 meses.</p>

@@ -34,9 +34,9 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   imagen={{ url: caso.image, alt: caso.imageAlt, ancho: 1536, alto: 1024 }}
   ld={[ld, migasLd([{ nombre: "Casos", ruta: "/casos/" }, { nombre: caso.name, ruta }])]}
   estudio
-  pintura="carton"
+  pintura="web"
 >
-  <div class="marco">
+  <div class="ancho bloque lectura caso">
     <p>{categoria}, {caso.year}</p>
     <h1>{caso.name}.</h1>
     <p>{caso.description}</p>

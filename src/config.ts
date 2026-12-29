@@ -14,8 +14,8 @@ export const SITE = {
 export const MARCA = "Sitiazo.cl";
 export const EMAIL = "hola@sitiazo.cl";
 
-/** Clave pública del widget Turnstile. Vacía: el formulario de alta se muestra sin envío. */
-export const TURNSTILE_SITE_KEY: string = "";
+/** Clave pública del widget Turnstile. Vacía: el formulario de alta se muestra sin envío. El secreto va en el Worker. */
+export const TURNSTILE_SITE_KEY: string = "0x4AAAAAAHIgWQrP2jDy2-jY";
 
 const WHATSAPP = "56962343671";
 export const CONTACT = {
@@ -43,8 +43,6 @@ export const RENOVACION_ANUAL = 59_990;
 export const RENOVACION_ANUAL_FORMATTED = formatCLP(RENOVACION_ANUAL);
 export const PRECIOS_NOTA = "IVA incluido";
 export const PAGO_CUOTAS = 3;
-/** Oferta vencida el 2026-11-15. Queda porque las preguntas y el catálogo de ofertas publicados la nombran. */
-export const OFERTA_ACTIVACION_FECHA = "15 de noviembre";
 
 export const cuotas = (precio: number) => ({ n: PAGO_CUOTAS, montoFormatted: formatCLP(Math.ceil(precio / PAGO_CUOTAS)) });
 
@@ -177,7 +175,7 @@ export const SCHEMA = {
     itemListElement: PLANS_ARRAY.map((p) => ({
       "@type": "Offer",
       name: `Plan ${p.name}`,
-      description: `${p.description} ${PRECIOS_NOTA}. Activación $0 hasta el ${OFERTA_ACTIVACION_FECHA} de 2026; después ${ACTIVACION_FORMATTED}.`,
+      description: `${p.description} ${PRECIOS_NOTA}. Activación ${ACTIVACION_FORMATTED}.`,
       price: p.price,
       priceCurrency: SITE.currency,
       priceSpecification: { "@type": "UnitPriceSpecification", price: p.price, priceCurrency: SITE.currency, unitCode: "MON" },

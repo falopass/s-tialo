@@ -43,9 +43,9 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   publicado={post.dateISO}
   ld={[ld, migasLd([{ nombre: "Notas", ruta: "/blog/" }, { nombre: titulo, ruta }])]}
   estudio
-  pintura="carton"
+  pintura="web"
 >
-  <article class="marco">
+  <article class="ancho bloque lectura">
     <header>
       <p>{post.date}, {post.readTime.toLowerCase()} de lectura</p>
       <h1>{titulo}</h1>
@@ -53,7 +53,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <p><strong>{post.description}</strong></p>
     <Cuerpo />
   </article>
-  <section class="marco">
+  <section class="ancho bloque lectura">
     <h2>Más notas.</h2>
     <ul class="lista">
       {otras.map((p) => (

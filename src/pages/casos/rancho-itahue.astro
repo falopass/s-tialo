@@ -39,13 +39,13 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   imagen={{ url: "/sitio/og/caso-rancho-itahue.jpg", alt: "Rancho Itahue ya tiene su web: captura de ranchoitahue.cl en dither y a color" }}
   ld={[casoLd, migasLd([{ nombre: "Casos", ruta: "/casos/" }, { nombre: "Rancho Itahue", ruta }])]}
   estudio
-  pintura="carton"
+  pintura="web"
 >
-  <div class="marco">
+  <div class="ancho bloque lectura caso">
     <h1>Rancho Itahue ya tiene <em>su web.</em></h1>
     <p>Un multiespacio rural de {RANCHO.city}: salón de eventos, quinchos, 2 piscinas y canchas. Su web está publicada en {RANCHO.siteDisplay}.</p>
     <p>
-      <a class="boton timbre" href={RANCHO.site} target="_blank" rel="noopener noreferrer">Visitar {RANCHO.siteDisplay}</a>
+      <a class="timbre" href={RANCHO.site} target="_blank" rel="noopener noreferrer">Visitar {RANCHO.siteDisplay}</a>
       <a class="boton" href="/casos/">Ver otros casos</a>
     </p>
     <Captura id="rancho-escritorio" prioridad sizes="(min-width: 768px) 75vw, 100vw" />
@@ -71,6 +71,6 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
 
     <h2>¿Quieres la tuya? El demo llega en 48 horas.</h2>
     <p>Mándanos tu Instagram o tu ficha de Google. Verlo no cuesta nada.</p>
-    <p><a class="boton timbre" href={linkDemo()} target="_blank" rel="noopener noreferrer">{CTA_DEMO}</a></p>
+    <p><a class="timbre" href={linkDemo()} target="_blank" rel="noopener noreferrer">{CTA_DEMO}</a></p>
   </div>
 </Base>

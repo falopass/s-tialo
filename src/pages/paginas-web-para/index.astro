@@ -16,15 +16,15 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   ruta="/paginas-web-para/"
   imagen={{ url: "/sitio/og/demos.jpg", alt: "Páginas web por rubro de Sitiazo.cl" }}
   estudio
-  pintura="carton"
+  pintura="web"
 >
-  <div class="marco">
+  <div class="ancho bloque lectura">
     <h1>Webs por rubro. <em>Busca el tuyo.</em></h1>
     <p>Lo que necesita la página web de cada tipo de negocio, con demos reales que ya armamos.</p>
     <ul class="lista">
       {rubrosPublicados(demos).map((r) => (
         <li>
-          <a href={`/paginas-web-para/${r.slug}/`}>{capital(r.nombre)} <span class="cifra">{demos.filter((d) => calzaRubro(r, d.rubro)).length} demos</span></a>
+          <a href={`/paginas-web-para/${r.slug}/`}>{capital(r.nombre)} <span>{demos.filter((d) => calzaRubro(r, d.rubro)).length} demos</span></a>
         </li>
       ))}
     </ul>

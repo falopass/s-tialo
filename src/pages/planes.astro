@@ -54,23 +54,25 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   imagen={{ url: "/sitio/og/planes.jpg", alt: "Planes de diseño web de Sitiazo.cl" }}
   ld={[faqJsonLd(planFaqs), SCHEMA.offerCatalog]}
   estudio
-  pintura="carton"
+  pintura="web"
 >
-  <div class="marco">
+  <div class="ancho bloque lectura">
     <h1>Planes claros, <em>sin letra chica.</em></h1>
     <p>Desde {STARTING_PRICE} con hosting, dominio y ajustes incluidos. {ACTIVACION_FORMATTED} de activación y sin permanencia, o 12 meses por el precio de {MESES_PAGADOS_ANUAL}. El Básico también se puede comprar por {COMPRA_BASICO_FORMATTED}. El demo siempre es gratis.</p>
     <h2>Tres tamaños, un mismo cuidado.</h2>
-    <Planes conEnlace={false} />
+    <div class="a-lo-ancho">
+      <Planes conEnlace={false} />
+    </div>
   </div>
   <SinRiesgo />
   <CualTeConviene />
-  <section class="marco">
+  <section class="ancho bloque lectura">
     <h2>Qué incluye cada plan.</h2>
     <div class="tabla">
       <table>
         <thead>
           <tr>
-            <th scope="col"><span class="solo-lector">Característica</span></th>
+            <th scope="col"><span class="sr">Característica</span></th>
             {PLANS_ARRAY.map((p) => <th scope="col">{p.name}</th>)}
           </tr>
         </thead>
@@ -88,7 +90,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
       </table>
     </div>
   </section>
-  <section class="marco">
+  <section class="ancho bloque lectura">
     <h2>Extras, si los necesitas.</h2>
     <dl>
       {EXTRAS.map((e) => (
@@ -100,7 +102,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
       ))}
     </dl>
   </section>
-  <section class="marco">
+  <section class="ancho bloque lectura">
     <h2>Preguntas sobre los planes.</h2>
     <Preguntas items={planFaqs} />
   </section>

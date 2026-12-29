@@ -6,8 +6,8 @@ const DESCRIPCION = "Política de privacidad de Sitiazo y tratamiento de datos p
 
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
-<Base titulo="Política de Privacidad | Sitiazo.cl" descripcion={DESCRIPCION} ogTitulo="Política de Privacidad" ruta="/privacidad/" estudio pintura="carton">
-  <article class="marco">
+<Base titulo="Política de Privacidad | Sitiazo.cl" descripcion={DESCRIPCION} ogTitulo="Política de Privacidad" ruta="/privacidad/" imagen={{ url: "/og-image.png", alt: "Sitiazo.cl | Páginas web que sí venden" }} estudio pintura="web">
+  <article class="ancho bloque lectura">
     <h1>Política de Privacidad</h1>
     <p><strong>Última actualización</strong>: Diciembre 2026</p>
     <hr>
@@ -34,15 +34,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <li>Cualquier otro dato que decidas compartir voluntariamente en la conversación</li>
     </ul>
     <h3>3.2. Datos recopilados automáticamente</h3>
-    <p>Cuando navegas por sitiazo.cl, recopilamos automáticamente:</p>
-    <ul>
-    <li>Dirección IP aproximada (sin geolocalización exacta)</li>
-    <li>Tipo de navegador y dispositivo</li>
-    <li>Páginas visitadas y tiempo de permanencia</li>
-    <li>Origen del tráfico (referrer)</li>
-    <li>Datos anónimos de comportamiento de navegación</li>
-    </ul>
-    <p>Esta información se recopila a través de <strong>Vercel Analytics</strong> y/o <strong>Google Analytics 4</strong>, configurados con el máximo respeto a la privacidad (sin tracking individual personalizado).</p>
+    <p>El sitio no usa analítica ni cookies de seguimiento. Solo suma por día los clics en los botones de cada ficha, sin identificar a nadie.</p>
     <h3>3.3. Cookies</h3>
     <p>Sitiazo.cl utiliza cookies estrictamente necesarias para el funcionamiento del sitio (preferencias de idioma, sesión). No utilizamos cookies de tracking publicitario ni de terceros con fines comerciales.</p>
     <hr>
@@ -66,21 +58,13 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <th>Finalidad</th></tr></thead>
     <tbody>
     <tr>
-    <td><strong>Vercel</strong> (hosting)</td>
+    <td><strong>Cloudflare</strong> (hosting, DNS y email routing)</td>
     <td>Datos técnicos de navegación</td>
-    <td>Funcionamiento del sitio</td></tr>
-    <tr>
-    <td><strong>Cloudflare</strong> (DNS y email routing)</td>
-    <td>Datos técnicos</td>
-    <td>Infraestructura web y email</td></tr>
+    <td>Funcionamiento del sitio, infraestructura web y email</td></tr>
     <tr>
     <td><strong>MercadoPago</strong></td>
     <td>Datos de facturación</td>
-    <td>Procesamiento de pagos</td></tr>
-    <tr>
-    <td><strong>Google Analytics 4 / Vercel Analytics</strong></td>
-    <td>Datos anónimos agregados</td>
-    <td>Análisis de tráfico</td></tr></tbody></table>
+    <td>Procesamiento de pagos</td></tr></tbody></table>
     <p>Todos estos proveedores cumplen con estándares internacionales de protección de datos (GDPR / LOPD / equivalentes).</p>
     <hr>
     <h2>6. Cuánto tiempo conservamos tus datos</h2>
@@ -105,7 +89,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <p>Implementamos medidas técnicas y organizativas razonables para proteger tus datos:</p>
     <ul>
     <li>Conexión encriptada (HTTPS) en todo el sitio</li>
-    <li>Almacenamiento en infraestructura cloud certificada (Vercel, Cloudflare)</li>
+    <li>Almacenamiento en infraestructura cloud certificada (Cloudflare)</li>
     <li>Acceso restringido a datos personales (solo Diego Bravo)</li>
     <li>Backups automáticos cifrados</li>
     <li>Comunicación con clientes a través de canales seguros (WhatsApp End-to-End, email con TLS)</li>
@@ -116,7 +100,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <p>Sitiazo NO recopila intencionalmente datos de menores de 18 años. Nuestros servicios están dirigidos a personas mayores de edad que representan a una empresa o pyme. Si descubrimos que hemos recopilado datos de un menor sin consentimiento, los eliminaremos de inmediato.</p>
     <hr>
     <h2>10. Transferencias internacionales</h2>
-    <p>Algunos de nuestros proveedores (Vercel, Cloudflare, MercadoPago) pueden almacenar datos en servidores ubicados fuera de Chile (principalmente Estados Unidos y Europa). Todos cumplen con cláusulas contractuales estándar y mecanismos legales para garantizar el mismo nivel de protección que la legislación chilena.</p>
+    <p>Algunos de nuestros proveedores (Cloudflare, MercadoPago) pueden almacenar datos en servidores ubicados fuera de Chile (principalmente Estados Unidos y Europa). Todos cumplen con cláusulas contractuales estándar y mecanismos legales para garantizar el mismo nivel de protección que la legislación chilena.</p>
     <hr>
     <h2>11. Cambios a esta política</h2>
     <p>Sitiazo puede actualizar esta política para reflejar cambios en la ley, en nuestros servicios o en nuestras prácticas. La versión vigente siempre estará publicada en sitiazo.cl/privacidad. Cambios sustanciales serán notificados a clientes activos vía email.</p>
