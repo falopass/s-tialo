@@ -1,29 +1,15 @@
-# dependencies
 node_modules/
-.next/
+dist/
+.astro/
+.wrangler/
+package-lock.json
 
-# env
-.env
-.env.local
-.env.production
-
-# misc
-.DS_Store
+# secretos
+.env*
+!.env.example
+.dev.vars*
 *.pem
-Thumbs.db
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# mockup images
-ChatGPT Image*
-sitiazo-design-system.md.pdf
+creds-respaldo.json
 
 # trabajo local (fotos crudas, perfiles CDP, mediciones)
 tmp/
@@ -32,15 +18,13 @@ cache/
 nul
 *.stackdump
 *.log
+.DS_Store
+Thumbs.db
 
 # worktrees y respaldos locales
 .wt-*/
 .backup-*/
 
-# imágenes generadas en el build por scripts/dither.mjs
-public/dither/
-
 # datos de prospectos y sesión de WhatsApp: nunca al repo público
 prospeccion/envios/
 scripts/_enviar-*.mjs
-creds-respaldo.json

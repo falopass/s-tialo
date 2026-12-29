@@ -2,38 +2,26 @@
   "name": "sitiazo-cl",
   "version": "1.0.0",
   "private": true,
-  "description": "Sitiazo.cl — Páginas web que sí venden",
+  "type": "module",
+  "description": "Directorio de empresas y servicios de Chile",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
-    "dev": "next dev",
-    "prebuild": "node scripts/dither.mjs",
-    "build": "next build",
-    "postbuild": "node scripts/verificar-sitio.mjs",
-    "start": "next start",
-    "lint": "next lint",
-    "typecheck": "tsc --noEmit",
-    "fechas": "node scripts/fechas-demos.mjs"
+    "dev": "astro dev",
+    "typecheck": "tsc --noEmit -p tsconfig.worker.json && astro check",
+    "build": "astro build"
   },
   "dependencies": {
-    "@mdx-js/loader": "^3.1.1",
-    "@mdx-js/react": "^3.1.1",
-    "@next/mdx": "^16.2.4",
-    "@phosphor-icons/react": "2.1.10",
-    "@vercel/analytics": "^2.0.1",
-    "clsx": "^2.1.1",
-    "framer-motion": "^11.0.0",
-    "next": "16.1.7",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "tailwindcss": "^4.0.0"
+    "@astrojs/cloudflare": "14.4.11",
+    "@fontsource-variable/chivo": "6.0.1",
+    "@fontsource/londrina-solid": "6.0.0",
+    "astro": "7.5.2"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.0.0",
-    "@types/node": "^22.0.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "playwright": "^1.63.0",
-    "sharp": "0.34.5",
-    "typescript": "^5.5.0",
-    "wrangler": "4.152.0"
+    "@astrojs/check": "0.9.12",
+    "@cloudflare/workers-types": "5.20261214.1",
+    "typescript": "5.8.3",
+    "wrangler": "4.174.0"
   }
 }
