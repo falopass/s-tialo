@@ -1,0 +1,59 @@
+---
+import Base from "../../layouts/Base.astro";
+import Captura from "../../components/Captura.astro";
+import Cierre from "../../components/Cierre.astro";
+import { SITE } from "../../config.ts";
+import { detailedCases } from "../../contenido/cases.ts";
+import { CACHE_TEXTO, capital, migasLd } from "../../lib/textos.ts";
+
+const caso = detailedCases.find((c) => c.slug === Astro.params.slug);
+if (!caso?.sections || !caso.bullets) return Astro.rewrite("/404/");
+
+const ruta = `/casos/${caso.slug}/`;
+const url = `${SITE.url}${ruta}`;
+/** "PRODUCTO PROPIO · CHILE" → "Producto propio, Chile" */
+const categoria = caso.category.split(" · ").map((p) => capital(p.toLocaleLowerCase("es"))).join(", ");
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  name: `Caso ${caso.name}, Sitiazo.cl`,
+  description: caso.description,
+  url,
+  image: `${SITE.url}${caso.image}`,
+  author: { "@type": "Organization", name: "Sitiazo.cl", url: SITE.url },
+  about: { "@type": "SoftwareApplication", name: caso.name, description: caso.tagline, ...(caso.url ? { url: caso.url } : {}) },
+  provider: { "@type": "ProfessionalService", name: "Sitiazo.cl", url: SITE.url },
+};
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base
+  titulo={`Caso ${caso.name} | Sitiazo.cl`}
+  descripcion={caso.description}
+  ruta={ruta}
+  imagen={{ url: caso.image, alt: caso.imageAlt, ancho: 1536, alto: 1024 }}
+  ld={[ld, migasLd([{ nombre: "Casos", ruta: "/casos/" }, { nombre: caso.name, ruta }])]}
+  estudio
+  pintura="carton"
+>
+  <div class="marco">
+    <p>{categoria}, {caso.year}</p>
+    <h1>{caso.name}.</h1>
+    <p>{caso.description}</p>
+    <p>
+      {caso.url && <a class="boton" href={caso.url} target="_blank" rel="noopener noreferrer">{caso.urlLabel ?? "Visitar el sitio"}</a>}
+      <a class="boton" href="/casos/">Ver todos los casos</a>
+    </p>
+    <Captura id={caso.slug} prioridad />
+    <ul>{caso.bullets.map((b) => <li>{b}</li>)}</ul>
+    <h2>Del problema al producto.</h2>
+    {caso.sections.map((s) => (
+      <section>
+        <h3>{s.title}</h3>
+        <p>{s.body}</p>
+      </section>
+    ))}
+    {caso.disclaimer && <p>{caso.disclaimer}</p>}
+  </div>
+  <Cierre>¿Tienes un proyecto así? <em>Partamos por el demo.</em></Cierre>
+</Base>

@@ -1,0 +1,59 @@
+---
+import Base from "../layouts/Base.astro";
+import Cierre from "../components/Cierre.astro";
+import { LEGAL } from "../config.ts";
+import { CACHE_TEXTO } from "../lib/textos.ts";
+
+const DESCRIPCION =
+  "Sitiazo es un estudio independiente de diseño web basado en el Maule que atiende pymes de todo Chile de forma remota. Hacemos páginas que venden, no que impresionan.";
+const BIO_FUNDADOR =
+  "Estudiante de Ingeniería Civil en Computación en la Universidad de Talca y CEO de Sitiazo. Construyo webs como hobby y sustento para mis estudios. Hice la web de Rancho Itahue (ranchoitahue.cl) y productos propios como CVListo (cvlisto.cl) y CalculaChile. Vivo en el Maule. Disfruto de la computación, el diseño y resolver problemas con el mínimo de código posible.";
+const CREENCIAS = [
+  "Las pymes merecen webs profesionales sin pagar precios de agencia grande.",
+  "Primero el celular: tus clientes te van a abrir desde un link de WhatsApp.",
+  "WhatsApp es el mejor checkout para Chile.",
+  "Una web rápida y clara vende más que una llena de adornos.",
+];
+const STACK = [
+  { area: "Frontend", tools: "Next.js, React y Tailwind" },
+  { area: "Hosting", tools: "Vercel y Cloudflare, sin sorpresas en la cuenta" },
+  { area: "Integraciones", tools: "WhatsApp Business, Cal.com, Mercado Pago y Schema.org" },
+];
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base
+  titulo="Sobre Sitiazo: estudio de diseño web en el Maule | Sitiazo.cl"
+  descripcion={DESCRIPCION}
+  ogTitulo="Sobre Sitiazo | Sitiazo.cl"
+  ruta="/sobre/"
+  imagen={{ url: "/sitio/og/sobre.jpg", alt: "Sobre Sitiazo.cl" }}
+  estudio
+  pintura="carton"
+>
+  <div class="marco">
+    <h1>Un estudio chico que diseña para <em>pymes chilenas.</em></h1>
+    <p>Estudio independiente de diseño web con base en el Maule. Atendemos pymes de todo Chile de forma remota. Hacemos páginas que venden, no que impresionan.</p>
+
+    <h2>Lo que creemos.</h2>
+    <ul>{CREENCIAS.map((c) => <li>{c}</li>)}</ul>
+
+    <h2>Diego.</h2>
+    <p>Fundador. {LEGAL.city}, {LEGAL.region}.</p>
+    <p>{BIO_FUNDADOR}</p>
+
+    <h2>Cómo construimos.</h2>
+    <dl>
+      {STACK.map((s) => (
+        <div>
+          <dt>{s.area}</dt>
+          <dd>{s.tools}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <h2>Por qué nos llamamos así.</h2>
+    <p>“Sitiazo” es la versión chilena de “sitio” más “azo”, como partidazo, asadazo o golazo. Un sitiazo es una web que la rompe: bien hecha, sin enredos, que cumple lo que promete. Eso es lo que entregamos.</p>
+  </div>
+  <Cierre />
+</Base>

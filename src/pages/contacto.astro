@@ -1,0 +1,55 @@
+---
+import Base from "../layouts/Base.astro";
+import Preguntas from "../components/Preguntas.astro";
+import { CONTACT, LEGAL, MARCA, SITE, WHATSAPP_CONTACTO } from "../config.ts";
+import { contactFaqs, faqJsonLd } from "../contenido/faqs.ts";
+import { CACHE_TEXTO } from "../lib/textos.ts";
+
+const DESCRIPCION =
+  "Cotiza la página web de tu negocio por WhatsApp. Mándanos tu Instagram o tu ficha de Google y te armamos un demo gratis. Respondemos en horas hábiles.";
+const contactPage = {
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  url: `${SITE.url}/contacto/`,
+  description: "Contacta a Sitiazo.cl por WhatsApp.",
+  mainEntity: {
+    "@type": "ProfessionalService",
+    name: MARCA,
+    description: SITE.description,
+    url: SITE.url,
+    telephone: CONTACT.telephone,
+    contactPoint: [{ "@type": "ContactPoint", contactType: "WhatsApp", telephone: CONTACT.telephone, url: WHATSAPP_CONTACTO }],
+  },
+};
+const QUE_MANDAR = [
+  "El nombre de tu negocio y qué vendes.",
+  "Tu Instagram o tu ficha de Google, para ver tus fotos y tus datos.",
+  "Si ya tienes dominio o web, el link.",
+];
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base
+  titulo="Contacto: cotiza la página web de tu pyme | Sitiazo.cl"
+  descripcion={DESCRIPCION}
+  ogTitulo="Contacto | Sitiazo.cl"
+  ruta="/contacto/"
+  imagen={{ url: "/sitio/og/contacto.jpg", alt: "Contacto de Sitiazo.cl" }}
+  ld={[faqJsonLd(contactFaqs), contactPage]}
+  estudio
+  pintura="carton"
+>
+  <div class="marco">
+    <h1>Hablemos de <em>tu negocio.</em></h1>
+    <p>Todo se conversa por WhatsApp: el demo, los cambios y la publicación. Respondemos en horas hábiles, sin venta agresiva.</p>
+    <p>
+      <a class="boton timbre" href={WHATSAPP_CONTACTO} target="_blank" rel="noopener noreferrer">WhatsApp {CONTACT.whatsappDisplay}</a>
+    </p>
+    <p>Cuéntanos qué vendes y te respondemos.</p>
+    <h2>Para ir rápido, mándanos:</h2>
+    <ul>{QUE_MANDAR.map((t) => <li>{t}</li>)}</ul>
+    <h2>Estamos en el Maule.</h2>
+    <p>Trabajamos desde {LEGAL.city}, {LEGAL.region}, y atendemos pymes de todo Chile de forma remota.</p>
+    <Preguntas items={contactFaqs} />
+  </div>
+</Base>

@@ -1,0 +1,44 @@
+---
+import Base from "../../layouts/Base.astro";
+import Captura from "../../components/Captura.astro";
+import Cierre from "../../components/Cierre.astro";
+import { cases } from "../../contenido/cases.ts";
+import { RANCHO } from "../../contenido/rancho.ts";
+import { CACHE_TEXTO } from "../../lib/textos.ts";
+
+const DESCRIPCION = "La web de Rancho Itahue y los productos propios del estudio: calculadoras, SaaS y herramientas académicas hechas en Chile.";
+const propios = cases.filter((c) => c.slug !== "rancho-itahue");
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base
+  titulo="Casos y productos digitales hechos en Chile | Sitiazo.cl"
+  descripcion={DESCRIPCION}
+  ogTitulo="Casos | Sitiazo.cl"
+  ruta="/casos/"
+  imagen={{ url: "/sitio/og/casos.jpg", alt: "Casos de Sitiazo.cl" }}
+  estudio
+  pintura="carton"
+>
+  <div class="marco">
+    <h1>Trabajo real, <em>publicado.</em></h1>
+    <p>La web de un cliente y los productos que construimos por nuestra cuenta. Todo está en línea y se puede visitar.</p>
+    <a href="/casos/rancho-itahue/">
+      <Captura id="rancho-escritorio" prioridad />
+      <h2>Rancho Itahue <em>ya tiene su web.</em></h2>
+      <p>Cliente. Multiespacio en {RANCHO.city}, publicado en {RANCHO.siteDisplay}.</p>
+    </a>
+    <h2>Productos propios.</h2>
+    <p>No son clientes: son herramientas que diseñamos, construimos y mantenemos nosotros.</p>
+    {propios.map((c) => (
+      <a href={`/casos/${c.slug}/`}>
+        <Captura id={c.slug} />
+        <h3>{c.name}</h3>
+        <p>{c.tagline}.</p>
+      </a>
+    ))}
+    <p><strong>¿Buscas uno de tu rubro? Hay demos para cientos de negocios.</strong></p>
+    <p><a class="boton" href="/demos/">Ver demos por rubro</a></p>
+  </div>
+  <Cierre />
+</Base>
