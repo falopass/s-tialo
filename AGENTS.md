@@ -8,7 +8,11 @@ La idea, los colores y las letras están en `REFERENCIAS.md`.
 
 - `worker/index.ts`: redirecciones, sitio anterior (`legado.ts`), API (`api.ts`) y páginas (`web.ts`), en ese orden.
 - `src/pages/`: páginas; `[a]/[b].astro` atiende `/<rubro>/<comuna>/` y `/<region>/<comuna>/`.
-- `src/lib/`: `empresas.ts` (todas las consultas D1), `conteos.ts`, `lugares.ts`, `textos.ts`, `contacto.ts`.
+- `src/lib/`: `empresas.ts` (todas las consultas D1), `conteos.ts`, `lugares.ts`, `textos.ts`, `contacto.ts`,
+  `plancha.ts` (cómo se rotula y se pinta un nombre, igual en servidor y navegador).
+- `src/components/`: `Plancha`, `Parabrisas`, `Timbre`, `Franjas`, `Recorrido`, `Muro`, `Negocio`, `Cabecera`, `Pie`,
+  `Migas`. `src/scripts/`: `colgar` (física), `letrero` (portada), `pinta`, `filtros` y `corte.js` (primera pantalla).
+- `src/styles/base.css`: la parte de arriba es el prototipo aprobado, copiado tal cual; lo propio va al final.
 - `src/config.ts`: datos del estudio y precios. `src/contenido/`: casos, preguntas, rubros de venta y notas.
 - `data/`: regiones, comunas, rubros, `demos.json` (catálogo) y `demos-con-ficha.json` (demo → ficha).
 - `migrations/`: esquema de D1.
@@ -21,7 +25,7 @@ de Cloudflare.
 ## Publicar
 
 `git push` de una rama compila en Workers Builds y deja una vista previa; `main` publica en producción.
-El formulario de alta necesita el secreto `TURNSTILE_SECRET` y la clave pública en `src/config.ts`.
+El formulario de alta necesita el secreto `TURNSTILE_SECRET` en el Worker; la clave pública está en `src/config.ts`.
 
 ## No tocar
 
