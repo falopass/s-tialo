@@ -1,12 +1,16 @@
 /* El letrero de la micro: planchas pintadas a mano que cuelgan de dos ganchos. */
-/* Respaldo con las medidas de Londrina: nada salta ni se sale mientras carga la letra. */
-@font-face { font-family: "Londrina respaldo"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 66%; ascent-override: 143%; descent-override: 36%; line-gap-override: 0%; }
+/* Respaldos con el ancho y el alto de las letras reales: cuando llegan, nada cambia de línea ni salta.
+   En Londrina las mayúsculas y las minúsculas piden escalas distintas. */
+@font-face { font-family: "Londrina respaldo"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 69.5%; ascent-override: 136%; descent-override: 34.2%; line-gap-override: 0%; unicode-range: U+0000-0060, U+007B-00DF, U+0100-10FFFF; }
+@font-face { font-family: "Londrina respaldo"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 78.5%; ascent-override: 120.4%; descent-override: 30.3%; line-gap-override: 0%; unicode-range: U+0061-007A, U+00E0-00FF; }
+@font-face { font-family: "Chivo respaldo"; font-weight: 100 599; src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"); size-adjust: 106.5%; ascent-override: 88.3%; descent-override: 23.5%; line-gap-override: 0%; }
+@font-face { font-family: "Chivo respaldo"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 103%; ascent-override: 91.3%; descent-override: 24.3%; line-gap-override: 0%; }
 :root {
   --calipso: #1fb5ae; --amarillo: #f7b512; --naranjo: #f58a2b; --crema: #f5ead0; --carton: #ddbe93;
   --verde: #0f6b3c; --taller: #2b2a2e; --plancha: #fffbf0; --tinta: #1a1512; --rojo: #c4201b; --azul: #1d3f94; --burdeos: #7a1e2c;
   --pintura: var(--calipso); --texto: var(--tinta); --suave: #1a1512;
   --letrero: "Londrina Solid", "Londrina respaldo", "Arial Narrow", sans-serif;
-  --leer: "Chivo Variable", "Segoe UI", Arial, sans-serif;
+  --leer: "Chivo Variable", "Chivo respaldo", "Segoe UI", Arial, sans-serif;
   --orilla: clamp(1rem, 4vw, 3.5rem);
   --sale: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -51,7 +55,9 @@ h3 { font-size: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem); line-height: 1; }
 .cab nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 .cab nav a.alta { border: 2px solid currentColor; }
 @media (max-width: 47.99rem) { .cab nav a:not(.alta):not(.corto) { display: none; } .cab nav a { padding: 0 0.7rem; } }
+@media (max-width: 25rem) { .cab { gap: 0.5rem; } .cab nav a { padding: 0 0.5rem; } }
 @media (max-width: 23.4rem) { .cab { gap: 0.3rem; } .cab .logo img, .cab .logo svg { height: 30px; } .cab nav a { padding: 0 0.5rem; font-size: 1.0625rem; } }
+@media (max-width: 21rem) { .cab .logo img, .cab .logo svg { height: 27px; } .cab nav a { padding: 0 0.35rem; } }
 @media (min-width: 48rem) { .cab { min-height: 5rem; } .cab .logo img, .cab .logo svg { height: 44px; } }
 
 /* La plancha. --n: letras de la línea más larga. La letra se ajusta sola al ancho. */
@@ -120,7 +126,7 @@ h3 { font-size: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem); line-height: 1; }
 @media (max-width: 47.99rem) {
   .pasa { flex-direction: column; align-items: stretch; gap: 0.4rem; }
   .pasa > p { max-width: none; }
-  .pasa ul { flex: none; gap: 0.35rem; }
+  .pasa ul { flex: none; gap: 0.35rem; padding-right: 2rem; scroll-padding-right: 2rem; mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), #0000); }
   .pasa .chica { gap: 0.3rem; padding-inline: 0.55rem; font-size: 1.15rem; }
   .pasa .chica b { font-size: 0.875rem; }
 }

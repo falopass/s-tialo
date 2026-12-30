@@ -8,4 +8,9 @@
 </div>
 <script>
   import "../scripts/colgar.ts";
+  // Chrome no desplaza la fila si la plancha enfocada ya asoma: con teclado tiene que verse entera.
+  document.addEventListener("focusin", (e) => {
+    const a = e.target as Element;
+    if (a.matches(".pasa a:focus-visible")) a.scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
 </script>

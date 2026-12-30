@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import Parabrisas from "../components/Parabrisas.astro";
 import Plancha from "../components/Plancha.astro";
 import Timbre from "../components/Timbre.astro";
-import { TURNSTILE_SITE_KEY, WHATSAPP_CONTACTO } from "../config.ts";
+import { linkWhatsApp, TURNSTILE_SITE_KEY } from "../config.ts";
 import { comunasDe, regiones, rubros } from "../lib/lugares.ts";
 import { TARROS } from "../lib/plancha.ts";
 import { CACHE_TEXTO } from "../lib/textos.ts";
@@ -17,6 +17,8 @@ const TIPOS = [
 ] as const;
 const tipo = TIPOS.find(([valor]) => valor === pedido)?.[0] ?? "alta";
 const porNombre = [...rubros].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+
+const whatsapp = linkWhatsApp("¡Hola, Sitiazo! Quiero publicar mi negocio en el directorio.");
 
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
@@ -81,7 +83,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
               <p class="nota"><Timbre>Enviar</Timbre></p>
             </Fragment>
           ) : (
-            <p class="nota">El envío desde esta página todavía no está habilitado. <a href={WHATSAPP_CONTACTO} target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>.</p>
+            <p class="nota">El envío desde esta página todavía no está habilitado. <a href={whatsapp} target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>.</p>
           )}
           <p class="nota" id="alta-estado" role="status"></p>
         </form>
@@ -104,7 +106,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   </div>
   {TURNSTILE_SITE_KEY && (
     <Fragment>
-      <script is:inline data-wa={WHATSAPP_CONTACTO}>
+      <script is:inline data-wa={whatsapp}>
         // Van antes de Turnstile, que los llama por su nombre.
         (function () {
           var wa = document.currentScript.dataset.wa;
