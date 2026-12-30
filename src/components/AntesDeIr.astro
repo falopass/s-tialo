@@ -1,0 +1,20 @@
+---
+/** Lo que conviene saber antes de salir a una farmacia de turno, con sus fuentes. */
+import { FUENTE_MINSAL } from "../lib/farmacias.ts";
+---
+<section>
+  <h2>Antes de salir</h2>
+  <ul class="puntos">
+    <li>Llama primero, si hay teléfono, y pregunta por tu remedio. Que esté abierta no asegura que tenga stock.</li>
+    <li>Mira la hora de cierre. Un turno puede terminar a las 21:00, a las 23:00 o a la mañana siguiente, y cambia según la comuna.</li>
+    <li>De madrugada rige el turno que partió el día anterior: el de hoy recién comienza a la hora de apertura que ves en la lista.</li>
+    <li>¿Llegaste y no era? Toda farmacia debe tener afuera un cartel con su turno o, si no le toca, con el nombre y la dirección de la más cercana que sí lo cumple.</li>
+    <li>Lleva la receta si tu medicamento la exige: el turno no cambia esa regla.</li>
+    <li>Si es una emergencia médica, llama al 131 (SAMU). Para dudas de salud, Salud Responde atiende en el <a href="tel:6003607777">600 360 7777</a>.</li>
+  </ul>
+</section>
+<section>
+  <h2>De dónde salen estos datos</h2>
+  <p>Del listado público del Ministerio de Salud, que se vuelve a leer cada media hora. Puedes contrastarlo en el <a href={FUENTE_MINSAL} rel="noopener">buscador oficial del MINSAL</a>. Sitiazo no fija los turnos ni atiende farmacias.</p>
+  <p>¿La farmacia estaba cerrada en su turno? El reclamo se hace en la Seremi de Salud de tu región o, en la Región Metropolitana, en el Instituto de Salud Pública, como explica <a href="https://www.chileatiende.gob.cl/fichas/15574-buscador-de-farmacias-de-turno-popular-horario-normal-y-urgencia" rel="noopener">ChileAtiende</a>.</p>
+</section>

@@ -24,6 +24,7 @@ import { CACHE_DIRECTORIO, negocios, numero, plural } from "../lib/textos.ts";
 const PAGINAS: [string, string][] = [
   ["/", "Directorio: busca negocios por rubro y comuna"],
   ["/directorio/", "Todos los rubros y regiones"],
+  ["/farmacias-de-turno/", "Farmacias de turno y de 24 horas de hoy, por comuna, con datos del Ministerio de Salud"],
   ["/publicar-empresa/", "Publicar, corregir o reclamar una ficha"],
   ["/diseno-web/", "Diseño web: qué hace Sitiazo y precio de entrada"],
   ["/planes/", "Planes y precios de las páginas web"],

@@ -14,6 +14,7 @@ import Recorrido from "../../components/Recorrido.astro";
 import Timbre from "../../components/Timbre.astro";
 import { conteosDeLugar, conteosDeRubro, conteosEn, MIN_RUBRO_REGION, seIndexa, type Conteo } from "../../lib/conteos.ts";
 import { deComuna, delRubroEnComuna, leer, POR_PAGINA, type Resumen } from "../../lib/empresas.ts";
+import { rutaFarmacias, tieneFarmacias } from "../../lib/farmacias.ts";
 import { comunaPorCut, comunaPorSlug, regionPorId, regionPorSlug, rubroPorSlug, rutaComuna, rutaRegion, rutaRubro, rutaRubroComuna, rutaRubroRegion } from "../../lib/lugares.ts";
 import { CACHE_DIRECTORIO, capital, descripcion, listaLd, negocios, numero, paginaPedida, plural, resumenOg, titulo } from "../../lib/textos.ts";
 
@@ -168,6 +169,7 @@ Astro.response.headers.set("cache-control", total ? CACHE_DIRECTORIO : "no-store
         <h1>{h1}</h1>
         {total > 0 && <p>{negocios(total)}.</p>}
         {rubrosAqui.length > 0 && <Recorrido paradas={rubrosAqui.map((x) => ({ nombre: x.rubro.nombre, n: x.n, href: rutaRubroComuna(x.rubro, comuna) }))} mas={`los ${numero(rubrosAqui.length)} rubros`} />}
+        {tieneFarmacias(comuna) && <p><a href={rutaFarmacias(comuna)}>Farmacias de turno en {comuna.nombre} hoy</a></p>}
       </div>
       {total > 0 && (
         <div class="ancho bajo-letrero">

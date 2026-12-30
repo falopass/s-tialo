@@ -1,0 +1,131 @@
+---
+import Base from "../../layouts/Base.astro";
+import AntesDeIr from "../../components/AntesDeIr.astro";
+import Plancha from "../../components/Plancha.astro";
+import { ahoraEnChile, cacheFarmacias, comunasConFarmacias, cruza, farmacias, mapaDe, rutaFarmacias } from "../../lib/farmacias.ts";
+import { comunaPorCut, regiones } from "../../lib/lugares.ts";
+import { fechaLarga, numero, plural } from "../../lib/textos.ts";
+
+const datos = await farmacias();
+if (!datos) return Astro.rewrite("/farmacias-de-turno/sin-lectura/");
+
+const cuantas = new Map<string, number>();
+for (const f of [...datos.turno, ...datos.siempre]) cuantas.set(f.cut, (cuantas.get(f.cut) ?? 0) + 1);
+const conTurno = new Set(datos.turno.map((f) => f.cut)).size;
+const con24 = new Set(datos.siempre.map((f) => f.cut)).size;
+const deNoche = datos.turno.filter(cruza).length;
+const porRegion = regiones.map((region) => ({ region, comunas: comunasConFarmacias.filter((c) => c.region === region.id) })).filter((x) => x.comunas.length);
+const siempre = regiones.map((region) => ({ region, lista: datos.siempre.filter((f) => comunaPorCut.get(f.cut)?.region === region.id) })).filter((x) => x.lista.length);
+const diaSemana = new Date(`${datos.dia}T12:00:00Z`).toLocaleDateString("es-CL", { weekday: "long", timeZone: "UTC" });
+const leido = ahoraEnChile(datos.leido).hora;
+
+const preguntas = [
+  { question: "¿Cómo saber qué farmacia está de turno hoy en mi comuna?", answer: "Elige tu comuna en esta página: verás el nombre, la dirección y el horario de la farmacia de turno de hoy, leídos del Ministerio de Salud. También puedes llamar a Salud Responde, 600 360 7777." },
+  { question: "¿Una farmacia de turno atiende toda la noche?", answer: "No siempre. Hay turnos que terminan a las 21:00 o a las 23:00 y otros que siguen hasta la mañana siguiente. Donde hay una farmacia de urgencia, el turno asignado no puede pasar de la medianoche, dice el Decreto 466. La que atiende las 24 horas, todos los días, es la farmacia de urgencia." },
+  { question: "¿Quién decide los turnos de las farmacias?", answer: "La autoridad sanitaria. El artículo 42 del Decreto 466 dice que el Instituto de Salud Pública los fija cada semestre, que son obligatorios y que buscan asegurar medicamentos de noche, en días inhábiles y en feriados." },
+  { question: "¿Qué pasa si la farmacia de turno está cerrada?", answer: "Ninguna farmacia puede eximirse por su cuenta del turno asignado. Puedes reclamar en la Seremi de Salud de tu región o, en la Región Metropolitana, en el Instituto de Salud Pública." },
+  { question: "¿Por qué mi comuna no aparece?", answer: "Porque la nómina de turnos del Ministerio de Salud no trae farmacias en ella. Revisa la comuna vecina más cercana o llama a Salud Responde." },
+];
+const ruta = "/farmacias-de-turno/";
+
+Astro.response.headers.set("cache-control", cacheFarmacias());
+---
+<Base
+  titulo="Farmacias de turno hoy en Chile, por comuna | Sitiazo"
+  descripcion="Farmacias de turno de hoy en todo Chile, por región y comuna, con dirección, horario y las que atienden 24 horas. Datos del Ministerio de Salud."
+  ogDescripcion="Busca tu comuna y mira qué farmacia está de turno hoy, con dirección, horario y cómo llegar."
+  ruta={ruta}
+  migas={[{ nombre: "Farmacias de turno" }]}
+  ld={[
+    { "@context": "https://schema.org", "@type": "CollectionPage", name: "Farmacias de turno hoy en Chile", url: `https://sitiazo.cl${ruta}`, inLanguage: "es-CL", dateModified: new Date(datos.leido).toISOString() },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntas.map((p) => ({ "@type": "Question", name: p.question, acceptedAnswer: { "@type": "Answer", text: p.answer } })) },
+  ]}
+  pintura="calipso"
+>
+  <div class="ancho tope">
+    <div class="tablon">
+      <Plancha colgada nombre="Farmacias de turno" encabezado sufijo=" hoy en Chile" bajada={`en Chile, ${diaSemana} ${fechaLarga(datos.dia).replace(/ de \d{4}$/, "")}`} />
+      <Plancha colgada class="numero" tinta="t-amarillo"><b>{numero(datos.turno.length)}</b><small>de turno</small></Plancha>
+    </div>
+    <p class="respuesta">
+      Hoy, {diaSemana} {fechaLarga(datos.dia)}, el Ministerio de Salud informa <strong>{plural(datos.turno.length, "farmacia de turno", "farmacias de turno")} en {plural(conTurno, "comuna", "comunas")}</strong>, {numero(deNoche)} de ellas con horario que pasa la medianoche. Otras <strong>{numero(datos.siempre.length)} atienden las 24 horas</strong> en {plural(con24, "comuna", "comunas")}. Busca la tuya para ver dirección y horario. Lectura de las {leido}.
+    </p>
+    <label class="campo medida con-js">Busca tu comuna<input type="search" data-comunas autocomplete="off" /></label>
+    <p role="status" data-estado-comunas></p>
+    <div class="por-region">
+      {porRegion.map(({ region, comunas }) => (
+        <section>
+          <h2 id={region.slug}>{region.nombre}</h2>
+          <ul class="acciones">
+            {comunas.map((c) => <li><a class="chica" href={rutaFarmacias(c)}>{c.nombre}{cuantas.has(c.cut) && <Fragment> <b>{cuantas.get(c.cut)}</b></Fragment>}</a></li>)}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <p>El número suma las farmacias de turno y las de 24 horas de hoy. Una comuna sin número no tiene ninguna en la lectura de hoy.</p>
+  </div>
+  <div class="ancho bloque">
+    <h2>Farmacias abiertas las 24 horas en Chile</h2>
+    <p>Son las farmacias de urgencia del listado del Ministerio de Salud: atienden de día y de noche, todos los días del año.</p>
+    <div class="por-region dos">
+      {siempre.map(({ region, lista }) => (
+        <section>
+          <h3>{region.nombre}</h3>
+          <ul class="otras-farmacias">
+            {lista.map((f) => <li><a href={mapaDe(f)} target="_blank" rel="noopener noreferrer">{f.nombre}</a><span>{f.direccion}, {comunaPorCut.get(f.cut)?.nombre}</span></li>)}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+  <div class="ancho bloque">
+    <h2>Turno, urgencia y horario normal: qué cambia</h2>
+    <div class="tabla-farmacias">
+      <table>
+        <thead><tr><th scope="col">Tipo</th><th scope="col">Cuándo abre</th><th scope="col">Quién lo decide</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">De turno</th><td>El día y la hora asignados. Va rotando entre las farmacias de la comuna.</td><td>La autoridad sanitaria, cada semestre. Es obligatorio.</td></tr>
+          <tr><th scope="row">De urgencia</th><td>Las 24 horas, todos los días del año.</td><td>El Instituto de Salud Pública la autoriza a funcionar así.</td></tr>
+          <tr><th scope="row">Horario normal</th><td>El que cada local informa, casi siempre de día.</td><td>El dueño de la farmacia, que lo informa a la autoridad.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Fuentes: <a href="https://www.bcn.cl/leychile/navegar?idNorma=13613" rel="noopener">Decreto 466, reglamento de farmacias</a> (artículos 41 a 45), <a href="https://www.chileatiende.gob.cl/fichas/15574-buscador-de-farmacias-de-turno-popular-horario-normal-y-urgencia" rel="noopener">ChileAtiende</a> y las <a href="https://www.ispch.gob.cl/farmacias-de-turno" rel="noopener">resoluciones de turno 2027 del Instituto de Salud Pública</a>.</p>
+  </div>
+  <div class="ancho bloque siguen">
+    <AntesDeIr />
+  </div>
+  <div class="ancho bloque">
+    <h2>Preguntas sobre los turnos</h2>
+    <div class="por-region dos">
+      {preguntas.map((p) => <section><h3>{p.question}</h3><p>{p.answer}</p></section>)}
+    </div>
+  </div>
+</Base>
+<script>
+  import { normalizar } from "../../lib/textos.ts";
+
+  const campo = document.querySelector<HTMLInputElement>("[data-comunas]");
+  const secciones = [...document.querySelectorAll<HTMLElement>(".tope .por-region section")].map((seccion) => ({
+    seccion,
+    region: normalizar(seccion.querySelector("h2")?.textContent ?? ""),
+    filas: [...seccion.querySelectorAll<HTMLElement>("li")].map((fila) => ({ fila, texto: normalizar(fila.textContent ?? "") })),
+  }));
+  const estado = document.querySelector("[data-estado-comunas]");
+  const filtra = () => {
+    const q = normalizar(campo?.value.trim() ?? "");
+    let n = 0;
+    for (const { seccion, region, filas } of secciones) {
+      let vistas = 0;
+      for (const { fila, texto } of filas) {
+        fila.hidden = q !== "" && !region.includes(q) && !texto.includes(q);
+        vistas += Number(!fila.hidden);
+      }
+      seccion.hidden = !vistas;
+      n += vistas;
+    }
+    if (estado) estado.textContent = !q ? "" : n ? `${n} ${n === 1 ? "comuna" : "comunas"}` : "Ninguna comuna coincide. Prueba con una vecina.";
+  };
+  campo?.addEventListener("input", filtra);
+  if (campo?.value) filtra();
+</script>

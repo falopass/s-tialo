@@ -6,6 +6,7 @@ import { posts } from "../../contenido/posts.ts";
 import { rubrosPublicados } from "../../contenido/rubros.ts";
 import { demos, DEMOS_NOINDEX } from "../../lib/demos.ts";
 import { MIN_RUBRO_REGION, type Conteo } from "../../lib/conteos.ts";
+import { ahoraEnChile, comunasConFarmacias, rutaFarmacias } from "../../lib/farmacias.ts";
 import { completas, leer } from "../../lib/empresas.ts";
 import { comunaPorCut, regionPorId, rubroPorSlug, rutaComuna, rutaRegion, rutaRubro, rutaRubroComuna, rutaRubroRegion } from "../../lib/lugares.ts";
 import { POR_SITEMAP, sinDatos, urlset } from "../../lib/sitemap.ts";
@@ -78,6 +79,8 @@ async function empresas(parte: number) {
 export const GET: APIRoute = async ({ params }) => {
   const nombre = params.nombre ?? "";
   if (nombre === "principal") return urlset(principal());
+  // Los turnos cambian cada día: la fecha es la de hoy.
+  if (nombre === "farmacias") return urlset(["/farmacias-de-turno/", ...comunasConFarmacias.map(rutaFarmacias)].map((ruta) => ({ ruta, fecha: ahoraEnChile().dia })));
   if (nombre === "demos") return urlset(demos.filter((d) => !DEMOS_NOINDEX.has(d.slug)).map((d) => ({ ruta: `/demos/${d.slug}/`, fecha: d.nueva ? d.creado : ANTERIOR })));
 
   const parte = Number(/^empresas-([1-9]\d{0,2})$/.exec(nombre)?.[1] ?? 0);
