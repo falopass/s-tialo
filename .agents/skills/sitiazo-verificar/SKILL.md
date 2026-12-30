@@ -1,83 +1,33 @@
 ---
 name: sitiazo-verificar
-description: Verificar cambios de Sitiazo sin cargar el PC. El build de la rama en Workers Builds es el chequeo de compilación, y Playwright revisa contra el deploy (errores, desborde, capturas, LCP, demos idénticos a producción). Lo pesado va al VPS. Úsala cuando haya que confirmar que algo compila, se ve bien, no movió los demos o carga rápido, o cuando dudes en correr dev, build o typecheck en local.
+description: Comprobar cambios de sitiazo.cl sin compilar ni abrir navegadores en el PC. Workers Builds compila la rama y deja una vista previa; el navegador de Cloudflare toma capturas y mide desborde, botones y fotos rotas. Úsala para confirmar que algo compila, se ve bien en celular o quedó bien publicado, y para publicar o volver atrás.
 ---
 
-# Verificar sin levantar nada pesado en el PC
+# Comprobar y publicar
 
-En este repo no se corre `npm run dev`, `build`, `lint` ni `typecheck` en el PC de Diego: son 600 páginas y se come la RAM. Hay caminos más baratos para cada pregunta:
+En el PC de Diego no se corre `npm`, `npx`, compilaciones, pruebas ni servidores. Todo se comprueba en la nube.
 
-| Pregunta | Cómo se responde |
-|---|---|
-| ¿Compila? (tipos, prebuild, export) | Push de la rama y build en Workers Builds: `scripts/preview.mjs --esperar` |
-| ¿Se ve bien, hay errores JS o desborde? | `scripts/revisar.mjs <url-del-preview> --rutas …` |
-| ¿Moví algún demo? | `scripts/demos-identicos.mjs <url-del-preview>` |
-| ¿Carga rápido en celular? | `scripts/lcp.mjs <url-del-preview> --rutas …` |
-| ¿Necesito un build o un servidor completo? | En el VPS (abajo), no en el PC |
+`S=.agents/skills/sitiazo-verificar/scripts`, desde la raíz del repo. Los scripts usan `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` del entorno, sin imprimirlos.
 
-Los scripts están en `.agents/skills/sitiazo-verificar/scripts/` y se corren desde la raíz del repo, porque usan el `playwright` y el `sharp` del proyecto. Abren un solo Chromium headless y lo cierran al terminar.
+1. **Compila:** commit, push de la rama y `node $S/compila.mjs`. Espera la compilación del commit y entrega la vista previa. Si falla, da el enlace al registro.
+2. **Se ve bien:** `MSYS_NO_PATHCONV=1 node $S/mira.mjs /demos/<slug>/ /planes/`. Guarda capturas de página completa a 390 y 1440 px en `tmp/mira/` e imprime las medidas. Con `--anchos 320,360,390,768,1366,1440` se revisan más tamaños y con `--base https://sitiazo.cl`, lo publicado.
+3. **Mira las capturas.** Las medidas no ven una foto mal cortada ni un título feo.
+4. **Lo que toca:** estado de las páginas cambiadas, una demo anterior, `/sitemap.xml` y una dirección inventada, que debe dar 404.
 
-## Flujo normal
+Qué no cubre:
+- La compilación **no revisa tipos** (`astro build` los ignora). Si cambias un `.ts` delicado, revísalo leyendo.
+- El contraste no se mide: calcúlalo con los colores de la hoja de estilos.
+- Una captura no prueba movimiento, teclado, lectores de pantalla, Safari ni un celular real. Dilo como no comprobado.
+- La vista previa no guarda en D1 ni envía correos: el formulario responde 503. Esa parte solo se prueba en producción.
 
-1. Commit y push a una rama, nunca a `main`: cada push a `main` despliega a producción.
-2. `node .agents/skills/sitiazo-verificar/scripts/preview.mjs --esperar`. Muestra el estado del build del commit y su URL (lee los deployments del commit en GitHub, que registra Workers Builds). Si falla, el enlace a los logs del build muestra el error de TypeScript o de build. También puedes ver el build en el dashboard de Cloudflare (Worker `sitiazo` → Workers Builds).
-3. Con la URL del preview, revisa lo que corresponda. Workers Builds genera una URL por build; usa siempre la que entrega `preview.mjs`.
+La dirección de la vista previa no se escribe en el repo ni en el PR.
 
-```bash
-P=<url-del-preview>  # la que entrega preview.mjs
-node .agents/skills/sitiazo-verificar/scripts/revisar.mjs $P --rutas /,/planes/,/demos/ --anchos 360,1440
-node .agents/skills/sitiazo-verificar/scripts/revisar.mjs $P --rutas / --reduce          # movimiento reducido
-node .agents/skills/sitiazo-verificar/scripts/demos-identicos.mjs $P                      # 5 demos, 360 y 1440
-MSYS_NO_PATHCONV=1 node .agents/skills/sitiazo-verificar/scripts/lcp.mjs $P --rutas /,/demos/
-```
+## Publicar
 
-Las capturas quedan en `tmp/` (ignorado por git). Revísalas con la herramienta de lectura de imágenes: una captura sí muestra la composición, pero no prueba el movimiento.
+1. PR en español: qué cambia y qué no.
+2. Anota la versión publicada del Worker antes de fusionar: es a la que se vuelve.
+3. Fusionar a `main` publica. No se lanza la compilación de `main` por la API para probar una rama: la publica.
+4. Cuando termine, purga la caché de `sitiazo.cl` y repite los pasos 2 y 4 con `--base https://sitiazo.cl`.
+5. Más de 35 páginas en 10 segundos sobre `sitiazo.cl` bloquea al visitante: espacia los pedidos.
 
-## Previews de Workers Builds
-
-Los previews que genera Workers Builds para cada build de rama son públicos: no piden login ni token. La variable `BYPASS` y el manejo de la cookie en `scripts/lib.mjs` quedaron del hosting anterior y ya no se usan.
-- Los scripts funcionan igual contra producción (`https://sitiazo.cl`).
-
-## Cuándo comparar demos
-
-`demos-identicos.mjs` captura producción y preview en la misma corrida y compara cada píxel. Córrelo cuando el cambio toca algo que los demos cargan:
-- `app/layout.tsx`, `app/globals.css`, `lib/config.ts`, `lib/fonts.ts`;
-- `app/demos/layout.tsx`, `kit.tsx`, `blitz-kit.tsx`, `meta.ts`, `lazy-map.tsx`;
-- `next.config.ts`, `package.json`.
-
-Si cambiaste un demo puntual, pásalo en `--slugs`. Un mapa embebido o una fecha pueden variar solos; si ves una diferencia chica, repite la corrida antes de concluir.
-
-Para los demos también sirven los scripts de QA del repo, que revisan contra un deploy y no contra un servidor local:
-- `node scripts/qa-movil-cloud.mjs --base https://sitiazo.cl --slugs a,b`: botones de más de 52 px, footer, contraste y desborde.
-- `node scripts/qa-desborde.mjs --base https://sitiazo.cl --slugs a,b`: culpables del scroll horizontal.
-- `node scripts/shot-movil.mjs <slug>`: captura móvil completa y la de escritorio.
-
-Estos scripts no manejan el bypass, así que úsalos contra producción o adapta su `goto` con `contexto()` de `scripts/lib.mjs`.
-
-## Build, typecheck o servidor completo: en el VPS
-
-Cuando de verdad necesites `next build`, `tsc` o servir el export completo (por ejemplo, el QA de los 600 demos), hazlo en el VPS (`ssh vps`, 6 vCPU y 11 GB, con node 22). Allá se permite instalar y compilar:
-
-```bash
-tar czf - --exclude=node_modules --exclude=.next --exclude=out --exclude=.git --exclude=tmp . \
-  | ssh vps 'mkdir -p ~/dev/sitiazo && tar xzf - -C ~/dev/sitiazo'
-ssh vps 'cd ~/dev/sitiazo && npm ci && nice -n 10 npx tsc --noEmit && nice -n 10 npm run build'
-ssh vps 'cd ~/dev/sitiazo && serve 8811 sitiazo -- python3 -m http.server 8811 --directory out'
-curl -sS -o /dev/null -w '%{http_code}\n' https://sitiazo.51-79-71-83.sslip.io/
-```
-
-- El VPS comparte caja con la producción de QuizVerse: usa `nice -n 10` en los builds y no toques contenedores ajenos.
-- Con la URL `sslip.io` sirven los mismos scripts (`revisar.mjs`, `qa-movil-cloud.mjs --base …`) sin bypass.
-- Al terminar, `ssh vps serve stop sitiazo`.
-
-## Si igual hay que mirar algo en local
-
-- Para un componente aislado basta leer el código y el diff.
-- Para una página, el preview de la rama cuesta menos RAM que `next dev`. Con un push, en unos minutos hay URL.
-- Los scripts de datos que usan el navegador compartido por CDP (puerto 29229) no abren navegadores nuevos: reutiliza ese navegador en vez de lanzar otro (ver la skill `sitiazo-datos`).
-
-## Referencia del corpus
-
-- Piso antes de entregar: `C:/Users/lenov/.agents/studio/canonical/frontend-references/corpus/piso.md`.
-- Por tema (índice en `corpus/LEEME.md`): `verificacion.md`.
-- Rutas de la máquina de Diego. Una captura no comprueba motion ni movimiento reducido: lo no observado se declara como no comprobado.
+**Volver atrás:** en Cloudflare, Worker `sitiazo`, Implementaciones, elegir la versión anotada. Después se revierte el commit en `main`, o la siguiente publicación trae el error de vuelta.

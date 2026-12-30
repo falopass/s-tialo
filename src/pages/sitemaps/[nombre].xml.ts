@@ -62,7 +62,7 @@ async function empresas(parte: number) {
 export const GET: APIRoute = async ({ params }) => {
   const nombre = params.nombre ?? "";
   if (nombre === "principal") return urlset(principal());
-  if (nombre === "demos") return urlset(demos.filter((d) => !DEMOS_NOINDEX.has(d.slug)).map((d) => ({ ruta: `/demos/${d.slug}/`, fecha: ANTERIOR })));
+  if (nombre === "demos") return urlset(demos.filter((d) => !DEMOS_NOINDEX.has(d.slug)).map((d) => ({ ruta: `/demos/${d.slug}/`, fecha: d.nueva ? d.creado : ANTERIOR })));
 
   const parte = Number(/^empresas-([1-9]\d{0,2})$/.exec(nombre)?.[1] ?? 0);
   if (nombre !== "rubros" && nombre !== "lugares" && !parte) return new Response("No existe", { status: 404 });

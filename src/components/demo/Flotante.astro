@@ -1,0 +1,26 @@
+---
+/** Botón fijo del negocio: WhatsApp si tiene, llamada si no. */
+import { enlaceTelefono, enlaceWhatsApp } from "../../lib/textos.ts";
+
+interface Props {
+  whatsapp: string | null;
+  telefono: string | null;
+  negocio: string;
+}
+const { whatsapp, telefono, negocio } = Astro.props;
+---
+{whatsapp ? (
+  <a class="flotante" href={enlaceWhatsApp(whatsapp)} target="_blank" rel="noopener noreferrer" aria-label={`Escribir a ${negocio} por WhatsApp`}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" /></svg>
+  </a>
+) : telefono && (
+  <a class="flotante llama" href={enlaceTelefono(telefono)} aria-label={`Llamar a ${negocio}`}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+  </a>
+)}
+<style>
+  .flotante { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: grid; place-items: center; width: 52px; height: 52px; border: 2px solid #fff; border-radius: 50%; background: #0b7a3b; }
+  .flotante.llama { background: #1f2937; }
+  .flotante:focus-visible { outline: 3px solid #1a1512; outline-offset: 3px; }
+  .flotante svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>

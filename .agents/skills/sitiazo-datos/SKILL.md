@@ -1,6 +1,6 @@
 ---
 name: sitiazo-datos
-description: Conseguir los datos reales de un negocio para Sitiazo (ficha de Google Maps, horario, rating y reseñas, fotos de Maps, Instagram y Facebook, Street View) con los scripts del repo y un solo navegador compartido por CDP. Úsala para buscar negocios por zona, armar el content.ts de un demo, bajar y convertir sus fotos o encontrar sus redes.
+description: Conseguir los datos reales de un negocio para Sitiazo (ficha de Google Maps, horario, rating y reseñas, fotos de Maps, Instagram y Facebook, Street View) con los scripts del repo y un solo navegador compartido por CDP. Úsala para buscar negocios por zona, armar los datos de un demo, bajar y convertir sus fotos o encontrar sus redes.
 ---
 
 # Datos reales de un negocio
@@ -43,7 +43,7 @@ Si no responde, abre uno que quede corriendo. Edge y Brave están instalados; Ch
 | Bajar y convertir fotos elegidas al demo | `bajar2.mjs <slug> lista.txt`, con líneas `url\|nombre.webp`. Quedan en `public/demos/<slug>/`, en webp de 1200 px y 200 KB como máximo | `bajar-fotos.mjs urls.txt <dir>` (candidatas), `convertir.mjs` |
 | Elegir entre muchas fotos | `contact-sheet.mjs <dir> hoja.jpg [cols]` (numerada) | `_contact-sheet.mjs <dir> <prefijo>` |
 
-Todos se corren desde la raíz del repo: `node scripts/<script> …`.
+Se corren desde la raíz del repo: `node scripts/<script> …`. Los que terminan en `-cdp` y algunos otros (`bajar2.mjs`, `capturar-demos.mjs`) existen solo en la carpeta de Diego, sin subir. Necesitan `playwright` y `sharp`, que este sitio no instala: se usan los `node_modules` que ya tiene esa carpeta.
 
 ## Flujo típico para un demo
 
@@ -51,7 +51,7 @@ Todos se corren desde la raíz del repo: `node scripts/<script> …`.
 2. Saca las reseñas con `resenas-cdp`, sobre la URL de place que entrega la ficha.
 3. Revisa redes: `probe-perfiles` para el handle, `ig-fotos-full` para las fotos y los captions, y `extraer-fb-fotos`.
 4. Junta las URLs candidatas, arma una hoja de contacto y elige. Después `bajar2.mjs <slug> lista.txt`.
-5. Escribe `content.ts` y marca en su comentario qué es REAL y de dónde salió. Sigue con la skill `sitiazo-demo`.
+5. Pasa las fotos a `src/pages/demos/<slug>/_fotos/` (`bajar2.mjs` las deja en `public/demos/<slug>/`) y escribe `_negocio.json` solo con lo confirmado. Sigue con la skill `sitiazo-demo`.
 
 ## Cuando un script deja de funcionar
 

@@ -159,6 +159,5 @@ La descripción y el uso salen del comentario de cabecera de cada archivo. Si un
 | Script | Qué hace | Uso | Navegador |
 |---|---|---|---|
 | `dither.mjs` | (sin descripción en la cabecera) |  | — |
-| `fechas-demos.mjs` | (sin descripción en la cabecera) |  | — |
 | `sitio-capturas.mjs` | (sin descripción en la cabecera) |  | Playwright propio |
 | `sitio-og.mjs` | (sin descripción en la cabecera) |  | Playwright propio |

@@ -1,5 +1,5 @@
 import fichas from "../data/demos-con-ficha.json";
-import { DEMOS_NOINDEX } from "../src/lib/demos.ts";
+import { DEMOS_NOINDEX, DEMOS_NUEVAS } from "../src/lib/demos.ts";
 import { texto } from "./cabeceras.ts";
 import { decodificar } from "./redirecciones.ts";
 import { noEncontrada } from "./web.ts";
@@ -12,9 +12,12 @@ const PAGINA_CACHE = "public, max-age=0, s-maxage=43200, stale-while-revalidate=
 /** Las descargas de datos que pedía la versión Next: se cortan sin tocar R2. */
 const esRsc = (url: URL) => url.pathname.endsWith(".txt") && url.searchParams.has("_rsc");
 
-/** El sitio anterior, tal como quedó publicado. `/demos/` no: es una página nueva. */
+/** El sitio anterior, tal como quedó publicado. `/demos/` y las demos hechas en este sitio, no. */
 export const esLegado = (url: URL) =>
-  esRsc(url) || (url.pathname !== "/demos/" && /^\/(demos|_next|sitio|images|dither|rancho-itahue)\//.test(url.pathname));
+  esRsc(url) ||
+  (url.pathname !== "/demos/" &&
+    /^\/(demos|_next|sitio|images|dither|rancho-itahue)\//.test(url.pathname) &&
+    !DEMOS_NUEVAS.has(/^\/demos\/([^/]+)\/$/.exec(url.pathname)?.[1] ?? ""));
 
 /** `ruta` llega sin codificar. */
 function claveR2(ruta: string): string {
