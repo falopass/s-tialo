@@ -1,0 +1,16 @@
+---
+/** Lo que se ve si el MINSAL no responde y no hay copia de hoy: 503 sin caché, nunca un turno viejo. */
+import Base from "../../layouts/Base.astro";
+import { FUENTE_MINSAL } from "../../lib/farmacias.ts";
+
+Astro.response.status = 503;
+Astro.response.headers.set("retry-after", "300");
+Astro.response.headers.set("cache-control", "no-store");
+---
+<Base titulo="Farmacias de turno: sin lectura por ahora | Sitiazo" descripcion="El listado del Ministerio de Salud no respondió. Vuelve a intentarlo en unos minutos." ruta="/farmacias-de-turno/sin-lectura/" robots="noindex, follow" pintura="taller">
+  <div class="ancho bloque">
+    <h1>No pudimos leer los turnos de hoy</h1>
+    <p>El listado del Ministerio de Salud no respondió y no mostramos turnos de otro día.</p>
+    <p>Mira el <a href={FUENTE_MINSAL} rel="noopener">buscador oficial del MINSAL</a> o llama a Salud Responde, <a href="tel:6003607777">600 360 7777</a>. En una emergencia médica, llama al 131.</p>
+  </div>
+</Base>

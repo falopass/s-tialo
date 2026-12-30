@@ -1,0 +1,31 @@
+---
+/** Una farmacia del listado de turnos: su plancha, el horario que rige y cómo llegar. */
+import Plancha from "./Plancha.astro";
+import { cruza, es24, horarioDe, mapaDe, type Farmacia } from "../lib/farmacias.ts";
+import { comunaPorCut } from "../lib/lugares.ts";
+import { tinta } from "../lib/plancha.ts";
+import { capital, enlaceTelefono, telefonoCorto } from "../lib/textos.ts";
+
+interface Props {
+  farmacia: Farmacia;
+  /** El turno partió ayer y termina esta mañana. */
+  anoche?: boolean;
+}
+const { farmacia: f, anoche = false } = Astro.props;
+const comuna = comunaPorCut.get(f.cut)?.nombre;
+---
+<li class="negocio" data-abre={anoche ? "00:00" : f.abre} data-cierra={es24(f) || (cruza(f) && !anoche) ? "24:00" : f.cierra}>
+  <h3><Plancha nombre={f.nombre} tinta={tinta(`${f.nombre}${f.direccion}`)} /></h3>
+  <div class="datos">
+    <p class="tel">{anoche ? `Hasta las ${f.cierra} de hoy` : capital(horarioDe(f))}</p>
+    <p>{f.direccion}, {comuna}{f.sector && `. ${f.sector}`}</p>
+    <p class="a-esta-hora" hidden></p>
+    <div class="acciones">
+      <a class="boton" href={mapaDe(f)} target="_blank" rel="noopener noreferrer" aria-label={`Cómo llegar a ${f.nombre}, ${f.direccion}`}>Cómo llegar</a>
+      {f.telefono && <a class="boton" href={enlaceTelefono(f.telefono)} aria-label={`Llamar a ${f.nombre}, ${telefonoCorto(f.telefono)}`}>{telefonoCorto(f.telefono)}</a>}
+    </div>
+  </div>
+</li>
+<script>
+  import "../scripts/horario.ts";
+</script>

@@ -9,5 +9,5 @@ export const GET: APIRoute = async () => {
   if (!datos) return sinDatos();
   const completas = (datos[0] as Conteo[]).find((c) => c.rubro === "*")?.completas ?? 0;
   const empresas = Array.from({ length: Math.ceil(completas / POR_SITEMAP) }, (_, i) => `empresas-${i + 1}`);
-  return indice(["principal", "rubros", "rubros-regiones", "lugares", ...empresas, "demos"].map((n) => `/sitemaps/${n}.xml`));
+  return indice(["principal", "rubros", "rubros-regiones", "lugares", "farmacias", ...empresas, "demos"].map((n) => `/sitemaps/${n}.xml`));
 };

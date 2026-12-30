@@ -1,0 +1,89 @@
+---
+/**
+ * Página de una guía: respuesta corta arriba, cuerpo con índice, preguntas, fuentes con fecha y enlaces.
+ * El texto va en cada `src/pages/guias/<slug>.astro`, un párrafo por línea: Astro borra el espacio cuando
+ * el salto de línea queda junto a una etiqueta.
+ */
+import Base from "../layouts/Base.astro";
+import ConIndice from "./ConIndice.astro";
+import Preguntas from "./Preguntas.astro";
+import { LEGAL, MARCA, SITE } from "../config.ts";
+import { guiaPorSlug, guias, rutaGuia } from "../contenido/guias.ts";
+import { CACHE_TEXTO, fechaLarga } from "../lib/textos.ts";
+import "../styles/estudio.css";
+
+interface Props {
+  slug: string;
+  preguntas?: { question: string; answer: string }[];
+  fuentes: { nombre: string; url: string; fecha: string }[];
+  /** Páginas del sitio que siguen el tema. */
+  sigue: { texto: string; href: string }[];
+  ld?: object[];
+}
+const { slug, preguntas = [], fuentes, sigue, ld = [] } = Astro.props;
+const guia = guiaPorSlug.get(slug);
+if (!guia) throw new Error(`Falta ${slug} en src/contenido/guias.ts`);
+const ruta = rutaGuia(guia);
+const url = `${SITE.url}${ruta}`;
+const articulo = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: guia.nombre,
+  description: guia.descripcion,
+  image: `${SITE.url}/img/og-chile.jpg`,
+  datePublished: guia.publicada,
+  dateModified: guia.revisada,
+  author: { "@type": "Person", name: LEGAL.ownerName, url: `${SITE.url}/sobre/` },
+  publisher: { "@type": "Organization", name: MARCA, url: SITE.url },
+  url,
+  inLanguage: SITE.locale,
+  mainEntityOfPage: { "@type": "WebPage", "@id": url },
+  citation: fuentes.map((f) => ({ "@type": "CreativeWork", name: f.nombre, url: f.url })),
+};
+const otras = guias.filter((g) => g !== guia);
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base
+  titulo={guia.seo}
+  descripcion={guia.descripcion}
+  ogTitulo={guia.nombre}
+  ogDescripcion={guia.og}
+  ruta={ruta}
+  tipo="article"
+  publicado={guia.publicada}
+  actualizado={guia.revisada}
+  ld={[articulo, ...ld]}
+  migas={[{ nombre: "Guías", href: "/guias/" }, { nombre: guia.enlace }]}
+  pintura="web"
+>
+  <article class="ancho articulo">
+    <header class="portadilla lectura">
+      <h1>{guia.nombre}</h1>
+      <div class="respuesta"><slot name="respuesta" /></div>
+    </header>
+    <ConIndice>
+      <p slot="costado">Datos leídos hasta el {fechaLarga(guia.revisada)}. Cada cifra lleva su fuente al final.</p>
+      <slot />
+      {preguntas.length > 0 && <h2>Preguntas frecuentes</h2>}
+      {preguntas.length > 0 && <Preguntas items={preguntas} />}
+      <h2>Fuentes</h2>
+      <ul>
+        {fuentes.map((f) => <li><a href={f.url} rel="noopener">{f.nombre}</a>{`, ${f.fecha}.`}</li>)}
+      </ul>
+      <p>¿Viste un dato que cambió? Escríbenos desde <a href="/contacto/">Contacto</a> y lo revisamos.</p>
+    </ConIndice>
+  </article>
+  <section class="ancho tramo lectura">
+    <div class="siguen">
+      <section>
+        <h2>Sigue en el directorio</h2>
+        <ul class="lista">{sigue.map((s) => <li><a href={s.href}>{s.texto}</a></li>)}</ul>
+      </section>
+      <section>
+        <h2>Otras guías</h2>
+        <ul class="lista">{otras.map((g) => <li><a href={rutaGuia(g)}>{g.enlace}</a></li>)}</ul>
+      </section>
+    </div>
+  </section>
+</Base>

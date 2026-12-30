@@ -520,3 +520,36 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 @media (min-width: 60rem) { .siguen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* La región, bajo el nombre del rubro en su letrero. */
 .tablon > .plancha .bajada { margin: 0; padding: 0.2rem 1rem 0.7rem; text-align: center; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+
+/* Farmacias de turno. */
+.negocio h3 { font-size: inherit; line-height: inherit; }
+.bajo-letrero > h2 + p { margin-bottom: 1rem; }
+.a-esta-hora { font-weight: 700; }
+.a-esta-hora.dentro::before { content: ""; display: inline-block; width: 0.75em; height: 0.75em; margin-right: 0.4em; border-radius: 50%; background: var(--verde); }
+.puntos { max-width: 46rem; margin-top: 1rem; padding-left: 1.2rem; list-style: disc; }
+.puntos li + li { margin-top: 0.5rem; }
+.p-calipso .bloque :is(section > p, .por-region p), .p-calipso .bloque > p { max-width: 46rem; margin-top: 0.8rem; }
+.otras-farmacias { margin-top: 1rem; border-top: 2px solid var(--tinta); }
+.otras-farmacias li { display: grid; gap: 0.1rem 1.5rem; padding-block: 0.6rem; border-bottom: 2px solid var(--tinta); }
+.otras-farmacias a { padding-block: 0.15rem; font-weight: 700; }
+.otras-farmacias b { font-variant-numeric: tabular-nums; }
+@media (min-width: 60rem) { .bloque > .otras-farmacias li { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); align-items: baseline; } }
+.por-region { display: grid; gap: 1.75rem 2.5rem; margin-top: 1.5rem; }
+.por-region section[hidden], .por-region li[hidden] { display: none; }
+.por-region h2 { font-size: clamp(1.6rem, 1.4rem + 0.8vw, 2.2rem); scroll-margin-top: 1rem; }
+.por-region h3 { font-size: 1.6rem; }
+@media (min-width: 60rem) { .por-region.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tabla-farmacias { margin-top: 1rem; overflow-x: auto; }
+.tabla-farmacias table { width: 100%; border-collapse: collapse; text-align: left; }
+.tabla-farmacias :is(th, td) { padding: 0.6rem 1rem 0.6rem 0; border-bottom: 2px solid var(--tinta); vertical-align: top; }
+@media (max-width: 39.99rem) { .tabla-farmacias :is(th, td) { padding-right: 0.6rem; font-size: 0.9375rem; } }
+
+/* Guías: tablas con barras de una sola medida, con su número al lado. */
+.medidas td { font-variant-numeric: tabular-nums; }
+.medidas td:last-child { width: 45%; }
+.medida-valor { display: inline-block; min-width: 4.2em; font-weight: 700; }
+.barra { display: block; width: var(--v); min-width: 2px; height: 0.6rem; margin-top: 0.3rem; border-radius: 0 4px 4px 0; background: var(--azul); }
+@media (forced-colors: active) { .barra { background: CanvasText; } }
+.con-indice .preguntas { margin-top: 1rem; }
+.siguen .lista a { display: block; padding-block: 0.25rem; font-weight: 700; }
+.notas + p { padding-block: 1.5rem 2.5rem; }

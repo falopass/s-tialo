@@ -26,7 +26,7 @@ function parametros(ruta: string): string[] {
   return segundo && (rubroPorSlug.has(primero) || regionPorSlug.has(primero)) ? ["p"] : [];
 }
 
-/** Cuánto más que su `s-maxage` vive una copia, para servirla vencida mientras se renueva. */
+/** Cuánto más que su `s-maxage` vive una copia con `stale-while-revalidate`, para servirla vencida mientras se renueva. */
 const MARGEN = 86_400;
 /** Cabeceras internas de la copia guardada: el visitante no las ve. */
 const ORIGINAL = "x-guardada-cache-control";
@@ -37,7 +37,9 @@ const vigencia = (cacheControl: string) => Number(/s-maxage=(\d+)/.exec(cacheCon
 function guardar(clave: string, respuesta: Response): Promise<void> {
   const original = respuesta.headers.get("cache-control") ?? "";
   const copia = new Response(respuesta.body, respuesta);
-  copia.headers.set("cache-control", `public, max-age=${vigencia(original) + MARGEN}`);
+  // Sin esa marca (farmacias de turno) nunca se sirve vencida.
+  const margen = original.includes("stale-while-revalidate") ? MARGEN : 0;
+  copia.headers.set("cache-control", `public, max-age=${vigencia(original) + margen}`);
   copia.headers.set(ORIGINAL, original);
   copia.headers.set(CREADA, String(Date.now()));
   return caches.default.put(clave, copia).catch(() => console.warn("Caché de páginas no disponible"));

@@ -13,6 +13,7 @@ import {
   RENOVACION_ANUAL_FORMATTED,
   SITE,
 } from "../config.ts";
+import { guias, rutaGuia } from "../contenido/guias.ts";
 import { rubrosPublicados } from "../contenido/rubros.ts";
 import { conteosDeComunas, conteosDeLugar, conteosDeRegiones, type Conteo } from "../lib/conteos.ts";
 import { demos, familias } from "../lib/demos.ts";
@@ -24,6 +25,7 @@ import { CACHE_DIRECTORIO, negocios, numero, plural } from "../lib/textos.ts";
 const PAGINAS: [string, string][] = [
   ["/", "Directorio: busca negocios por rubro y comuna"],
   ["/directorio/", "Todos los rubros y regiones"],
+  ["/farmacias-de-turno/", "Farmacias de turno y de 24 horas de hoy, por comuna, con datos del Ministerio de Salud"],
   ["/publicar-empresa/", "Publicar, corregir o reclamar una ficha"],
   ["/diseno-web/", "Diseño web: qué hace Sitiazo y precio de entrada"],
   ["/planes/", "Planes y precios de las páginas web"],
@@ -83,6 +85,12 @@ ${familias.map((f) => `- ${f.titulo}: ${f.demos.length}`).join("\n")}
 ## Webs por rubro
 
 ${rubrosPublicados(demos).map((r) => enlace(`/paginas-web-para/${r.slug}/`, r.titulo)).join("\n")}
+
+## Guías 2027
+
+Precios publicados y trámites, cada cifra con su fuente y su fecha.
+
+${guias.map((g) => `${enlace(rutaGuia(g), g.nombre)}: ${g.og}`).join("\n")}
 
 ## Páginas
 
