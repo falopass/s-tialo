@@ -3,13 +3,14 @@ import Base from "../../layouts/Base.astro";
 import AntesDeIr from "../../components/AntesDeIr.astro";
 import Farmacia from "../../components/Farmacia.astro";
 import Plancha from "../../components/Plancha.astro";
-import { ahoraEnChile, cacheFarmacias, comunasConFarmacias, deComuna, donde, farmaciaLd, farmacias, horarioDe, mapaDe, rutaFarmacias, tieneFarmacias } from "../../lib/farmacias.ts";
+import { ahoraEnChile, cacheFarmacias, comunasConFarmacias, deComuna, donde, FUENTE_MINSAL, farmaciaLd, horarioDe, mapaDe, rutaFarmacias, tieneFarmacias } from "../../lib/farmacias.ts";
 import { comunaPorCut, comunaPorSlug, regionPorId, rutaComuna } from "../../lib/lugares.ts";
+import { farmacias } from "../../lib/minsal.ts";
 import { descripcion, fechaLarga, numero, plural, resumenOg, titulo } from "../../lib/textos.ts";
 
 const comuna = comunaPorSlug.get(Astro.params.comuna ?? "");
 if (!comuna || !tieneFarmacias(comuna)) return Astro.rewrite("/404/");
-const datos = await farmacias();
+const datos = await farmacias(Astro.url.hostname);
 if (!datos) return Astro.rewrite("/farmacias-de-turno/sin-lectura/");
 
 const [turno, anoche, siempre, horario] = [datos.turno, datos.anoche, datos.siempre, datos.horario].map((l) => deComuna(l, comuna)) as [typeof datos.turno, typeof datos.turno, typeof datos.turno, typeof datos.turno];
@@ -33,12 +34,13 @@ const ruta = rutaFarmacias(comuna);
 const h1 = `Farmacias de turno en ${comuna.nombre} hoy`;
 const desc = descripcion(`Farmacias de turno en ${comuna.nombre} hoy: nombre, dirección y horario según el Ministerio de Salud.`, [
   "Se actualiza durante el día.",
-  "Con las que atienden 24 horas.",
+  ...(siempre.length ? ["Con las que atienden 24 horas."] : []),
+  "Con mapa y teléfono si existe.",
   "Con enlace para llegar.",
   "Y las comunas vecinas.",
 ]);
 
-Astro.response.headers.set("cache-control", cacheFarmacias());
+Astro.response.headers.set("cache-control", cacheFarmacias(datos.parcial));
 ---
 <Base
   titulo={titulo(h1, [": dirección y horario | Sitiazo", ": dirección y horario", ": horario | Sitiazo", " | Directorio Sitiazo", " | Sitiazo", ""])}
@@ -61,20 +63,26 @@ Astro.response.headers.set("cache-control", cacheFarmacias());
   <div class="ancho tope">
     <div class="tablon">
       <Plancha colgada nombre="Farmacias de turno" encabezado sufijo={` en ${comuna.nombre} hoy`} bajada={`en ${comuna.nombre}, ${diaSemana} ${fechaLarga(datos.dia).replace(/ de \d{4}$/, "")}`} />
-      <Plancha colgada class="numero" tinta="t-amarillo"><b>{turno.length || siempre.length}</b><small>{turno.length || !siempre.length ? "de turno" : "24 horas"}</small></Plancha>
+      {turno.length || siempre.length ? (
+        <Plancha colgada class="numero" tinta="t-amarillo"><b>{turno.length || siempre.length}</b><small>{turno.length ? "de turno" : "24 horas"}</small></Plancha>
+      ) : (
+        <Plancha colgada class="numero" tinta="t-amarillo"><b>{cerca.length}</b><small>{cerca.length === 1 ? "comuna cerca" : "comunas cerca"}</small></Plancha>
+      )}
     </div>
     <p class="respuesta">
       {primera ? (
         <Fragment>
           Hoy, {fecha}, en {comuna.nombre} {turno.length === 1 ? "está de turno" : `hay ${turno.length} farmacias de turno:`} <strong>{donde(primera)}</strong>, {horarioDe(primera)}{turno.length === 2 && turno[1] && <Fragment>, y <strong>{donde(turno[1])}</strong>, {horarioDe(turno[1])}</Fragment>}{turno.length > 2 && ", y las demás de esta lista"}.
         </Fragment>
+      ) : datos.parcial ? (
+        <Fragment>Todavía no tenemos la lectura de hoy, {fecha}, del Ministerio de Salud. Vuelve en unos minutos o mira el <a href={FUENTE_MINSAL} rel="noopener">buscador oficial</a>.</Fragment>
       ) : (
         <Fragment>El listado del Ministerio de Salud no trae una farmacia con turno rotativo en {comuna.nombre} para hoy, {fecha}.</Fragment>
       )}
       {deSiempre && (
         <Fragment> {primera ? "Además, " : "Sí figura "}<strong>{donde(deSiempre)}</strong>{primera ? ", figura" : ","} con atención las 24 horas{siempre.length > 1 && `, igual que ${plural(siempre.length - 1, "farmacia", "farmacias")} más`}.</Fragment>
       )}
-      {` Lectura de las ${leido}.`}
+      {!datos.parcial && ` Lectura de las ${leido}.`}
     </p>
   </div>
 

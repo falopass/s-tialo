@@ -2,11 +2,12 @@
 import Base from "../../layouts/Base.astro";
 import AntesDeIr from "../../components/AntesDeIr.astro";
 import Plancha from "../../components/Plancha.astro";
-import { ahoraEnChile, cacheFarmacias, comunasConFarmacias, cruza, farmacias, mapaDe, rutaFarmacias } from "../../lib/farmacias.ts";
+import { ahoraEnChile, cacheFarmacias, comunasConFarmacias, cruza, FUENTE_MINSAL, mapaDe, rutaFarmacias } from "../../lib/farmacias.ts";
 import { comunaPorCut, regiones } from "../../lib/lugares.ts";
+import { farmacias } from "../../lib/minsal.ts";
 import { fechaLarga, numero, plural } from "../../lib/textos.ts";
 
-const datos = await farmacias();
+const datos = await farmacias(Astro.url.hostname);
 if (!datos) return Astro.rewrite("/farmacias-de-turno/sin-lectura/");
 
 const cuantas = new Map<string, number>();
@@ -28,7 +29,7 @@ const preguntas = [
 ];
 const ruta = "/farmacias-de-turno/";
 
-Astro.response.headers.set("cache-control", cacheFarmacias());
+Astro.response.headers.set("cache-control", cacheFarmacias(datos.parcial));
 ---
 <Base
   titulo="Farmacias de turno hoy en Chile, por comuna | Sitiazo"
@@ -45,10 +46,15 @@ Astro.response.headers.set("cache-control", cacheFarmacias());
   <div class="ancho tope">
     <div class="tablon">
       <Plancha colgada nombre="Farmacias de turno" encabezado sufijo=" hoy en Chile" bajada={`en Chile, ${diaSemana} ${fechaLarga(datos.dia).replace(/ de \d{4}$/, "")}`} />
-      <Plancha colgada class="numero" tinta="t-amarillo"><b>{numero(datos.turno.length)}</b><small>de turno</small></Plancha>
+      <Plancha colgada class="numero" tinta="t-amarillo"><b>{numero(datos.turno.length || datos.siempre.length)}</b><small>{datos.parcial ? "24 horas" : "de turno"}</small></Plancha>
     </div>
     <p class="respuesta">
-      Hoy, {diaSemana} {fechaLarga(datos.dia)}, el Ministerio de Salud informa <strong>{plural(datos.turno.length, "farmacia de turno", "farmacias de turno")} en {plural(conTurno, "comuna", "comunas")}</strong>, {numero(deNoche)} de ellas con horario que pasa la medianoche. Otras <strong>{numero(datos.siempre.length)} atienden las 24 horas</strong> en {plural(con24, "comuna", "comunas")}. Busca la tuya para ver dirección y horario. Lectura de las {leido}.
+      {datos.parcial ? (
+        <Fragment>Todavía no tenemos la lectura de hoy, {diaSemana} {fechaLarga(datos.dia)}, del Ministerio de Salud. Vuelve en unos minutos o mira el <a href={FUENTE_MINSAL} rel="noopener">buscador oficial</a>. </Fragment>
+      ) : (
+        <Fragment>Hoy, {diaSemana} {fechaLarga(datos.dia)}, el Ministerio de Salud informa <strong>{plural(datos.turno.length, "farmacia de turno", "farmacias de turno")} en {plural(conTurno, "comuna", "comunas")}</strong>, {numero(deNoche)} de ellas con horario que pasa la medianoche. </Fragment>
+      )}
+      {datos.parcial ? "Según la última lectura," : "Otras"} <strong>{numero(datos.siempre.length)}{datos.parcial && " farmacias"} atienden las 24 horas</strong> en {plural(con24, "comuna", "comunas")}. Busca la tuya para ver dirección y horario.{!datos.parcial && ` Lectura de las ${leido}.`}
     </p>
     <label class="campo medida con-js">Busca tu comuna<input type="search" data-comunas autocomplete="off" /></label>
     <p role="status" data-estado-comunas></p>

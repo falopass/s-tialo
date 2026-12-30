@@ -1,13 +1,9 @@
-/**
- * Farmacias de turno y de 24 horas, leídas del Ministerio de Salud (MINSAL). No usa D1: los dos listados se
- * bajan a lo más cada media hora por centro de datos y quedan limpios en la Cache API.
- */
+/** Farmacias de turno y de 24 horas del Ministerio de Salud (MINSAL): cómo se limpia, ordena y muestra su listado. */
 import conPagina from "../../data/farmacias-comunas.json";
 import { comunaPorCut, comunaPorSlug, comunas, type Comuna } from "./lugares.ts";
 import { normalizar } from "./textos.ts";
 
 export const FUENTE_MINSAL = "https://seremienlinea.minsal.cl/asdigital/index.php?mfarmacias";
-const API = "https://midas.minsal.cl/farmacia_v2/WS/";
 
 export interface Farmacia {
   id: string;
@@ -32,6 +28,8 @@ export interface Farmacias {
   siempre: Farmacia[];
   /** El resto, con su horario de hoy. */
   horario: Farmacia[];
+  /** Falta la lectura de hoy: solo va lo que sigue valiendo de la de ayer. */
+  parcial?: boolean;
 }
 
 /** Comunas con página fija: las que aparecen en la nómina de turnos del MINSAL. */
@@ -47,10 +45,11 @@ export function ahoraEnChile(cuando = Date.now()) {
   const p = Object.fromEntries(RELOJ.formatToParts(cuando).map((x) => [x.type, x.value]));
   return { dia: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour}:${p.minute}` };
 }
-const sumarDias = (dia: string, n: number) => new Date(Date.parse(`${dia}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+export const sumarDias = (dia: string, n: number) => new Date(Date.parse(`${dia}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
-/** Segundos de caché de una página: 15 minutos, sin pasar de la medianoche de Chile. */
-export function cacheFarmacias(): string {
+/** Caché de una página: 15 minutos, sin pasar de la medianoche de Chile. Una lectura parcial dura 1. */
+export function cacheFarmacias(parcial = false): string {
+  if (parcial) return "public, max-age=0, s-maxage=60";
   const [h = 0, m = 0] = ahoraEnChile().hora.split(":").map(Number);
   return `public, max-age=0, s-maxage=${Math.max(60, Math.min(900, (1440 - h * 60 - m) * 60))}`;
 }
@@ -103,7 +102,7 @@ export function telefonoValido(crudo: string): string | null {
   return d.length === 9 && NACIONAL.test(d) ? `+56${d}` : null;
 }
 
-type Fila = Record<string, unknown>;
+export type Fila = Record<string, unknown>;
 const texto = (v: unknown) => (typeof v === "string" || typeof v === "number" ? String(v) : "");
 /** Botiquines, clínicas y otros del mismo registro que no atienden a público general. */
 const NO_ES_FARMACIA = /veterinari|posta\b|hospital|cl[ií]nic|botiqu|cecosf|cesfam|cesam|consultorio|centro|vacunatorio|di[aá]lisis|policl|courier|capredena|fundaci|est[eé]i?tica|dental|estaci[oó]n m[eé]dica|tiempo de crecer|cerrada/i;
@@ -157,54 +156,6 @@ export function ordenar(turnos: Fila[], locales: Fila[], dia: string, leido = Da
   const orden = (a: Farmacia, b: Farmacia) => a.nombre.localeCompare(b.nombre, "es") || a.direccion.localeCompare(b.direccion, "es");
   for (const lista of [salida.turno, salida.anoche, salida.siempre, salida.horario]) lista.sort(orden);
   return salida;
-}
-
-async function bajar(archivo: string): Promise<Fila[]> {
-  for (let intento = 0; ; intento++) {
-    try {
-      const r = await fetch(API + archivo, { signal: AbortSignal.timeout(8000), headers: { accept: "application/json", "user-agent": "Mozilla/5.0 (compatible; directorio)" } });
-      if (!r.ok) throw new Error(`estado ${r.status}`);
-      const datos: unknown = JSON.parse((await r.text()).replace(/^\uFEFF/, "").trim());
-      if (!Array.isArray(datos)) throw new Error("sin lista");
-      return datos as Fila[];
-    } catch (error) {
-      if (intento) throw error;
-    }
-  }
-}
-
-const MEDIA_HORA = 1_800_000;
-const llaveDe = (dia: string) => `https://sitiazo.cl/__farmacias/2/${dia}`;
-let memoria: Farmacias | undefined;
-
-async function guardadas(dia: string): Promise<Farmacias | undefined> {
-  if (memoria?.dia === dia) return memoria;
-  const copia = await caches.default.match(llaveDe(dia)).catch(() => undefined);
-  return copia ? ((await copia.json()) as Farmacias) : undefined;
-}
-
-/** Las farmacias de hoy, o `null` si el MINSAL no responde y tampoco hay una copia de hoy. */
-export async function farmacias(): Promise<Farmacias | null> {
-  const { dia, hora } = ahoraEnChile();
-  const copia = await guardadas(dia);
-  if (copia && Date.now() - copia.leido < MEDIA_HORA) return (memoria = copia);
-  try {
-    const [turnos, locales] = await Promise.all([bajar("getLocalesTurnos.php"), bajar("getLocales.php").catch(() => [] as Fila[])]);
-    const nuevas = ordenar(turnos, locales, dia);
-    // Sin turnos de hoy ni de urgencia el listado viene roto: mejor la copia anterior.
-    if (!nuevas.turno.length && !nuevas.siempre.length) throw new Error("lista vacía");
-    if (!nuevas.horario.length && copia) nuevas.horario = copia.horario;
-    // De madrugada siguen los turnos que partieron ayer. Salen de la copia de ayer, si este centro de datos la tiene.
-    if (!nuevas.anoche.length && hora < "10:00") nuevas.anoche = copia?.anoche ?? (await guardadas(sumarDias(dia, -1)))?.turno.filter(cruza) ?? [];
-    memoria = nuevas;
-    await caches.default
-      .put(llaveDe(dia), new Response(JSON.stringify(nuevas), { headers: { "content-type": "application/json", "cache-control": "public, max-age=129600" } }))
-      .catch(() => undefined);
-    return nuevas;
-  } catch (error) {
-    console.warn(JSON.stringify({ evento: "minsal_fallo", motivo: error instanceof Error ? error.message : "desconocido" }));
-    return copia ?? null;
-  }
 }
 
 export const deComuna = (lista: Farmacia[], c: Comuna) => lista.filter((f) => f.cut === c.cut);
