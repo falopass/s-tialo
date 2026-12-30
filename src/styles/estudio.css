@@ -9,6 +9,13 @@
 .asoma { position: relative; }
 .tramo ~ .tramo::before, .portadilla ~ .tramo::before, .tramo ~ .asoma::before, .articulo ~ .tramo::before { content: ""; position: absolute; left: var(--orilla); right: var(--orilla); top: 0; height: 3px; background: var(--tinta); }
 .portadilla { padding-block: clamp(1.25rem, 3.5vw, 3rem) clamp(1.5rem, 3vw, 2.5rem); }
+/* Celular: letra de 16px y menos aire, que las páginas no se hagan eternas. */
+@media (max-width: 39.99rem) {
+  .p-web main { font-size: 1rem; }
+  .tramo { padding-block: 1.5rem; }
+  .tramo .tablero { gap: 0.75rem; margin-top: 1rem; }
+  .tablero h3 { font-size: 1.4rem; }
+}
 .p-web main > .ancho:has(> .migas) + * { padding-top: 0.75rem; }
 .p-web .articulo > .portadilla { padding-top: 0.75rem; }
 /* Con el título largo, el último paso de las migas sigue en la misma línea que su «/». */
@@ -22,7 +29,7 @@
 .portadilla > p, .dice > p { font-size: 1.25rem; }
 /* En escritorio la bajada parte donde parte la columna de contenido de las filas. */
 @media (min-width: 60rem) { .portadilla > h1 + p:last-child { margin-left: calc((100% - clamp(2rem, 4vw, 4rem)) * 4 / 11 + clamp(2rem, 4vw, 4rem)); } }
-@media (max-width: 39.99rem) { .portadilla > p, .dice > p { font-size: 1.125rem; } }
+@media (max-width: 39.99rem) { .p-web .portadilla > p, .p-web .dice > p { font-size: 1.0625rem; } }
 .lectura h2 { margin-top: 2.5rem; font-size: clamp(2rem, 1.6rem + 1.4vw, 3rem); }
 .lectura h3 { margin-top: 1.75rem; }
 .lectura > :first-child, .cabeza > :first-child, .rancho-web > div > :first-child { margin-top: 0; }
@@ -51,7 +58,7 @@
 .p-web .botones .timbre { margin: 8px 7px; }
 @media (max-width: 30rem) { .p-web .botones .timbre { padding-inline: 1.25rem; } }
 .p-web .suelto { margin-top: 0.5rem; }
-.suelto a, a.suelto { display: inline-block; padding-block: 0.6rem; font-weight: 700; }
+.suelto a, a.suelto { display: inline-block; padding-block: 0.7rem; font-weight: 700; }
 
 /* Filas: el título a la izquierda y su contenido a la derecha. */
 .fila > h2 { margin: 0; }
@@ -246,7 +253,7 @@
 .destacadas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; align-content: start; }
 .destacadas > .muestras { display: contents; }
 .destacadas > .por-rubro { grid-column: 1 / -1; }
-.por-rubro a { display: inline-block; padding-block: 0.6rem; margin-right: 0.75rem; }
+.por-rubro a { display: inline-block; padding-block: 0.7rem; margin-right: 0.75rem; }
 @media (min-width: 40rem) { .destacadas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 60rem) {
   .destacadas { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2rem 1.25rem; }
@@ -265,7 +272,7 @@
 .familia h2 span { margin-left: 0.5rem; font: 700 1.125rem/1 var(--leer); }
 .familia ul { columns: 3 18rem; column-gap: 2rem; padding-bottom: 1.25rem; }
 .familia li { break-inside: avoid; padding-bottom: 0.35rem; }
-.familia li a { display: inline-block; padding-block: 0.6rem; font-weight: 700; }
+.familia li a { display: inline-block; padding-block: 0.7rem; font-weight: 700; }
 
 /* Blog: cada nota es una fila de tres columnas. */
 .notas { border-bottom: 3px solid var(--tinta); }
@@ -301,7 +308,7 @@
   .par-contacto { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(2rem, 4vw, 4rem); align-items: start; }
   .par-contacto > div > :first-child { margin-top: 0; }
 }
-.porque { font-size: 1.375rem; }
+@media (min-width: 40rem) { .porque { font-size: 1.375rem; } }
 .dos-capturas { display: flex; gap: 1rem; }
 .dos-capturas img { width: min(16rem, calc(50% - 0.5rem)); aspect-ratio: 2 / 3; object-fit: cover; object-position: top; border: 3px solid var(--tinta); }
 
