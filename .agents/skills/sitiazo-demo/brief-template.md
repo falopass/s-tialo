@@ -20,7 +20,7 @@ Copiar y completar. Si falta un dato, se deja dicho "no confirmado" y no se inve
 ## Dirección de arte
 - Concepto en una frase.
 - Paleta (5 colores con hex).
-- Tipografía: display + texto, desde `app/fonts/`.
+- Tipografía: display + texto, en woff2 dentro de `_letras/`.
 - Motivo gráfico.
 
 ## Movimiento
@@ -35,11 +35,11 @@ Copiar y completar. Si falta un dato, se deja dicho "no confirmado" y no se inve
 4. Footer compacto
 
 ## Reglas técnicas
-- `next/font/local`, `../blitz-kit`, `../meta`, `../lazy-map`.
+- Carpeta creada con `demo.mjs crear`; armazón `Demo.astro`, `Mapa.astro` y `Flotante.astro`.
 - 390 px sin desborde, botones ≤52 px, contraste 4.5:1.
 - Español neutro, trato de tú, sin guion largo.
 
 ## Entrega
-- Archivos exactos.
+- Archivos exactos, dentro de `src/pages/demos/<slug>/`.
 - Commit en la rama.
 - Termina con `LISTO` y qué animación se usó.

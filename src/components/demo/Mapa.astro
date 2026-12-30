@@ -9,7 +9,7 @@ const { busca, titulo } = Astro.props;
 const q = encodeURIComponent(busca);
 ---
 <div class="mapa">
-  <iframe title={titulo} data-src={`https://www.google.com/maps?q=${q}&output=embed`} referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <iframe title={titulo} data-src={`https://www.google.com/maps?q=${q}&hl=es&output=embed`} referrerpolicy="no-referrer-when-downgrade"></iframe>
   <a href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a>
 </div>
 <style>
