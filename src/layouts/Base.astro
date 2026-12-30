@@ -47,6 +47,8 @@ const {
 } = Astro.props;
 
 const canonica = new URL(ruta, SITE.url).href;
+// Una respuesta 404 no tiene dirección propia que declarar.
+const existe = Astro.response.status !== 404;
 const foto = new URL(imagen.url, SITE.url).href;
 const rastro = migas.length ? [{ nombre: "Inicio", href: "/" }, ...migas] : [];
 const datos = [
@@ -68,7 +70,7 @@ const fuentes =
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <meta name="robots" content={robots} />
-    <link rel="canonical" href={canonica} />
+    {existe && <link rel="canonical" href={canonica} />}
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -77,7 +79,7 @@ const fuentes =
     <meta property="og:site_name" content={MARCA} />
     <meta property="og:locale" content={SITE.ogLocale} />
     <meta property="og:type" content={tipo} />
-    <meta property="og:url" content={canonica} />
+    {existe && <meta property="og:url" content={canonica} />}
     <meta property="og:title" content={ogTitulo} />
     <meta property="og:description" content={ogDescripcion} />
     <meta property="og:image" content={foto} />

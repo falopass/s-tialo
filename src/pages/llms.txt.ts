@@ -4,6 +4,7 @@ import {
   ACTIVACION_FORMATTED,
   COMPRA_BASICO_FORMATTED,
   CONTACT,
+  EMAIL,
   LEGAL,
   MESES_PAGADOS_ANUAL,
   PAGO_CUOTAS,
@@ -89,7 +90,8 @@ ${PAGINAS.map(([ruta, descripcion]) => enlace(ruta, descripcion)).join("\n")}
 
 ## Contacto
 
-- Solo WhatsApp: https://wa.me/${CONTACT.whatsappNumber}
+- WhatsApp: https://wa.me/${CONTACT.whatsappNumber}
+- Correo: ${EMAIL}
 `;
 
   return new Response(texto, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": CACHE_DIRECTORIO } });

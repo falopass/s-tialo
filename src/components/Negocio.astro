@@ -34,7 +34,7 @@ const ficha = `/empresa/${e.slug}/`;
     <div class="acciones">
       {e.telefono && <a class="boton" href={enlaceTelefono(e.telefono)} data-clic="tel" data-slug={e.slug}>Llamar</a>}
       {e.whatsapp && <a class="boton" href={enlaceWhatsApp(e.whatsapp)} data-clic="wa" data-slug={e.slug} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
-      <a class="boton" href={ficha}>Ver ficha</a>
+      <a class="boton" href={ficha} aria-label={`Ver ficha de ${e.nombre}`}>Ver ficha</a>
     </div>
   </div>
 </li>

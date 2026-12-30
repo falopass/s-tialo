@@ -15,7 +15,7 @@ import Timbre from "../../components/Timbre.astro";
 import { conteosDeLugar, conteosDeRubro, conteosEn, type Conteo } from "../../lib/conteos.ts";
 import { deComuna, delRubroEnComuna, leer, POR_PAGINA, type Resumen } from "../../lib/empresas.ts";
 import { comunaPorCut, comunaPorSlug, regionPorId, regionPorSlug, rubroPorSlug, rutaComuna, rutaRegion, rutaRubro, rutaRubroComuna } from "../../lib/lugares.ts";
-import { CACHE_DIRECTORIO, descripcion, listaLd, negocios, numero, paginaPedida, resumenOg, titulo } from "../../lib/textos.ts";
+import { CACHE_DIRECTORIO, capital, descripcion, listaLd, negocios, numero, paginaPedida, resumenOg, titulo } from "../../lib/textos.ts";
 
 const { a = "", b = "" } = Astro.params;
 const comuna = comunaPorSlug.get(b);
@@ -67,7 +67,11 @@ const rubrosAqui = rubro
 
 const ruta = rubro ? rutaRubroComuna(rubro, comuna) : rutaComuna(comuna);
 const h1 = rubro ? `${rubro.nombre} en ${comuna.nombre}` : `Empresas y servicios en ${comuna.nombre}`;
-const tituloBase = `${rubro ? rubro.nombre : "Empresas"} en ${comuna.nombre}${pagina > 1 ? `, página ${pagina}` : ""}`;
+// Con un solo negocio el título va en singular y promete solo lo que su ficha tiene.
+const unico = rubro && total === 1 ? empresas[0] : undefined;
+const suyo = [unico?.telefono && "teléfono", unico?.direccion && "dirección"].filter(Boolean).join(" y ") || "contacto";
+const nombreTitulo = rubro ? (unico ? capital(rubro.singular) : rubro.nombre) : "Empresas";
+const tituloBase = `${nombreTitulo} en ${comuna.nombre}${pagina > 1 ? `, página ${pagina}` : ""}`;
 const desc = descripcion(`${tituloBase}: ${negocios(total)} en el directorio.`, [
   "Teléfono, WhatsApp y dirección cuando el dato existe.",
   "Cada ficha dice de dónde salió y cuándo se leyó.",
@@ -76,8 +80,8 @@ const desc = descripcion(`${tituloBase}: ${negocios(total)} en el directorio.`, 
   "Con enlace para llegar.",
   "Sin notas ni rankings.",
 ]);
-// Con rubro basta una ficha completa; una comuna entera necesita tres negocios.
-const indexable = pagina === 1 && (rubro ? total >= 3 || (propio?.completas ?? 0) >= 1 : total >= 3);
+// Con un solo negocio la ficha ya responde la búsqueda. Con rubro bastan dos si uno está completo.
+const indexable = pagina === 1 && (total >= 3 || (Boolean(rubro) && total === 2 && (propio?.completas ?? 0) >= 1));
 
 const migas = [
   { nombre: "Directorio", href: "/directorio/" },
@@ -89,9 +93,9 @@ if (!total) Astro.response.status = 404;
 Astro.response.headers.set("cache-control", total ? CACHE_DIRECTORIO : "no-store");
 ---
 <Base
-  titulo={titulo(tituloBase)}
+  titulo={titulo(tituloBase, unico ? [`: ${suyo} y cómo llegar | Sitiazo`, `: ${suyo} | Sitiazo`, `: ${suyo} | Directorio Sitiazo`, `: ${suyo}`, " | Directorio Sitiazo", " | Sitiazo", ""] : undefined)}
   descripcion={desc}
-  ogDescripcion={resumenOg(`${tituloBase}, con teléfono y dirección.`)}
+  ogDescripcion={resumenOg(`${tituloBase}, con datos de contacto y cómo llegar.`)}
   ruta={pagina > 1 ? `${ruta}?p=${pagina}` : ruta}
   robots={indexable ? "index, follow" : "noindex, follow"}
   migas={total ? migas : []}
@@ -131,7 +135,7 @@ Astro.response.headers.set("cache-control", total ? CACHE_DIRECTORIO : "no-store
       <div class="ancho tope">
         <h1>{h1}</h1>
         {total > 0 && <p>{negocios(total)}.</p>}
-        {rubrosAqui.length > 0 && <Recorrido paradas={rubrosAqui.map((x) => ({ nombre: x.rubro.nombre, n: x.n, href: rutaRubroComuna(x.rubro, comuna) }))} />}
+        {rubrosAqui.length > 0 && <Recorrido paradas={rubrosAqui.map((x) => ({ nombre: x.rubro.nombre, n: x.n, href: rutaRubroComuna(x.rubro, comuna) }))} mas={`los ${numero(rubrosAqui.length)} rubros`} />}
       </div>
       {total > 0 && (
         <div class="ancho bajo-letrero">

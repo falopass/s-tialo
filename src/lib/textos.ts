@@ -39,14 +39,15 @@ export function titulo(base: string, colas: string[] = COLAS): string {
 }
 
 /**
- * Descripción de 135 a 155 caracteres: a la frase base se le suma la combinación de frases
- * que más se acerca a 155 sin pasarse. Solo se pasan frases que la página cumple.
+ * Descripción de 135 a 155 caracteres. `datos` entran en su orden, cada uno si cabe. Con el espacio
+ * que sobra se suma la combinación de `extras` que más se acerca a 155. Solo frases que la página cumple.
  */
-export function descripcion(base: string, extras: string[] = []): string {
+export function descripcion(base: string, extras: string[] = [], datos: string[] = []): string {
   if (base.length > 155) return cortar(base, 155);
-  let mejor = base;
+  const inicio = datos.reduce((t, dato) => (t.length + dato.length < 155 ? `${t} ${dato}` : t), base);
+  let mejor = inicio;
   for (let mascara = 1; mascara < 1 << extras.length; mascara++) {
-    const t = [base, ...extras.filter((_, i) => mascara & (1 << i))].join(" ");
+    const t = [inicio, ...extras.filter((_, i) => mascara & (1 << i))].join(" ");
     if (t.length <= 155 && t.length > mejor.length) mejor = t;
   }
   return mejor;

@@ -10,16 +10,18 @@ import { completas, leer } from "../../lib/empresas.ts";
 import { comunaPorCut, regionPorId, rubroPorSlug, rutaComuna, rutaRegion, rutaRubro, rutaRubroComuna } from "../../lib/lugares.ts";
 import { POR_SITEMAP, sinDatos, urlset } from "../../lib/sitemap.ts";
 
-/** Fecha real del último cambio de las páginas que vienen del sitio anterior. */
+/** Fechas reales del último cambio de las páginas que vienen del sitio anterior. */
 const ANTERIOR = "2026-10-23";
+const REVISADAS = "2026-12-29";
 
 const principal = () => [
-  ...["/", "/directorio/", "/publicar-empresa/", "/diseno-web/"].map((ruta) => ({ ruta })),
-  { ruta: "/privacidad/", fecha: "2026-12-29" },
+  ...["/", "/directorio/", "/publicar-empresa/"].map((ruta) => ({ ruta })),
   ...[
-    "/planes/", "/casos/", "/casos/rancho-itahue/", "/como-funciona/", "/blog/", "/contacto/", "/sobre/", "/preguntas-frecuentes/",
-    "/demos/", "/paginas-web-para/", "/rancho-itahue/", "/terminos/",
-    ...detailedCases.map((c) => `/casos/${c.slug}/`),
+    "/privacidad/", "/terminos/", "/sobre/", "/preguntas-frecuentes/", "/planes/", "/diseno-web/", "/demos/",
+    "/casos/", "/casos/rancho-itahue/", ...detailedCases.map((c) => `/casos/${c.slug}/`),
+  ].map((ruta) => ({ ruta, fecha: REVISADAS })),
+  ...[
+    "/como-funciona/", "/blog/", "/contacto/", "/paginas-web-para/", "/rancho-itahue/",
     ...rubrosPublicados(demos).map((r) => `/paginas-web-para/${r.slug}/`),
   ].map((ruta) => ({ ruta, fecha: ANTERIOR })),
   ...posts.map((p) => ({ ruta: `/blog/${p.slug}/`, fecha: p.dateISO })),
@@ -39,7 +41,7 @@ async function rubros() {
 }
 
 async function lugares() {
-  const filas = await conteos("lugar <> 'cl' AND (n >= 3 OR (rubro <> '*' AND completas >= 1))");
+  const filas = await conteos("lugar <> 'cl' AND (n >= 3 OR (rubro <> '*' AND n = 2 AND completas >= 1))");
   return filas?.flatMap((c) => {
     const comuna = comunaPorCut.get(c.lugar);
     if (c.rubro === "*") {

@@ -25,7 +25,7 @@ export const CONTACT = {
 } as const;
 
 export const linkWhatsApp = (mensaje: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
-export const WHATSAPP_CONTACTO = linkWhatsApp("Hola Sitiazo! Quiero conversar sobre un proyecto web 🟡");
+export const WHATSAPP_CONTACTO = linkWhatsApp("¡Hola, Sitiazo! Quiero conversar sobre un proyecto web.");
 
 export const formatCLP = (monto: number) => `$${monto.toLocaleString("es-CL")}`;
 

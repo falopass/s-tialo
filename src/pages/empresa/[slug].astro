@@ -46,15 +46,16 @@ const base = conComuna ? e.nombre : `${e.nombre} en ${comuna.nombre}`;
 const datosContacto = [e.telefono && "teléfono", e.direccion && "dirección"].filter(Boolean);
 const hay = datosContacto.join(" y ") || "ficha";
 const lista = datosContacto.join(", ") || "ficha";
-const desc = descripcion(`${e.nombre}, ${rubro.singular} en ${comuna.nombre}.`, [
-  ...(e.direccion ? [`Dirección: ${e.direccion}.`] : []),
-  ...(e.telefono ? [`Teléfono ${telefonoLegible(e.telefono)}.`] : []),
-  ...(e.whatsapp ? ["Escribe por WhatsApp."] : []),
-  "Cómo llegar en el mapa.",
-  `Datos leídos el ${leido}.`,
-  ...(otras.length ? ["Negocios cercanos del mismo rubro."] : []),
-  "Ficha en el directorio Sitiazo.",
-]);
+const desc = descripcion(
+  `${e.nombre}, ${rubro.singular} en ${comuna.nombre}.`,
+  ["Cómo llegar en el mapa.", ...(otras.length ? ["Negocios cercanos del mismo rubro."] : []), "Ficha en el directorio Sitiazo."],
+  [
+    ...(e.direccion ? [`Dirección: ${e.direccion}.`] : []),
+    ...(e.telefono ? [`Teléfono ${telefonoLegible(e.telefono)}.`] : []),
+    ...(e.whatsapp ? ["Escribe por WhatsApp."] : []),
+    `Datos leídos el ${leido}.`,
+  ],
+);
 
 const ld = {
   "@context": "https://schema.org",
@@ -97,7 +98,7 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
   ogDescripcion={resumenOg(`${capital(rubro.singular)} en ${comuna.nombre}: datos de contacto y cómo llegar.`)}
   ruta={`/empresa/${e.slug}/`}
   robots={e.completa ? "index, follow" : "noindex, follow"}
-  migas={[{ nombre: rubro.nombre, href: rutaRubro(rubro) }, { nombre: comuna.nombre, href: rutaRubroComuna(rubro, comuna) }]}
+  migas={[{ nombre: "Directorio", href: "/directorio/" }, { nombre: rubro.nombre, href: rutaRubro(rubro) }, { nombre: comuna.nombre, href: rutaRubroComuna(rubro, comuna) }, { nombre: e.nombre }]}
   ld={[ld]}
   pintura="empresa"
 >
@@ -124,11 +125,11 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
           {web && <div><dt>Sitio web</dt><dd><a href={web} data-clic="web" data-slug={e.slug} target="_blank" rel="noopener noreferrer nofollow">{new URL(web).hostname.replace(/^www\./, "")}</a></dd></div>}
           {instagram && <div><dt>Instagram</dt><dd><a href={instagram} data-clic="ig" data-slug={e.slug} target="_blank" rel="noopener noreferrer nofollow">{usuario ? `@${usuario}` : "Ver Instagram"}</a></dd></div>}
           {facebook && <div><dt>Facebook</dt><dd><a href={facebook} data-clic="fb" data-slug={e.slug} target="_blank" rel="noopener noreferrer nofollow">Ver Facebook</a></dd></div>}
-          {demo && <div><dt>Su página</dt><dd><a href={demo}>Ver su página de muestra</a></dd></div>}
+          {demo && <div><dt>Su página</dt><dd><a href={demo} aria-label={`Ver su página de muestra: ${e.nombre}`}>Ver su página de muestra</a></dd></div>}
         </dl>
         <p class="fuente">
           Fuente: {fuente ? <a href={fuente} target="_blank" rel="noopener noreferrer nofollow">{FUENTES[e.fuente_tipo] ?? "Fuente pública"}</a> : (FUENTES[e.fuente_tipo] ?? "Fuente pública")}.
-          Leído el {leido}. <a href={`/publicar-empresa/?empresa=${e.slug}&tipo=correccion`}>¿Ves un error o es tu negocio? Corrige o reclama esta ficha</a>
+          Leído el {leido}. <a href={`/publicar-empresa/?empresa=${e.slug}&tipo=correccion`} rel="nofollow">¿Ves un error o es tu negocio? Corrige o reclama esta ficha</a>
         </p>
       </div>
     </div>

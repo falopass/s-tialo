@@ -1,14 +1,16 @@
 {
   "name": "Sitiazo.cl",
   "short_name": "Sitiazo",
-  "description": "Páginas web que sí venden para pymes chilenas.",
+  "description": "Directorio de empresas y servicios de Chile, comuna por comuna.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FAFAF7",
-  "theme_color": "#FFD60A",
+  "theme_color": "#1fb5ae",
   "icons": [
-    { "src": "/img/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "/img/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
     {

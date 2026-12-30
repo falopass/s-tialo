@@ -61,6 +61,6 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
     <ol class="negocios">
       {empresas.map((e, i) => <Negocio negocio={e} conComuna={!comuna} puesto={i + 1} />)}
     </ol>
-    <p class="despues"><a href={listado}>Ver {total > empresas.length ? "todos " : ""}{rubro.nombre.toLocaleLowerCase("es")} en {donde}</a></p>
+    <p class="despues"><a href={listado}>Lista completa: {rubro.nombre.toLocaleLowerCase("es")} en {donde}</a></p>
   </div>
 </Base>
