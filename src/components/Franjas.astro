@@ -1,0 +1,16 @@
+---
+/** Franjas de pintura de la carrocería: unen un capítulo con otro. */
+interface Props {
+  arriba: string;
+  abajo: string;
+  uno?: string;
+  dos?: string;
+}
+const { arriba, abajo, uno = "#7a1e2c", dos = "#f7b512" } = Astro.props;
+---
+<svg class="franjas" style={`--arriba:${arriba};--abajo:${abajo}`} viewBox="0 0 1440 130" preserveAspectRatio="none" aria-hidden="true">
+  <path fill={arriba} d="M0 0h1440v130H0z" />
+  <path fill={uno} d="M0 78C420 78 620 14 1440 14v116H0z" />
+  <path fill={dos} d="M0 96C420 96 640 36 1440 36v94H0z" />
+  <path fill={abajo} d="M0 112C420 112 660 54 1440 54v76H0z" />
+</svg>

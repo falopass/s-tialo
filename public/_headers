@@ -1,0 +1,9 @@
+# Los archivos de public/ no pasan por el Worker: aquí va el noindex de la dirección de revisión.
+https://:worker.:cuenta.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/img/*
+  Cache-Control: public, max-age=86400

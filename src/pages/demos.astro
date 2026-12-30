@@ -1,0 +1,92 @@
+---
+import Base from "../layouts/Base.astro";
+import Cierre from "../components/Cierre.astro";
+import Muestras from "../components/Muestras.astro";
+import { rubrosPublicados } from "../contenido/rubros.ts";
+import { demos, familias } from "../lib/demos.ts";
+import { CACHE_TEXTO } from "../lib/textos.ts";
+import "../styles/estudio.css";
+
+const DESTACADOS = [
+  "fran-wartemberg", "los-leones", "servimac", "la-granja", "entre-raices", "my-fusion", "nailsyus",
+  "san-clemente", "infinity", "mym", "ius", "vista-hermosa", "prosaluddental", "fabiana",
+];
+const DESCRIPCION =
+  "Ejemplos de páginas web para pymes por rubro: peluquerías, restobares, talleres, veterinarias, viveros, gimnasios, abogados, cabañas y más. Busca el tuyo.";
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base
+  titulo="Demos por rubro: ejemplos de webs para pymes | Sitiazo.cl"
+  descripcion={DESCRIPCION}
+  ogTitulo="Demos por rubro | Sitiazo.cl"
+  ruta="/demos/"
+  imagen={{ url: "/sitio/og/demos.jpg", alt: "Demos por rubro de Sitiazo.cl" }}
+  migas={[{ nombre: "Demos" }]}
+  estudio
+  pintura="web"
+>
+  <div class="ancho portadilla lectura">
+    <h1>{demos.length} demos. <em>Busca el tuyo.</em></h1>
+    <p>Webs de muestra que armamos para negocios de Chile, con sus fotos y sus datos. Si tu rubro está aquí, ya sabes cómo se vería la tuya.</p>
+  </div>
+  <section class="ancho tramo destacadas" aria-label="Demos destacados">
+    <Muestras ids={DESTACADOS} sizes="(min-width: 60rem) 15vw, 45vw" tempranas={6} corto={6} />
+    <p class="por-rubro">
+      Webs por rubro:
+      {rubrosPublicados(demos).map((r) => <Fragment> <a href={`/paginas-web-para/${r.slug}/`}>{r.nombre}</a></Fragment>)}
+    </p>
+  </section>
+  <section class="ancho tramo catalogo" aria-label="Catálogo de demos">
+    <label class="campo con-js" for="buscar-demo">Busca por rubro, nombre o ciudad
+      <input id="buscar-demo" type="search" placeholder="Busca tu rubro o tu ciudad" autocomplete="off" />
+    </label>
+    <p id="cuantos" role="status">{demos.length} demos</p>
+    {familias.map((f, i) => (
+      <details class="familia plegable" data-familia={f.titulo} id={`familia-${i}`}>
+        <summary><h2>{f.titulo} <span>{f.demos.length}</span></h2></summary>
+        <ul>
+          {f.demos.map((d) => <li><a href={`/demos/${d.slug}/`}>{d.nombre}</a>{[d.rubro, d.ciudad].filter(Boolean).map((dato) => ` · ${dato}`)}</li>)}
+        </ul>
+      </details>
+    ))}
+    <p id="sin-resultados" hidden>Todavía no hay un demo de eso. <em>El tuyo puede ser el primero.</em></p>
+  </section>
+  <Cierre>¿No está tu rubro? <em>Lo armamos igual.</em></Cierre>
+  <script>
+    import { normalizar } from "../lib/textos.ts";
+
+    const campo = document.querySelector<HTMLInputElement>("#buscar-demo");
+    const cuantos = document.querySelector("#cuantos");
+    const vacio = document.querySelector<HTMLElement>("#sin-resultados");
+    const familias = [...document.querySelectorAll<HTMLDetailsElement>("[data-familia]")].map((familia) => ({
+      familia,
+      filas: [...familia.querySelectorAll("li")].map((fila) => ({ fila, texto: normalizar(`${fila.textContent} ${familia.dataset.familia}`) })),
+    }));
+    const total = familias.reduce((n, f) => n + f.filas.length, 0);
+    let filtrando = false;
+
+    function filtrar() {
+      const q = normalizar(campo?.value.trim() ?? "");
+      let visibles = 0;
+      for (const { familia, filas } of familias) {
+        let aqui = 0;
+        for (const { fila, texto } of filas) {
+          fila.hidden = !texto.includes(q);
+          if (!fila.hidden) aqui++;
+        }
+        familia.hidden = aqui === 0;
+        // Con texto se abren las que calzan; al borrarlo vuelven a cerrarse.
+        if (q) familia.open = aqui > 0;
+        else if (filtrando) familia.open = false;
+        visibles += aqui;
+      }
+      filtrando = q !== "";
+      if (cuantos) cuantos.textContent = visibles === total ? `${total} demos` : `${visibles} de ${total} demos`;
+      if (vacio) vacio.hidden = visibles > 0;
+    }
+    campo?.addEventListener("input", filtrar);
+    // El navegador puede restaurar lo escrito al volver atrás.
+    filtrar();
+  </script>
+</Base>

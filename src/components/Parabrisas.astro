@@ -1,0 +1,16 @@
+---
+/** El frente de la micro. El marco es una foto y lo pone la hoja de estilos. */
+---
+<div class="parabrisas">
+  <div class="letrero">
+    <slot />
+  </div>
+</div>
+<script>
+  import "../scripts/colgar.ts";
+  // Chrome no desplaza la fila si la plancha enfocada ya asoma: con teclado tiene que verse entera.
+  document.addEventListener("focusin", (e) => {
+    const a = e.target as Element;
+    if (a.matches(".pasa a:focus-visible")) a.scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
+</script>

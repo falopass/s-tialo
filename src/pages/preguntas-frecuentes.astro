@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+import Cierre from "../components/Cierre.astro";
+import Preguntas from "../components/Preguntas.astro";
+import { faqJsonLd, generalFaqs, planFaqs } from "../contenido/faqs.ts";
+import { CACHE_TEXTO } from "../lib/textos.ts";
+import "../styles/estudio.css";
+
+const DESCRIPCION = "Cuánto cuesta una página web, plazos de entrega, formas de pago y mantención: respuestas claras para pymes chilenas.";
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base
+  titulo="Preguntas frecuentes sobre páginas web para pymes | Sitiazo.cl"
+  descripcion={DESCRIPCION}
+  ogTitulo="Preguntas frecuentes | Sitiazo.cl"
+  ruta="/preguntas-frecuentes/"
+  imagen={{ url: "/sitio/og/preguntas-frecuentes.jpg", alt: "Preguntas frecuentes de Sitiazo.cl" }}
+  ld={[faqJsonLd(generalFaqs)]}
+  estudio
+  pintura="web"
+>
+  <div class="ancho portadilla lectura">
+    <h1>Preguntas <em>frecuentes.</em></h1>
+    <p>Plazos, pagos, cambios y lo que necesitas mandarnos. Si tu duda no está aquí, escríbenos.</p>
+  </div>
+  <section class="ancho tramo fila lectura">
+    <h2>El proceso.</h2>
+    <div>
+      <Preguntas items={generalFaqs} />
+    </div>
+  </section>
+  <section class="ancho tramo fila lectura">
+    <h2>Planes y pagos.</h2>
+    <div>
+      <Preguntas items={planFaqs} />
+    </div>
+  </section>
+  <Cierre>¿Te quedó alguna duda? <em>Pide tu demo y la vemos.</em></Cierre>
+</Base>

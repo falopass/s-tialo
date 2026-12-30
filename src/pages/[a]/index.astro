@@ -1,0 +1,75 @@
+---
+/** /<region>/. Los rubros sueltos (/<rubro>/) los redirige el Worker a /rubro/<rubro>/. */
+import { env } from "cloudflare:workers";
+import Base from "../../layouts/Base.astro";
+import Negocio from "../../components/Negocio.astro";
+import Recorrido from "../../components/Recorrido.astro";
+import { comunasConMas, conteosDeLugar, conteosEn, type Conteo } from "../../lib/conteos.ts";
+import { destacadas, leer, POR_PAGINA, type Resumen } from "../../lib/empresas.ts";
+import { comunasDe, regionPorSlug, rubroPorSlug, rutaComuna, rutaRegion, rutaRubro } from "../../lib/lugares.ts";
+import { CACHE_DIRECTORIO, capital, descripcion, listaLd, negocios, numero, plural, resumenOg, titulo } from "../../lib/textos.ts";
+
+const region = regionPorSlug.get(Astro.params.a ?? "");
+if (!region) return Astro.rewrite("/404/");
+const todas = comunasDe(region.id);
+const datos = await leer(env.DB, [conteosDeLugar(env.DB, `r${region.id}`), conteosEn(env.DB, "*", todas.map((c) => c.cut))]);
+if (!datos) return Astro.rewrite("/sin-datos/");
+const [enRegion, porComuna] = datos as [Conteo[], Conteo[]];
+
+const total = enRegion.find((c) => c.rubro === "*")?.n ?? 0;
+const { cuts, soloCompletas } = comunasConMas(porComuna, 5, POR_PAGINA);
+if (!total || !cuts.length) return Astro.rewrite("/404/");
+const lista = await leer(env.DB, [destacadas(env.DB, null, cuts, soloCompletas, POR_PAGINA)]);
+if (!lista) return Astro.rewrite("/sin-datos/");
+const empresas = lista[0] as Resumen[];
+
+const cuantos = new Map(porComuna.map((c) => [c.lugar, c.n]));
+const comunas = todas.filter((c) => cuantos.get(c.cut)).sort((a, b) => (cuantos.get(b.cut) ?? 0) - (cuantos.get(a.cut) ?? 0));
+const rubros = enRegion
+  .flatMap((c) => {
+    const rubro = rubroPorSlug.get(c.rubro);
+    return rubro ? [{ rubro, n: c.n }] : [];
+  })
+  .sort((a, b) => b.n - a.n || a.rubro.nombre.localeCompare(b.rubro.nombre, "es"));
+
+const ruta = rutaRegion(region);
+const h1 = `Empresas y servicios en ${region.frase}`;
+const desc = descripcion(`${negocios(total)} en ${region.frase}, repartidos en ${plural(comunas.length, "comuna", "comunas")}.`, [
+  "Teléfono, WhatsApp y dirección cuando el dato existe.",
+  "Elige comuna o rubro y habla directo con el negocio.",
+  "Cada ficha dice de dónde salió.",
+  `${capital(plural(rubros.length, "rubro", "rubros"))} para elegir.`,
+  "Sin notas ni rankings.",
+]);
+
+Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
+---
+<Base
+  titulo={titulo(`Empresas en ${region.frase}`)}
+  descripcion={desc}
+  ogDescripcion={resumenOg(`Negocios de ${region.frase}, por comuna y rubro.`)}
+  ruta={ruta}
+  robots={total >= 3 ? "index, follow" : "noindex, follow"}
+  migas={[{ nombre: "Directorio", href: "/directorio/" }, { nombre: region.nombre }]}
+  ld={[listaLd(empresas.map((e) => ({ nombre: e.nombre, ruta: `/empresa/${e.slug}/` })))]}
+>
+  <div class="ancho tope">
+    <h1>{h1}</h1>
+    <p>{negocios(total)} en {plural(comunas.length, "comuna", "comunas")}.</p>
+    <Recorrido paradas={comunas.map((c) => ({ nombre: c.nombre, n: cuantos.get(c.cut) ?? 0, href: rutaComuna(c) }))} mas={`las ${numero(comunas.length)} comunas`} />
+  </div>
+  <div class="ancho bloque">
+    <h2>Rubros</h2>
+    <ul class="acciones de-doce">
+      {rubros.map(({ rubro, n }) => <li><a class="chica" href={rutaRubro(rubro)}>{rubro.nombre} <b>{numero(n)}</b></a></li>)}
+    </ul>
+    {rubros.length > 12 && <button type="button" class="boton mas-celular" data-mas="13" hidden>Ver los {numero(rubros.length)} rubros</button>}
+  </div>
+  <div class="ancho bajo-letrero">
+    <h2>Negocios</h2>
+    {total > empresas.length && <p>Aquí van {numero(empresas.length)} de {numero(total)}. Elige tu comuna para ver el resto.</p>}
+    <ul class="negocios">
+      {empresas.map((e) => <Negocio negocio={e} conComuna />)}
+    </ul>
+  </div>
+</Base>

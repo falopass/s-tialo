@@ -1,0 +1,142 @@
+---
+import Base from "../layouts/Base.astro";
+import {
+  ACTIVACION_FORMATTED,
+  COMPRA_BASICO_FORMATTED,
+  MESES_PAGADOS_ANUAL,
+  PAGO_CUOTAS,
+  PLANS,
+  PRECIOS_NOTA,
+  RENOVACION_ANUAL_FORMATTED,
+} from "../config.ts";
+import ConIndice from "../components/ConIndice.astro";
+import { CACHE_TEXTO } from "../lib/textos.ts";
+import "../styles/estudio.css";
+
+const DESCRIPCION = "Términos y condiciones de los servicios de diseño web de Sitiazo.";
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base titulo="Términos y Condiciones | Sitiazo.cl" descripcion={DESCRIPCION} ogTitulo="Términos y Condiciones" ruta="/terminos/" estudio pintura="web">
+  <article class="ancho articulo">
+    <header class="portadilla lectura">
+      <h1>Términos y Condiciones</h1>
+    </header>
+    <ConIndice>
+    <p><strong>Última actualización</strong>: Diciembre 2026</p>
+    <hr>
+    <h2>1. Sobre estos términos</h2>
+    <p>Estos términos regulan los servicios de diseño y desarrollo web ofrecidos por <strong>Sitiazo</strong> (en adelante, "Sitiazo", "nosotros" o "el estudio"), un estudio de diseño web independiente operado por Diego Bravo, con domicilio en Curicó, Región del Maule, Chile.</p>
+    <p>Al contratar nuestros servicios o utilizar el sitio sitiazo.cl, aceptas estos términos en su totalidad. Si no estás de acuerdo con alguno de los puntos, te pedimos no contratar el servicio.</p>
+    <hr>
+    <h2>2. Servicios ofrecidos</h2>
+    <p>Sitiazo ofrece servicios de diseño y desarrollo de sitios web para pequeñas y medianas empresas (pymes) chilenas, organizados en tres planes principales:</p>
+    <ul>
+    <li><strong>Plan Básico</strong>: Una página, formulario WhatsApp, mobile-first.</li>
+    <li><strong>Plan Recomendado</strong>: Hasta 5 páginas, blog integrado, SEO básico.</li>
+    <li><strong>Plan Catálogo</strong>: Hasta 10 productos o servicios, fichas y formularios.</li>
+    </ul>
+    <p>Los precios, plazos y características específicas de cada plan están detallados en sitiazo.cl/planes y forman parte integral de estos términos.</p>
+    <hr>
+    <h2>3. Proceso de contratación</h2>
+    <p>El proceso estándar de trabajo con Sitiazo es:</p>
+    <p><strong>3.1.</strong> Contacto inicial vía WhatsApp (sin costo, sin compromiso).</p>
+    <p><strong>3.2.</strong> Conversación por WhatsApp para definir el alcance del proyecto.</p>
+    <p><strong>3.3.</strong> Envío de propuesta clara dentro de las 24 horas hábiles siguientes, incluyendo plan recomendado, alcance, precio total y plazo de entrega.</p>
+    <p><strong>3.4.</strong> Aceptación de la propuesta por parte del cliente vía email o WhatsApp.</p>
+    <p><strong>3.5.</strong> Elección de la forma de pago (ver sección 4). En la mensualidad se paga la activación y, en la compra única en dos partes, el 50% del valor como anticipo; recibido ese pago, comienza oficialmente el desarrollo. En el pago anual y en la compra única en cuotas, el desarrollo comienza al aceptar la propuesta.</p>
+    <p><strong>3.6.</strong> Diseño y desarrollo dentro del plazo comprometido.</p>
+    <p><strong>3.7.</strong> Revisión y ajustes con el cliente.</p>
+    <p><strong>3.8.</strong> En la compra única en dos partes, pago del 50% restante al terminar, antes de la publicación. En la compra única en cuotas, la primera cuota se paga al momento de la entrega. En la mensualidad, el primer mes se paga al momento de la entrega; en el pago anual, el año completo se paga al momento de la entrega.</p>
+    <p><strong>3.9.</strong> Publicación del sitio en producción y entrega de accesos.</p>
+    <hr>
+    <h2>4. Pagos y precios</h2>
+    <p><strong>4.1.</strong> Todos los precios están expresados en pesos chilenos (CLP) e incluyen los impuestos correspondientes según la legislación chilena vigente ({PRECIOS_NOTA}).</p>
+    <p><strong>4.2.</strong> Los pagos se realizan a través de MercadoPago, transferencia bancaria, o el método que se acuerde por escrito.</p>
+    <p><strong>4.3.</strong> Hay tres formas de pago:</p>
+    <ul>
+    <li><strong>Mensualidad</strong> (todos los planes): el valor mensual del plan elegido (o el monto vigente al momento de la contratación), con hosting, dominio y ajustes de contenido incluidos, más una activación única de {ACTIVACION_FORMATTED} CLP al comenzar. El primer mes se paga al momento de la entrega. Sin permanencia.</li>
+    <li><strong>Pago anual</strong> (todos los planes): 12 meses por el valor de {MESES_PAGADOS_ANUAL} mensualidades, sin activación. Se paga al momento de la entrega.</li>
+    <li><strong>Compra única</strong> (solo plan Básico): {COMPRA_BASICO_FORMATTED} CLP, 50% al inicio y 50% al terminar, antes de la publicación, o en hasta {PAGO_CUOTAS} cuotas sin interés con tarjeta de crédito a través de MercadoPago, la primera al momento de la entrega. Desde el segundo año, {RENOVACION_ANUAL_FORMATTED} CLP al año por hosting, dominio y soporte.</li>
+    </ul>
+    <p><strong>4.4.</strong> La mensualidad se cobra de forma recurrente y el cliente puede cancelarla en cualquier momento con 30 días de aviso. El pago anual se renueva al cumplirse el año, salvo aviso con 30 días de anticipación. En la compra única, la renovación anual cubre hosting, dominio y soporte; si el cliente no la renueva, aplica la migración del punto 8.2.</p>
+    <p><strong>4.5.</strong> Sitiazo se reserva el derecho de actualizar precios para nuevos clientes en cualquier momento. Los clientes activos mantienen el precio acordado al momento de la contratación durante al menos 12 meses.</p>
+    <hr>
+    <h2>5. Plazos de entrega</h2>
+    <p><strong>5.1.</strong> Los plazos de entrega son los publicados en sitiazo.cl/planes:</p>
+    <ul>
+    <li>Plan Básico: {PLANS.basico.deliveryDays} días hábiles</li>
+    <li>Plan Recomendado: {PLANS.recomendado.deliveryDays} días hábiles</li>
+    <li>Plan Catálogo: {PLANS.catalogo.deliveryDays} días hábiles</li>
+    </ul>
+    <p><strong>5.2.</strong> Los plazos comienzan a contarse desde el día hábil siguiente a la aceptación de la propuesta (y al pago del anticipo, en el pago único) y a la entrega completa del contenido necesario por parte del cliente (textos, imágenes, logos, accesos a cuentas relevantes).</p>
+    <p><strong>5.3.</strong> Si el cliente demora en entregar el contenido o en aprobar revisiones, los plazos se extenderán proporcionalmente.</p>
+    <p><strong>5.4.</strong> En caso de retraso atribuible exclusivamente a Sitiazo, se aplicará un descuento del 5% del valor total del proyecto por cada 5 días hábiles de atraso, con un tope del 20% del valor total.</p>
+    <hr>
+    <h2>6. Revisiones y ajustes</h2>
+    <p><strong>6.1.</strong> Cada plan incluye una ronda de revisiones y ajustes durante el desarrollo, sin costo adicional.</p>
+    <p><strong>6.2.</strong> Cambios solicitados después de la publicación están incluidos durante los primeros 30 días naturales tras la entrega, siempre que sean ajustes menores (cambios de texto, imágenes, color, ajustes responsive).</p>
+    <p><strong>6.3.</strong> Cambios estructurales (agregar páginas nuevas, rediseñar secciones, cambiar funcionalidades principales) se cotizan aparte como add-on o nuevo proyecto.</p>
+    <p><strong>6.4.</strong> Pasados los 30 días, ajustes menores se cobran a $25.000 CLP por cambio o se incluyen en un plan de mantención mensual avanzado.</p>
+    <hr>
+    <h2>7. Propiedad intelectual</h2>
+    <p><strong>7.1.</strong> Una vez completado el pago total del proyecto (en el pago en cuotas, al pagar la última cuota), el cliente es propietario del diseño visual final, los textos del sitio (excepto los provistos por Sitiazo como muestra), y el contenido propio que haya entregado.</p>
+    <p><strong>7.2.</strong> El código fuente del sitio queda licenciado al cliente para uso ilimitado del sitio entregado, pero Sitiazo conserva los derechos sobre los componentes reutilizables, sistemas de diseño internos, y métodos de trabajo.</p>
+    <p><strong>7.3.</strong> Sitiazo se reserva el derecho de mostrar el sitio entregado como caso de estudio en sitiazo.cl, sus redes sociales, o material promocional, salvo que el cliente indique lo contrario por escrito antes del lanzamiento.</p>
+    <p><strong>7.4.</strong> El cliente garantiza que todo el contenido entregado a Sitiazo (imágenes, textos, logos, marcas) es de su propiedad o cuenta con los permisos necesarios para usarlo. Sitiazo no se hace responsable por reclamos de terceros sobre contenido provisto por el cliente.</p>
+    <p><strong>7.5.</strong> En la mensualidad y en el pago anual, el sitio se mantiene publicado mientras el servicio esté activo. Si el cliente lo cancela, se le entrega el contenido propio que haya aportado (textos, fotos y logo). En el plan Básico puede pasarse a la compra única para quedarse con el sitio; la migración del punto 8.2 aplica una vez hecho ese pago.</p>
+    <hr>
+    <h2>8. Hosting y mantención</h2>
+    <p><strong>8.1.</strong> El servicio de hosting incluye:</p>
+    <ul>
+    <li>Dominio (.cl o el que se acuerde) con renovación anual</li>
+    <li>Hosting en infraestructura cloud (Cloudflare u otra equivalente)</li>
+    <li>Certificado SSL</li>
+    <li>Backups automáticos</li>
+    <li>Soporte técnico por WhatsApp en horario hábil</li>
+    </ul>
+    <p><strong>8.2.</strong> El cliente puede solicitar la migración de su sitio a otro proveedor en cualquier momento. Sitiazo entregará todos los archivos necesarios y dará apoyo técnico básico durante la migración.</p>
+    <p><strong>8.3.</strong> En caso de cancelación del servicio de hosting, el cliente tiene 60 días para realizar la migración. Pasado ese plazo, Sitiazo no garantiza la conservación de archivos, backups o configuraciones específicas.</p>
+    <p><strong>8.4.</strong> Sitiazo no garantiza un uptime del 100%. La disponibilidad depende también del proveedor de infraestructura (Cloudflare u otro).</p>
+    <hr>
+    <h2>9. Cancelaciones y reembolsos</h2>
+    <p><strong>9.1.</strong> El cliente puede cancelar el proyecto en cualquier momento. Las condiciones de reembolso son:</p>
+    <ul>
+    <li><strong>Antes del inicio del desarrollo</strong>: reembolso del 80% de lo pagado, con 20% retenido por gastos administrativos y de planificación.</li>
+    <li><strong>Durante el desarrollo (primeros 3 días)</strong>: reembolso del 50% de lo pagado.</li>
+    <li><strong>Durante el desarrollo (después del día 3)</strong>: sin reembolso, pero el cliente recibe los archivos parciales del trabajo realizado hasta ese momento.</li>
+    </ul>
+    <p>En la mensualidad, antes de la entrega solo se paga la activación, que se rige por las condiciones de arriba. En el pago anual todo se paga en la entrega, así que cancelar antes no tiene costo.</p>
+    <p><strong>9.2.</strong> Sitiazo se reserva el derecho de cancelar un proyecto en caso de incumplimiento del cliente (falta de pago, comportamiento abusivo, contenido ilegal o inapropiado). En ese caso, no procede reembolso.</p>
+    <hr>
+    <h2>10. Limitación de responsabilidad</h2>
+    <p><strong>10.1.</strong> Sitiazo entrega el sitio "tal cual" tras el proceso de revisión y aprobación del cliente. No nos hacemos responsables por:</p>
+    <ul>
+    <li>Pérdidas comerciales, económicas o de oportunidad derivadas del uso del sitio.</li>
+    <li>Errores o problemas causados por modificaciones realizadas por el cliente o terceros después de la entrega.</li>
+    <li>Caídas del servicio causadas por proveedores de infraestructura externos (Cloudflare, etc.).</li>
+    <li>Contenido ilegal, inapropiado o que infrinja derechos de terceros publicado por el cliente.</li>
+    </ul>
+    <p><strong>10.2.</strong> La responsabilidad máxima de Sitiazo en cualquier reclamo se limita al monto total pagado por el cliente por el proyecto en los últimos 12 meses.</p>
+    <hr>
+    <h2>11. Casos de estudio y testimonios</h2>
+    <p>Como estudio en crecimiento, Sitiazo destaca casos de clientes en su sitio web, redes sociales y material promocional. Si no deseas que tu proyecto sea utilizado como caso de estudio, debes notificarlo por escrito antes del lanzamiento. De lo contrario, se entiende que aceptas su uso para fines promocionales.</p>
+    <hr>
+    <h2>12. Modificaciones a estos términos</h2>
+    <p>Sitiazo puede actualizar estos términos en cualquier momento. La versión vigente siempre estará publicada en sitiazo.cl/terminos. Los cambios aplican a nuevos proyectos contratados desde la fecha de la actualización. Los proyectos en curso se rigen por la versión vigente al momento de la contratación.</p>
+    <hr>
+    <h2>13. Legislación aplicable</h2>
+    <p>Estos términos se rigen por la legislación chilena. Cualquier controversia será resuelta por los tribunales ordinarios de la ciudad de Curicó, Región del Maule, Chile.</p>
+    <hr>
+    <h2>14. Contacto</h2>
+    <p>Para cualquier duda, reclamo o consulta sobre estos términos:</p>
+    <ul>
+    <li><strong>Email</strong>: hola@sitiazo.cl</li>
+    <li><strong>WhatsApp</strong>: disponible desde sitiazo.cl/contacto</li>
+    <li><strong>Dirección</strong>: Curicó, Región del Maule, Chile</li>
+    </ul>
+    <hr>
+    <p><em>Estos términos están redactados en lenguaje claro y directo, alineados con la filosofía de Sitiazo: sin letras chicas, sin sorpresas. Si algún punto te genera dudas, conversemos sobre eso antes de contratar.</em></p>
+    </ConIndice>
+  </article>
+</Base>

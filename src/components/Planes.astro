@@ -1,0 +1,30 @@
+---
+import AccionPlan from "./AccionPlan.astro";
+import { ACTIVACION_FORMATTED, COMPRA_BASICO_FORMATTED, MESES_PAGADOS_ANUAL, PLAN_COMPRA, PLANS_ARRAY, PRECIOS_NOTA } from "../config.ts";
+
+interface Props {
+  conEnlace?: boolean;
+}
+const { conEnlace = true } = Astro.props;
+// Tres planchas de tinta distinta.
+const TINTA = ["", "t-amarillo", "t-azul"];
+---
+<div class="planes">
+  {PLANS_ARRAY.map((p, i) => (
+    <article class:list={["plancha", TINTA[i]]}>
+      <i class="filete" aria-hidden="true"></i>
+      <h3>{p.name}</h3>
+      {p.id === "recomendado" && <p><strong>Más pedido</strong></p>}
+      <p class="precio">{p.priceFormatted}<small>/mes</small></p>
+      <p>Hosting y dominio incluidos. {PRECIOS_NOTA}. {ACTIVACION_FORMATTED} de activación, sin permanencia.</p>
+      <p>o {p.annualFormatted} al año: 12 meses por {MESES_PAGADOS_ANUAL}</p>
+      {p.id === PLAN_COMPRA && <p>o compra única de {COMPRA_BASICO_FORMATTED}</p>}
+      <p>{p.pages}. Lista en {p.deliveryLabel}.</p>
+      <ul>
+        {p.features.filter((f) => !f.startsWith("Entrega")).map((f) => <li>{f}</li>)}
+      </ul>
+      <AccionPlan plan={p.id} />
+    </article>
+  ))}
+</div>
+{conEnlace && <p class="suelto"><a href="/planes/">Compara todo lo que incluye cada plan</a></p>}

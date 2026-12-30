@@ -1,0 +1,49 @@
+---
+/**
+ * La línea de paraderos. Con `hijas`, cada parada es una región que se abre y muestra sus comunas
+ * (portada y directorio); sin ellas, una lista de paradas con su cantidad (región y comuna).
+ */
+import { numero } from "../lib/textos.ts";
+
+interface Parada {
+  nombre: string;
+  n: number;
+  href: string;
+  abierta?: boolean;
+  hijas?: { nombre: string; n: number; href: string }[];
+}
+interface Props {
+  paradas: Parada[];
+  /** Qué son las paradas («las 30 comunas»): en celular se ven 12 y el resto bajo un botón. */
+  mas?: string;
+}
+const { paradas, mas } = Astro.props;
+const sola = !paradas.some((p) => p.hijas);
+---
+{sola ? (
+  <div class="linea sola">
+    <ul class="paradas">
+      {paradas.map((p) => <li><a href={p.href}><span><span class="nombre">{p.nombre}</span>&nbsp;<b>{numero(p.n)}</b></span></a></li>)}
+    </ul>
+    {mas && paradas.length > 12 && <button type="button" class="boton mas-celular" data-mas="13" hidden>Ver {mas}</button>}
+  </div>
+) : (
+  <div class="linea">
+    {paradas.map((p) => (
+      <details name="recorrido" open={p.abierta}>
+        <summary><span><span class="nombre">{p.nombre}</span>&nbsp;<b>{numero(p.n)}</b></span></summary>
+        <div class="comunas">
+          <div class="plancha colgada t-burdeos">
+            <i class="filete" aria-hidden="true"></i>
+            <h3>{p.nombre}</h3>
+            <ul>{p.hijas?.map((h) => <li><a class="chica" href={h.href}>{h.nombre} <b>{numero(h.n)}</b></a></li>)}</ul>
+            <p><a href={p.href} aria-label={`Ver toda la región: ${p.nombre}`}>Ver toda la región</a></p>
+          </div>
+        </div>
+      </details>
+    ))}
+  </div>
+)}
+<script>
+  import "../scripts/mas.ts";
+</script>

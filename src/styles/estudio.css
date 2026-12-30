@@ -1,0 +1,344 @@
+/* Las páginas del estudio: cartón, título a todo el ancho y un reparto distinto por tramo.
+   Solo la importan esas páginas. Donde pisa algo de base.css lleva `.p-web` delante, así no depende del orden. */
+
+.p-web :is(h1, h2) em { font-style: normal; color: var(--burdeos); }
+.p-web article h1 { font-size: min(clamp(2rem, 1.2rem + 3.2vw, 4rem), 14vw); }
+
+/* Tramos: cada uno separado del anterior por una línea de 3px. */
+.tramo { position: relative; padding-block: clamp(1.75rem, 4.5vw, 4rem); }
+.asoma { position: relative; }
+.tramo ~ .tramo::before, .portadilla ~ .tramo::before, .tramo ~ .asoma::before, .articulo ~ .tramo::before { content: ""; position: absolute; left: var(--orilla); right: var(--orilla); top: 0; height: 3px; background: var(--tinta); }
+.portadilla { padding-block: clamp(1.25rem, 3.5vw, 3rem) clamp(1.5rem, 3vw, 2.5rem); }
+/* Celular: letra de 16px y menos aire, que las páginas no se hagan eternas. */
+@media (max-width: 39.99rem) {
+  .p-web main { font-size: 1rem; }
+  .tramo { padding-block: 1.5rem; }
+  .tramo .tablero { gap: 0.75rem; margin-top: 1rem; }
+  .tablero h3 { font-size: 1.4rem; }
+}
+.p-web main > .ancho:has(> .migas) + * { padding-top: 0.75rem; }
+.p-web .articulo > .portadilla { padding-top: 0.75rem; }
+/* Con el título largo, el último paso de las migas sigue en la misma línea que su «/». */
+.p-web .migas li:last-child { padding-block: 0.6rem; }
+.p-web .migas li:last-child span { display: inline; }
+/* En celular las migas van apretadas (base.css): el último paso también, o queda más abajo que el resto. */
+@media (max-width: 47.99rem) { .p-web .migas li:last-child { padding-block: 0; } }
+
+/* Lectura: solo el texto corrido se queda en 40rem. */
+/* :where no suma especificidad: cada composición puede fijar su propio margen. */
+.lectura :where(p, ul:not([class]), ol:not([class]), dl:not([class]), blockquote, .tabla) { margin-top: 1rem; }
+.lectura :where(p, ul:not([class]), ol:not([class]), dl:not([class]), blockquote) { max-width: 40rem; }
+.portadilla > p, .dice > p { font-size: 1.25rem; }
+/* En escritorio la bajada parte donde parte la columna de contenido de las filas. */
+@media (min-width: 60rem) { .portadilla > h1 + p:last-child { margin-left: calc((100% - clamp(2rem, 4vw, 4rem)) * 4 / 11 + clamp(2rem, 4vw, 4rem)); } }
+@media (max-width: 39.99rem) { .p-web .portadilla > p, .p-web .dice > p { font-size: 1.0625rem; } }
+.lectura h2 { margin-top: 2.5rem; font-size: clamp(2rem, 1.6rem + 1.4vw, 3rem); }
+.lectura h3 { margin-top: 1.75rem; }
+.lectura > :first-child, .cabeza > :first-child, .rancho-web > div > :first-child { margin-top: 0; }
+.lectura :is(ul, ol):not([class]) { list-style: disc; padding-left: 1.3rem; }
+.lectura ol:not([class]) { list-style: decimal; }
+.lectura :is(ul, ol):not([class]) > li + li { margin-top: 0.35rem; }
+.lectura dt { font-weight: 700; }
+.lectura hr { margin-block: 2rem; border: 0; border-top: 3px solid var(--tinta); }
+.lectura blockquote { margin-inline: 0; padding-left: 1rem; border-left: 8px solid var(--burdeos); }
+.lectura table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: 1rem; text-align: left; }
+.lectura :is(th, td) { padding: 0.5rem 0.6rem 0.5rem 0; border-bottom: 2px solid var(--tinta); text-align: left; vertical-align: top; }
+@media (max-width: 30rem) { .articulo :is(th, td) { padding-right: 0.35rem; font-size: 0.875rem; hyphens: auto; } .articulo thead th { font-size: 0.75rem; } }
+.tabla { overflow-x: auto; }
+.tabla table { min-width: 30rem; margin-top: 0; }
+@media (max-width: 39.99rem) {
+  .tabla table { min-width: 0; font-size: 0.875rem; }
+  .tabla thead th { font-size: 0.75rem; }
+  .tabla :is(th, td) { padding-right: 0.3rem; }
+}
+.lista { margin-top: 1rem; }
+.lista > li { padding-block: 0.6rem; border-top: 2px solid var(--tinta); }
+
+/* Botones de una fila, centrados entre sí; enlaces sueltos con 44px para el dedo. */
+.botones { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.p-web .botones { margin-top: 1.25rem; max-width: none; }
+.p-web .botones .timbre { margin: 8px 7px; }
+@media (max-width: 30rem) { .p-web .botones .timbre { padding-inline: 1.25rem; } }
+.p-web .suelto { margin-top: 0.5rem; }
+.suelto a, a.suelto { display: inline-block; padding-block: 0.7rem; font-weight: 700; }
+
+/* Filas: el título a la izquierda y su contenido a la derecha. */
+.fila > h2 { margin: 0; }
+.fila > div > :first-child { margin-top: 0; }
+.fila > h2 + div { margin-top: 1.25rem; }
+@media (min-width: 60rem) {
+  .fila { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+  .fila > h2 + div { margin-top: 0; }
+}
+
+/* Cierre: el título grande y, al costado, la frase y el timbre. */
+.cierre h2 { margin-top: 0; font-size: clamp(2.4rem, 1.7rem + 3vw, 4.5rem); }
+.cierre .timbre { margin: 8px 7px 14px; }
+@media (min-width: 60rem) {
+  .cierre { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); grid-template-rows: auto 1fr; column-gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .cierre > h2 { grid-row: 1 / span 2; }
+  .cierre > p { grid-column: 2; }
+}
+
+/* Tableros: celdas con su línea arriba. --cols: cuántas por fila en escritorio. */
+.tablero { display: grid; gap: 1.5rem 2rem; margin-top: 1.5rem; }
+.tablero > * { padding-top: 0.75rem; border-top: 3px solid var(--tinta); }
+.tablero h3 { margin-top: 0; }
+.tablero dt { font: 900 1.75rem/1 var(--letrero); }
+.tablero dd { margin-top: 0.35rem; }
+.tablero .valor { font: 900 2rem/1 var(--letrero); }
+@media (min-width: 40rem) { .tablero { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 60rem) { .tablero { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); } }
+@media (max-width: 39.99rem) {
+  .tablero.corta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 0.75rem; }
+  .tablero.corta dt { font-size: 1.5rem; }
+  .tablero.corta dd { font-size: 1rem; line-height: 1.35; }
+  .tablero.corta .valor { font-size: 1.35rem; }
+}
+
+/* Muestras: capturas de demos, recortadas a la parte de arriba. --por: cuántas por fila en escritorio. */
+.muestras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; margin-top: 1.5rem; }
+.muestras a { display: block; padding-block: 0.25rem; }
+.muestras li > a:last-child { padding-block: 0.65rem; }
+.muestras h3 { margin-top: 0.5rem; font-size: clamp(1.2rem, 1rem + 0.6vw, 1.375rem); }
+.muestras p { margin-top: 0.25rem; font-size: 1rem; line-height: 1.35; }
+.muestras img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; border: 3px solid var(--tinta); }
+.ver-mas { grid-column: 1 / -1; width: 100%; margin-top: 0.75rem; }
+@media (max-width: 39.99rem) {
+  .muestras { gap: 1.25rem 0.75rem; }
+  .muestras img { aspect-ratio: 1; object-position: 50% 19%; }
+  .muestras.corto[data-corto="4"] li:nth-child(n + 5), .muestras.corto[data-corto="6"] li:nth-child(n + 7) { display: none; }
+}
+@media (min-width: 40rem) { .muestras { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ver-mas { display: none; } }
+@media (min-width: 60rem) {
+  .muestras { grid-template-columns: repeat(var(--por, 4), minmax(0, 1fr)); gap: 2rem 1.5rem; }
+  .muestras img { aspect-ratio: 2 / 3; }
+}
+
+/* Muestrario: capturas colgadas de un fierro cromado, con los ganchos de las planchas. --cae: cuánto baja cada una. */
+.muestrario { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; margin-top: 0.5rem; }
+.muestrario::before { content: ""; position: absolute; z-index: 1; left: -0.5rem; right: -0.5rem; top: 0; height: 12px; border: 1.5px solid var(--tinta); border-radius: 6px; background: linear-gradient(#fffdf6, #e6e0d1 35%, #8d887c 68%, #cfc9ba); }
+.muestrario li { position: relative; padding-top: calc(20px + var(--cae, 0px)); }
+/* El alambre que alarga cada gancho hasta el fierro. */
+.muestrario li::before, .muestrario li::after { content: ""; position: absolute; top: 6px; width: 4.5px; height: calc(var(--cae, 0px) - 1px); background: linear-gradient(90deg, var(--tinta) 0 1.25px, #cfc9ba 1.25px 3.25px, var(--tinta) 3.25px); }
+.muestrario li::before { left: calc(13% + 3.7px); }
+.muestrario li::after { left: calc(87% - 8.2px); }
+.muestrario .colgada { position: relative; display: block; padding: 0; transform-origin: 50% -14px; }
+.muestrario .colgada::before { z-index: 2; }
+.muestrario img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; object-position: top; border: 3px solid var(--tinta); }
+@media (max-width: 47.99rem) { .muestrario li:nth-child(n + 3) { display: none; } }
+@media (min-width: 48rem) {
+  .muestrario { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .muestrario img { aspect-ratio: auto; }
+}
+.muestras.muestrario.una { grid-template-columns: minmax(0, 16rem); justify-content: center; margin-top: 0.5rem; }
+.muestras.muestrario.una img { aspect-ratio: 2 / 3; object-position: top; }
+@media (max-width: 39.99rem) { .muestras.muestrario.una { grid-template-columns: minmax(0, 11rem); } .muestras.muestrario.una img { aspect-ratio: 4 / 5; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .muestrario .colgada { transition: transform 0.35s var(--sale); }
+  .muestrario .colgada:hover { transform: rotate(-1.2deg); }
+}
+
+/* Planes: tres planchas de tinta distinta y, en escritorio, ancho distinto. */
+.planes { display: grid; gap: 1.5rem 1rem; margin-top: 2rem; }
+.planes > .plancha, .un-plan { display: flex; flex-direction: column; padding: 1.5rem 1.4rem 1.6rem; }
+:is(.planes, .un-plan) h3 { margin-top: 0; font-size: 2.5rem; }
+.planes :is(p, ul) { margin-top: 0.8rem; }
+.planes ul { list-style: disc; padding-left: 1.2rem; }
+.planes .accion { margin-top: auto; }
+:is(.planes, .un-plan) .accion { padding-top: 1.25rem; }
+.precio { font: 900 3.5rem / 1 var(--letrero); }
+.precio small { font: 700 1rem var(--leer); }
+:is(.planes, .un-plan) .filtros { margin-top: 0.6rem; }
+:is(.planes, .un-plan) .filtros label { border-color: currentColor; }
+/* El anillo va con la letra de la carta: la opción marcada tiene letra clara y no se vería. */
+:is(.planes, .un-plan) .filtros label:has(:focus-visible) { outline-color: var(--letra, var(--tinta)); }
+.un-plan { margin-top: 1.5rem; }
+@media (max-width: 47.99rem) { .planes, .un-plan { font-size: 1rem; } }
+@media (min-width: 60rem) { .planes { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 6fr); } }
+
+/* ¿Cuál te conviene?: el título y la respuesta a lo ancho; las preguntas en la columna angosta. */
+.conviene h2 { margin-top: 0; font-size: clamp(2.4rem, 1.7rem + 3vw, 4.5rem); }
+.conviene form { margin-top: 1.5rem; }
+.conviene fieldset + fieldset { margin-top: 1.5rem; }
+.conviene legend { margin-bottom: 0.6rem; font-weight: 700; }
+#recomendacion:not(:empty) { margin-top: 2rem; padding-top: 1rem; border-top: 3px solid var(--tinta); }
+#recomendacion:not(:empty) h3 { margin-top: 0; }
+#recomendacion .timbre { margin: 1rem 7px 14px; }
+@media (min-width: 60rem) {
+  .conviene { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); grid-template-rows: auto auto 1fr; column-gap: clamp(2rem, 4vw, 4rem); }
+  .conviene > * { grid-column: 1; }
+  .conviene > form { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+}
+
+/* Preguntas */
+.preguntas details { border-bottom: 2px solid var(--tinta); }
+.preguntas summary { min-height: 3rem; padding-block: 0.75rem; font-weight: 700; }
+.preguntas details p { margin: 0 0 1rem; }
+
+/* Diseño web: apertura 6 a 5, los pasos como recorrido y la micro asomada en el cierre. */
+.apertura { display: grid; gap: 1.5rem clamp(2rem, 4vw, 4rem); }
+.dice { container-type: inline-size; }
+.p-web .dice h1 { font-size: min(clamp(2.75rem, calc(100cqi / ((var(--n, 36) / 2 + 4) * 0.47)), 5.5rem), 14vw); }
+@media (max-width: 39.99rem) { .p-web .rubro-abre h1 { font-size: min(2.25rem, 14vw); } }
+.beneficios { columns: 2 16rem; column-gap: 2rem; margin-top: 1rem; padding-left: 1.2rem; list-style: disc; }
+.beneficios li { break-inside: avoid; margin-bottom: 0.35rem; }
+.pide { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; margin-top: 0.75rem; }
+.pide .campo { flex: 1 1 16rem; margin: 0; }
+.p-web .pide .nota { margin: 0; }
+.pide .boton { min-height: 3.4rem; }
+.pasos { display: grid; gap: 2rem; margin-top: 1.5rem; }
+.pasos li { position: relative; padding-left: 3rem; }
+.pasos li::before { content: ""; position: absolute; z-index: 1; left: 0; top: 2px; width: 28px; height: 28px; border: 6px solid var(--burdeos); border-radius: 50%; background: var(--crema); }
+.pasos li:not(:last-child)::after { content: ""; position: absolute; left: 9px; top: 16px; bottom: calc(-2rem - 16px); width: 10px; background: var(--burdeos); }
+.pasos h2 { margin-top: 0; font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); }
+.pasos p { margin-top: 0.5rem; }
+.pasos .etapa { font-weight: 700; color: var(--burdeos); }
+@media (min-width: 60rem) {
+  .apertura { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-rows: auto 1fr; align-items: start; }
+  .apertura > .muestrario { grid-column: 2; grid-row: 1 / span 2; }
+  .apertura > .pasos { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; }
+  .pasos li { padding: 3.25rem 0 0; }
+  .pasos li::before { top: 0; }
+  .pasos li:not(:last-child)::after { left: 14px; right: calc(-2rem - 14px); top: 9px; bottom: auto; width: auto; height: 10px; }
+  .vitrina { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.5rem; align-items: start; }
+  .vitrina > .cabeza { grid-column: span 2; }
+  .vitrina > .muestras { display: contents; }
+  .rancho-web { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+  .rancho-web .capturas-rancho { margin-top: 0; }
+}
+.asoma { display: grid; overflow: clip; }
+.asoma > img { width: 240px; justify-self: end; margin-right: -1.5rem; }
+.asoma .cierre { display: block; }
+@media (min-width: 60rem) {
+  .asoma { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .asoma > img { width: min(420px, 34vw); margin-right: -3rem; }
+}
+
+/* Rancho Itahue: la captura de escritorio y, encima de su esquina, la del celular. */
+.capturas-rancho { position: relative; margin-top: 1.5rem; }
+.capturas-rancho img { width: 100%; border: 3px solid var(--tinta); }
+.capturas-rancho img + img { position: relative; width: 36%; margin: -4rem 0 0 auto; }
+@media (min-width: 60rem) {
+  .capturas-rancho { padding-bottom: 2rem; }
+  .capturas-rancho img:first-child { width: 82%; }
+  .capturas-rancho img + img { position: absolute; right: 0; bottom: 0; width: 22%; margin: 0; }
+}
+
+/* Casos: la plancha crema monta sobre la captura; los productos propios van desfasados. */
+.rancho-grande { display: block; margin-top: 1.5rem; text-decoration: none; }
+.rancho-grande img { width: 100%; border: 3px solid var(--tinta); }
+.rancho-grande > .plancha { --fondo: var(--crema); --letra: var(--tinta); margin-top: 0.75rem; padding: 1.5rem 1.6rem 1.4rem; }
+.rancho-grande h2 { margin: 0; }
+.rancho-grande:hover h2, .propios a:hover h3 { text-decoration: underline; }
+.propios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; margin-top: 2rem; }
+@media (max-width: 39.99rem) { .propios { gap: 1.25rem 0.75rem; font-size: 1rem; line-height: 1.35; } .propios img { aspect-ratio: 4 / 3; object-fit: cover; } .propios h3 { font-size: 1.35rem; } }
+.propios > a { display: block; text-decoration: none; }
+.propios img { width: 100%; border: 3px solid var(--tinta); }
+.propios h3 { margin-top: 0.75rem; }
+.p-web .propios p { margin-top: 0.35rem; }
+.otra-vez { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2rem; }
+@media (min-width: 60rem) {
+  .rancho-grande img { aspect-ratio: 16 / 9; object-fit: cover; object-position: top; }
+  .rancho-grande > .plancha { width: min(38rem, 60%); margin: -8rem 0 0 -1.25rem; }
+  .propios { padding-bottom: 5rem; }
+  .propios > a:nth-child(even) { position: relative; top: 5rem; }
+}
+.caso-cabeza { display: grid; gap: 1rem clamp(2rem, 4vw, 4rem); margin-top: 1.5rem; }
+.caso-cabeza > :first-child { margin-top: 0; }
+.caso-cabeza img { width: 100%; border: 3px solid var(--tinta); }
+@media (min-width: 60rem) {
+  .caso-cabeza { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; align-items: start; }
+  .caso-cabeza > * { grid-column: 1; }
+  .caso-cabeza > img { grid-column: 2; grid-row: 1 / span 3; }
+}
+
+/* Demos: seis por fila, y el catálogo por familias que se abren. */
+.destacadas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; align-content: start; }
+.destacadas > .muestras { display: contents; }
+.destacadas > .por-rubro { grid-column: 1 / -1; }
+.por-rubro a { display: inline-block; padding-block: 0.7rem; margin-right: 0.75rem; }
+@media (min-width: 40rem) { .destacadas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 60rem) {
+  .destacadas { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2rem 1.25rem; }
+  .destacadas > .por-rubro { grid-column: span 4; align-self: center; }
+}
+.catalogo .campo { max-width: 40rem; margin-top: 0; }
+.catalogo > #cuantos { margin-block: 1rem; font-weight: 700; }
+.familia { border-top: 3px solid var(--tinta); }
+.familia:last-of-type { border-bottom: 3px solid var(--tinta); }
+.plegable > summary { display: flex; align-items: center; gap: 1rem; min-height: 3.5rem; padding-block: 0.5rem; list-style: none; }
+.plegable > summary::-webkit-details-marker { display: none; }
+.plegable > summary::after { content: "+"; margin-left: auto; font: 900 2.25rem/1 var(--letrero); }
+.plegable[open] > summary::after { content: "−"; }
+.plegable > summary h2 { margin: 0; }
+.familia h2 { font-size: clamp(1.6rem, 1.4rem + 1vw, 2.25rem); }
+.familia h2 span { margin-left: 0.5rem; font: 700 1.125rem/1 var(--leer); }
+.familia ul { columns: 3 18rem; column-gap: 2rem; padding-bottom: 1.25rem; }
+.familia li { break-inside: avoid; padding-bottom: 0.35rem; }
+.familia li a { display: inline-block; padding-block: 0.7rem; font-weight: 700; }
+
+/* Blog: cada nota es una fila de tres columnas. */
+.notas { border-bottom: 3px solid var(--tinta); }
+.notas li { border-top: 3px solid var(--tinta); }
+.notas a { display: grid; gap: 0.5rem 2rem; padding-block: 1.25rem; text-decoration: none; }
+.p-web .notas :is(p, h2) { margin: 0; }
+.notas h2 { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); }
+.notas a:hover h2 { text-decoration: underline; }
+@media (min-width: 60rem) { .notas a { grid-template-columns: 10rem minmax(0, 1fr) 24rem; align-items: start; } }
+.mas-notas ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); column-gap: 1.5rem; margin-top: 1.5rem; }
+.mas-notas a { display: block; padding-block: 0.5rem; }
+
+/* Nota y legales: índice al costado (4) y lectura (8). */
+.con-indice { display: grid; gap: 1.5rem clamp(2rem, 4vw, 4rem); padding-bottom: clamp(1.75rem, 4.5vw, 4rem); }
+.p-web .costado > p { margin: 0 0 1rem; font-size: 1.25rem; }
+.indice summary { min-height: 3rem; padding-block: 0.5rem; font: 900 1.75rem/1.2 var(--letrero); }
+.indice ol { border-top: 3px solid var(--tinta); }
+.indice li { border-bottom: 2px solid var(--tinta); }
+.indice a { display: block; padding-block: 0.65rem; font-weight: 700; font-size: 1rem; text-decoration: none; }
+.indice a:hover { text-decoration: underline; }
+.texto { min-width: 0; max-width: 40rem; }
+.texto h2 { scroll-margin-top: 1rem; }
+@media (max-width: 39.99rem) { .texto { font-size: 1rem; } .texto hr { margin-block: 1.25rem; } .texto h2 { margin-top: 1.25rem; font-size: 1.75rem; } }
+@media (min-width: 60rem) {
+  .con-indice { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
+  .costado { position: sticky; top: 1rem; max-height: calc(100svh - 2rem); overflow-y: auto; }
+  .con-indice > .texto { grid-column: 2; grid-row: 1; }
+  .texto > :first-child { margin-top: 0; }
+}
+
+/* Contacto, sobre y cómo funciona */
+@media (min-width: 60rem) {
+  .par-contacto { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+  .par-contacto > div > :first-child { margin-top: 0; }
+}
+@media (min-width: 40rem) { .porque { font-size: 1.375rem; } }
+.dos-capturas { display: flex; gap: 1rem; }
+.dos-capturas img { width: min(16rem, calc(50% - 0.5rem)); aspect-ratio: 2 / 3; object-fit: cover; object-position: top; border: 3px solid var(--tinta); }
+
+/* Webs por rubro */
+.p-web .muro.sobre-carton { padding-block: 0; background: none; }
+.p-web .muro.sobre-carton ul { margin-top: 0; }
+.rubro-abre { display: grid; gap: 2rem clamp(2rem, 4vw, 4rem); }
+.rubro-demos { display: grid; gap: 2rem clamp(2rem, 4vw, 4rem); margin-top: 1.5rem; }
+.rubro-demos > .muestras { align-content: start; margin-top: 0; }
+.demos-rubro { columns: 2 22rem; column-gap: 2rem; margin-top: 0; }
+.demos-rubro > li { break-inside: avoid; padding-block: 0.2rem; }
+.demos-rubro a { display: inline-block; padding-block: 0.6rem; }
+@media (max-width: 39.99rem) { .demos-rubro { font-size: 1rem; line-height: 1.35; } .demos-rubro a { padding-block: 0.7rem; } }
+@media (min-width: 60rem) {
+  .rubro-abre:not(.con-foto) .dice > p { max-width: none; columns: 2 24rem; column-gap: 2rem; }
+}
+.en-tres ul { display: grid; gap: 0 2rem; }
+@media (min-width: 60rem) {
+  .rubro-abre.con-foto { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: start; }
+  .rubro-demos.con-fotos { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: start; }
+  .rubro-demos > .muestras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+  .rubro-plan { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+  .rubro-plan > div > :first-child { margin-top: 0; }
+  .rubro-plan > .un-plan { margin-top: 0; }
+  .fila.en-tres { display: block; }
+  .fila.en-tres > h2 + div { margin-top: 1.5rem; }
+  .en-tres ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .en-tres p, .en-tres li { max-width: none; }
+}

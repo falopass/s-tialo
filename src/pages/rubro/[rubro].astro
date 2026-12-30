@@ -1,0 +1,101 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../../layouts/Base.astro";
+import Negocio from "../../components/Negocio.astro";
+import Plancha from "../../components/Plancha.astro";
+import { comunasConMas, conteosDeRubro, type Conteo } from "../../lib/conteos.ts";
+import { destacadas, leer, POR_PAGINA, type Resumen } from "../../lib/empresas.ts";
+import { comunaPorCut, rubroPorSlug, rutaRubro, rutaRubroComuna } from "../../lib/lugares.ts";
+import { CACHE_DIRECTORIO, descripcion, listaLd, negocios, numero, plural, resumenOg, titulo } from "../../lib/textos.ts";
+
+const rubro = rubroPorSlug.get(Astro.params.rubro ?? "");
+if (!rubro) return Astro.rewrite("/404/");
+const datos = await leer(env.DB, [conteosDeRubro(env.DB, rubro.slug)]);
+if (!datos) return Astro.rewrite("/sin-datos/");
+const conteos = datos[0] as Conteo[];
+
+const total = conteos.find((c) => c.lugar === "cl")?.n ?? 0;
+const { cuts, soloCompletas } = comunasConMas(conteos, 10, POR_PAGINA);
+if (!total || !cuts.length) return Astro.rewrite("/404/");
+const lista = await leer(env.DB, [destacadas(env.DB, rubro.slug, cuts, soloCompletas, POR_PAGINA)]);
+if (!lista) return Astro.rewrite("/sin-datos/");
+const empresas = lista[0] as Resumen[];
+
+const comunas = conteos
+  .flatMap((c) => {
+    const comuna = comunaPorCut.get(c.lugar);
+    return comuna ? [{ comuna, n: c.n }] : [];
+  })
+  .sort((a, b) => b.n - a.n || a.comuna.nombre.localeCompare(b.comuna.nombre, "es"));
+
+const ruta = rutaRubro(rubro);
+const h1 = `${rubro.nombre} en Chile`;
+const desc = descripcion(`${rubro.nombre} en Chile: ${negocios(total)} en ${plural(comunas.length, "comuna", "comunas")}.`, [
+  "Teléfono, WhatsApp y dirección cuando el dato existe.",
+  "Elige tu comuna y habla directo con el negocio.",
+  "Cada ficha dice de dónde salió y cuándo se leyó.",
+  "Con enlace para llegar.",
+  "Sin notas ni rankings.",
+]);
+
+Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
+---
+<Base
+  titulo={titulo(h1)}
+  descripcion={desc}
+  ogDescripcion={resumenOg(`${rubro.nombre} por comuna, con datos de contacto y cómo llegar.`)}
+  ruta={ruta}
+  robots={total >= 5 ? "index, follow" : "noindex, follow"}
+  migas={[{ nombre: "Directorio", href: "/directorio/" }, { nombre: rubro.nombre }]}
+  ld={[listaLd(empresas.map((e) => ({ nombre: e.nombre, ruta: `/empresa/${e.slug}/` })))]}
+  pintura="rubro"
+>
+  <div class="ancho tope">
+    <div class="tablon">
+      <Plancha colgada nombre={rubro.nombre} encabezado sufijo=" en Chile" />
+      <Plancha colgada class="numero" tinta="t-amarillo"><b>{numero(total)}</b><small>{total === 1 ? "negocio" : "negocios"}</small></Plancha>
+    </div>
+    <p>En {plural(comunas.length, "comuna", "comunas")}.</p>
+    {comunas.length > 12 && (
+      <Fragment>
+        <label class="campo medida con-js">Busca tu comuna<input type="search" data-comunas autocomplete="off" /></label>
+        <p role="status" data-estado-comunas></p>
+      </Fragment>
+    )}
+    <ul class="acciones filtrable">
+      {comunas.map(({ comuna, n }) => <li><a class="chica" href={rutaRubroComuna(rubro, comuna)}>{comuna.nombre} <b>{numero(n)}</b></a></li>)}
+    </ul>
+    {comunas.length > 24 && <button type="button" class="boton mas-celular" data-mas="25" hidden>Ver las {numero(comunas.length)} comunas</button>}
+  </div>
+  <div class="ancho bajo-letrero">
+    {total > empresas.length && <p>Aquí van {numero(empresas.length)} de {numero(total)}. Elige tu comuna para ver el resto.</p>}
+    <ul class="negocios">
+      {empresas.map((e) => <Negocio negocio={e} conComuna />)}
+    </ul>
+    {total >= 5 && <p class="despues"><a href={`/top/${rubro.slug}/`}>{rubro.nombre}: fichas completas primero</a></p>}
+  </div>
+  <script>
+    import { normalizar } from "../../lib/textos.ts";
+    import "../../scripts/mas.ts";
+
+    const campo = document.querySelector<HTMLInputElement>("[data-comunas]");
+    if (campo) {
+      const lista = document.querySelector(".filtrable");
+      const filas = [...document.querySelectorAll<HTMLElement>(".filtrable li")].map((fila) => ({ fila, texto: normalizar(fila.textContent ?? "") }));
+      const estado = document.querySelector("[data-estado-comunas]");
+      const filtra = () => {
+        const q = normalizar(campo.value.trim());
+        // Al buscar se miran todas, aunque la lista esté recortada.
+        lista?.classList.toggle("buscando", q !== "");
+        let n = 0;
+        for (const { fila, texto } of filas) {
+          fila.hidden = !texto.includes(q);
+          n += Number(!fila.hidden);
+        }
+        if (estado) estado.textContent = !q ? "" : n ? `${n} de ${filas.length} comunas` : "Ninguna comuna coincide.";
+      };
+      campo.addEventListener("input", filtra);
+      filtra();
+    }
+  </script>
+</Base>

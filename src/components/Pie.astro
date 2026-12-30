@@ -1,0 +1,46 @@
+---
+import { CONTACT, LEGAL, MARCA, WHATSAPP_CONTACTO } from "../config.ts";
+import { CTA_DEMO, linkDemo } from "../lib/contacto.ts";
+
+interface Props {
+  /** Las páginas del estudio conservan todos sus enlaces internos. */
+  estudio?: boolean;
+}
+const { estudio = false } = Astro.props;
+const enlaces = [
+  ["/directorio/", "Directorio"],
+  ["/publicar-empresa/", "Publicar o corregir"],
+  ["/diseno-web/", "Páginas web"],
+  ["/demos/", "Demos"],
+  ["/blog/", "Blog"],
+  ["/sobre/", "Sobre Sitiazo"],
+  ["/contacto/", "Contacto"],
+  ["/privacidad/", "Privacidad"],
+  ["/terminos/", "Términos"],
+];
+const delEstudio = [
+  ["/como-funciona/", "Cómo funciona"],
+  ["/planes/", "Planes"],
+  ["/preguntas-frecuentes/", "Preguntas frecuentes"],
+  ["/casos/", "Casos"],
+  ["/casos/rancho-itahue/", "Caso Rancho Itahue"],
+  ["/paginas-web-para/", "Webs por rubro"],
+];
+---
+<footer class="pie">
+  <div class="ancho">
+    <ul>{enlaces.map(([href, nombre]) => <li><a href={href}>{nombre}</a></li>)}</ul>
+    {estudio && (
+      <Fragment>
+        <ul>
+          {delEstudio.map(([href, nombre]) => <li><a href={href}>{nombre}</a></li>)}
+          <li><a href={linkDemo()} target="_blank" rel="noopener noreferrer">{CTA_DEMO}</a></li>
+          <li><a href={WHATSAPP_CONTACTO} target="_blank" rel="noopener noreferrer">{CONTACT.whatsappDisplay}</a></li>
+        </ul>
+        <p>Estudio de diseño web para pymes chilenas. Trabajamos desde {LEGAL.city}, {LEGAL.region}, para todo Chile. © {new Date().getFullYear()} {MARCA}</p>
+      </Fragment>
+    )}
+    <p>Los datos salen de información pública de cada negocio. Si algo cambió, el dueño puede corregirlo gratis.</p>
+    <p>Parte de los datos: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© colaboradores de OpenStreetMap</a></p>
+  </div>
+</footer>

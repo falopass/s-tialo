@@ -1,0 +1,24 @@
+---
+/** Destino del formulario GET de la portada: manda a la página que corresponde. */
+import { comunaPorSlug, rubroPorSlug, rutaComuna, rutaRubro, rutaRubroComuna } from "../lib/lugares.ts";
+
+const pedido = (nombre: string) => (Astro.url.searchParams.get(nombre) ?? "").trim().slice(0, 60);
+const q = pedido("q");
+const rubro = rubroPorSlug.get(pedido("rubro"));
+const comuna = comunaPorSlug.get(pedido("comuna"));
+const libre = [pedido("rubro"), pedido("comuna")].filter(Boolean).join(" ");
+
+const destino = q
+  ? `/buscar/?q=${encodeURIComponent(q)}`
+  : rubro && comuna
+    ? rutaRubroComuna(rubro, comuna)
+    : rubro
+      ? rutaRubro(rubro)
+      : comuna
+        ? rutaComuna(comuna)
+        : libre
+          ? `/buscar/?q=${encodeURIComponent(libre)}`
+          : "/directorio/";
+
+return Astro.redirect(destino, 302);
+---

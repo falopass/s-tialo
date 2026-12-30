@@ -1,0 +1,34 @@
+---
+import { letras, parte } from "../lib/plancha.ts";
+
+interface Props {
+  nombre?: string;
+  tinta?: string;
+  colgada?: boolean;
+  /** Elemento HTML que la forma. */
+  etiqueta?: "div" | "a" | "span";
+  href?: string;
+  class?: string;
+  bajada?: string;
+  /** El nombre es el título de la página: va dentro del h1, con sufijo solo para quien lee el texto. */
+  encabezado?: boolean;
+  sufijo?: string;
+}
+const { nombre, tinta = "", colgada = false, etiqueta = "div", href, class: clase, bajada, encabezado = false, sufijo } = Astro.props;
+const Etiqueta = etiqueta;
+const lineas = nombre ? parte(nombre) : [];
+---
+<Etiqueta class:list={["plancha", colgada && "colgada", clase, tinta]} href={href}>
+  <i class="filete" aria-hidden="true"></i>
+  {nombre && !encabezado && (
+    <span class="cabe"><span class="rotulo" style={`--n:${letras(lineas)}`}>{lineas.map((linea, i) => <Fragment>{i > 0 && " "}<span>{linea}</span></Fragment>)}</span></span>
+  )}
+  {nombre && encabezado && (
+    <h1 style="font:inherit">
+      <span class="cabe"><span class="rotulo" style={`--n:${letras(lineas)}`}>{lineas.map((linea, i) => <Fragment>{i > 0 && " "}<span>{linea}</span></Fragment>)}</span></span>
+      {sufijo && <span class="sr">{sufijo}</span>}
+    </h1>
+  )}
+  <slot />
+  {bajada && <p class="bajada">{bajada}</p>}
+</Etiqueta>

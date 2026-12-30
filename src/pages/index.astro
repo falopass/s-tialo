@@ -1,0 +1,202 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../layouts/Base.astro";
+import Franjas from "../components/Franjas.astro";
+import Muro from "../components/Muro.astro";
+import Parabrisas from "../components/Parabrisas.astro";
+import Plancha from "../components/Plancha.astro";
+import Recorrido from "../components/Recorrido.astro";
+import Timbre from "../components/Timbre.astro";
+import corte from "../scripts/corte.js?raw";
+import { ORGANIZACION_ID, SITE, EMAIL } from "../config.ts";
+import { conteosDelRubroInicial, conteosDeLugar, conteosDeZonas, type Conteo } from "../lib/conteos.ts";
+import { leer } from "../lib/empresas.ts";
+import { comunaPorCut, comunas, comunasDe, regiones, rubroPorSlug, rubros, rutaComuna, rutaRegion, rutaRubro, rutaRubroComuna } from "../lib/lugares.ts";
+import { TARROS, TINTAS } from "../lib/plancha.ts";
+import { CACHE_DIRECTORIO, descripcion, jsonSeguro, negocios, numero, resumenOg } from "../lib/textos.ts";
+
+// El letrero abre con el rubro con más fichas completas en Chile y, dentro de él, con su mejor comuna.
+const datos = await leer(env.DB, [conteosDeLugar(env.DB, "cl"), conteosDeZonas(env.DB), conteosDelRubroInicial(env.DB)]);
+if (!datos) return Astro.rewrite("/sin-datos/");
+const [pais, zonas, delRubro] = datos as [Conteo[], Conteo[], Conteo[]];
+
+const total = pais.find((c) => c.rubro === "*")?.n ?? 0;
+const enRubro = new Map(pais.map((c) => [c.rubro, c.n]));
+/** Total por comuna (código) y por región («r7»). */
+const enZona = new Map(zonas.map((c) => [c.lugar, c.n]));
+
+const rubro = rubroPorSlug.get(delRubro[0]?.rubro ?? "");
+const primero = delRubro.filter((c) => comunaPorCut.has(c.lugar)).sort((a, b) => b.completas - a.completas || b.n - a.n)[0];
+const comuna = primero && comunaPorCut.get(primero.lugar);
+if (!rubro || !comuna) return Astro.rewrite("/sin-datos/");
+/** slug de la comuna → cantidad del rubro inicial. Los demás rubros se piden al cambiar. */
+const total0: Record<string, number> = {};
+for (const c of delRubro) {
+  const lugar = comunaPorCut.get(c.lugar);
+  if (lugar) total0[lugar.slug] = c.n;
+}
+
+const listaRubros = rubros.filter((r) => enRubro.get(r.slug)).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+const listaRegiones = regiones.filter((r) => enZona.get(`r${r.id}`));
+const grupos = listaRegiones.map((r) => ({ region: r, comunas: comunasDe(r.id).filter((c) => enZona.get(c.cut)) }));
+const opciones = grupos.flatMap((g) => g.comunas);
+const n = total0[comuna.slug] ?? 0;
+const otras = comunas
+  .filter((c) => c.cut !== comuna.cut && total0[c.slug])
+  .sort((a, b) => Number(comuna.vecinas.includes(b.cut)) - Number(comuna.vecinas.includes(a.cut)) || (total0[b.slug] ?? 0) - (total0[a.slug] ?? 0))
+  .slice(0, 8);
+
+const posicion = new Map(opciones.map((c, i) => [c.cut, i]));
+const vecinas = opciones.map((c) => c.vecinas.flatMap((cut) => posicion.get(cut) ?? []));
+const letrero = jsonSeguro({ v: vecinas, n: { [rubro.slug]: total0 } });
+
+const mayor = [...listaRegiones].sort((a, b) => (enZona.get(`r${b.id}`) ?? 0) - (enZona.get(`r${a.id}`) ?? 0))[0];
+const paradas = grupos.map(({ region, comunas }) => ({
+  nombre: region.nombre,
+  n: enZona.get(`r${region.id}`) ?? 0,
+  href: rutaRegion(region),
+  abierta: region === mayor,
+  hijas: [...comunas]
+    .sort((a, b) => (enZona.get(b.cut) ?? 0) - (enZona.get(a.cut) ?? 0))
+    .map((c) => ({ nombre: c.nombre, n: enZona.get(c.cut) ?? 0, href: rutaComuna(c) })),
+}));
+
+// El muro mezcla rubros grandes y chicos para que cada fila tenga ritmo.
+const orden = [...listaRubros].sort((a, b) => (enRubro.get(b.slug) ?? 0) - (enRubro.get(a.slug) ?? 0));
+const tam = new Map(orden.map((r, i) => [r.slug, i < 5 ? "g3" : i < 14 ? "g2" : ""]));
+const grandes = orden.slice(0, 14);
+const chicos = orden.slice(14);
+const mezcla: typeof orden = [];
+while (grandes.length || chicos.length) mezcla.push(...grandes.splice(0, 1), ...chicos.splice(0, 2));
+const muro = mezcla.map((r, i) => ({
+  nombre: r.nombre,
+  href: rutaRubro(r),
+  n: enRubro.get(r.slug) ?? 0,
+  tinta: TINTAS[(i * 5 + Math.floor(i / 6)) % 6] ?? "",
+  tam: tam.get(r.slug),
+}));
+
+const desc = descripcion("Empresas y servicios de Chile por rubro y comuna.", [
+  "Teléfono, WhatsApp y dirección cuando el dato existe.",
+  "Cada ficha dice de dónde salió y cuándo se leyó.",
+  "Elige tu comuna y habla directo con el negocio.",
+  "Sin notas ni rankings.",
+  "Publica tu empresa.",
+]);
+
+const ld = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    inLanguage: SITE.locale,
+    publisher: { "@id": ORGANIZACION_ID },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${SITE.url}/buscar/?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
+  },
+  { "@context": "https://schema.org", "@type": "Organization", "@id": ORGANIZACION_ID, name: SITE.name, url: `${SITE.url}/`, logo: `${SITE.url}/apple-touch-icon.png`, email: EMAIL },
+];
+
+Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
+---
+<Base titulo="Directorio de empresas y servicios de Chile | Sitiazo" descripcion={desc} ogDescripcion={resumenOg("Negocios de Chile por rubro y comuna, con teléfono, WhatsApp y dirección.")} ruta="/" ld={ld} pintura="portada" marco>
+  <form class="letrero-form frente" action="/ir/" method="get">
+    <div class="ancho">
+      <h1>Empresas y servicios de Chile, comuna por comuna</h1>
+      <Parabrisas>
+        <Plancha colgada class="rubro" nombre={rubro.nombre}>
+          <span class="cambia" aria-hidden="true">Cambiar <span>rubro</span></span>
+          <select name="rubro" aria-label="Rubro">
+            {listaRubros.map((r) => <option value={r.slug} selected={r === rubro}>{r.nombre}</option>)}
+          </select>
+        </Plancha>
+        <Plancha colgada class="comuna" tinta="t-rojo" nombre={comuna.nombre}>
+          <span class="cambia" aria-hidden="true">Cambiar <span>comuna</span></span>
+          <select name="comuna" aria-label="Comuna">
+            <option value="">Todo Chile</option>
+            {grupos.map((g) => (
+              <optgroup label={g.region.nombre}>
+                {g.comunas.map((c) => <option value={c.slug} selected={c === comuna}>{c.nombre}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </Plancha>
+        <Plancha colgada class="numero" tinta="t-amarillo">
+          <b>{numero(n)}</b><small>{n === 1 ? "negocio" : "negocios"}</small>
+        </Plancha>
+        <div class:list={["pasa", !otras.length && "vacia"]}>
+          <p>También hay en</p>
+          <ul>
+            {otras.map((c) => <li><a class="chica" href={rutaRubroComuna(rubro, c)} data-comuna={c.slug}>{c.nombre} <b>{numero(total0[c.slug] ?? 0)}</b></a></li>)}
+          </ul>
+        </div>
+      </Parabrisas>
+      <div class="parachoque">
+        <Timbre>{n === 1 ? "Ver el negocio" : `Ver los ${numero(n)} negocios`}</Timbre>
+        <p class="busca-enlace"><a href="/buscar/">Buscar un negocio por su nombre</a></p>
+        {/* Va en otro formulario (`form="busca"`): no se pueden anidar. */}
+        <div class="busca-nombre" role="search">
+          <label for="busca-portada">Busca un negocio por su nombre</label>
+          <input id="busca-portada" name="q" type="search" form="busca" minlength="2" maxlength="60" autocomplete="off" required />
+          <button type="submit" class="boton" form="busca">Buscar</button>
+        </div>
+      </div>
+      <p class="sr" role="status"></p>
+    </div>
+  </form>
+  <form id="busca" action="/buscar/" method="get"></form>
+
+  <div class="resto">
+    <Franjas arriba="#1fb5ae" abajo="#f5ead0" />
+    <section class="recorrido">
+      <div class="ancho">
+        <h2>Chile, parada por parada</h2>
+        <p class="medida">{negocios(total)} en {numero(opciones.length)} comunas. Toca una región para ver sus paradas.</p>
+        <Recorrido paradas={paradas} />
+      </div>
+    </section>
+    <Franjas arriba="#f5ead0" abajo="#f7b512" uno="#0f6b3c" dos="#1fb5ae" />
+    <section class="muro">
+      <div class="ancho">
+        <h2>¿Qué andas buscando?</h2>
+        <Muro items={muro} />
+        {muro.length > 22 && <button type="button" class="boton mas" hidden>Ver los {muro.length} rubros</button>}
+      </div>
+    </section>
+    <section class="taller">
+      <div class="ancho">
+        <div class="pinta-tu">
+          <div>
+            <h2>Pinta tu letrero</h2>
+            <p>Escribe el nombre de tu negocio y mira cómo queda. Publicarlo en Sitiazo es gratis.</p>
+          </div>
+          <div class="muestra">
+            <Plancha colgada nombre="Tu negocio" bajada="Rubro y comuna" />
+          </div>
+          <div class="campos">
+            <label class="campo">Nombre del negocio<input data-pinta="nombre" maxlength="60" autocomplete="organization" /></label>
+            <label class="campo">Rubro y comuna<input data-pinta="bajada" maxlength="60" placeholder="Panadería en Linares" /></label>
+            <fieldset class="campo">
+              <legend>Pintura</legend>
+              <div class="tarros">
+                {TARROS.map(([valor, a, b, nombre]) => <label style={`--a:${a};--b:${b}`}><input type="radio" name="tinta" value={valor} aria-label={nombre} checked={!valor} /><span aria-hidden="true">{nombre}</span></label>)}
+              </div>
+            </fieldset>
+            <p style="margin-top:1.6rem"><Timbre href="/publicar-empresa/">Publicar gratis</Timbre></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script is:inline type="application/json" id="conteos" set:html={letrero}></script>
+  <script is:inline data-corte={JSON.stringify([["--aire", ".resto"]])} set:html={corte}></script>
+  <script>
+    import "../scripts/letrero.ts";
+    import "../scripts/pinta.ts";
+  </script>
+</Base>

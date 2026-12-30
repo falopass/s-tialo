@@ -1,0 +1,138 @@
+---
+import Base from "../layouts/Base.astro";
+import ConIndice from "../components/ConIndice.astro";
+import { CACHE_TEXTO } from "../lib/textos.ts";
+import "../styles/estudio.css";
+
+const DESCRIPCION = "Política de privacidad de Sitiazo y tratamiento de datos personales.";
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base titulo="Política de Privacidad | Sitiazo.cl" descripcion={DESCRIPCION} ogTitulo="Política de Privacidad" ruta="/privacidad/" estudio pintura="web">
+  <article class="ancho articulo">
+    <header class="portadilla lectura">
+      <h1>Política de Privacidad</h1>
+    </header>
+    <ConIndice>
+    <p><strong>Última actualización</strong>: Diciembre 2026</p>
+    <hr>
+    <h2>1. Introducción</h2>
+    <p>En <strong>Sitiazo</strong> valoramos tu privacidad. Esta política explica qué datos recopilamos, cómo los usamos, con quién los compartimos y qué derechos tienes sobre ellos. Está redactada conforme a la <strong>Ley 19.628 sobre Protección de la Vida Privada de Chile</strong> y alineada con los estándares internacionales de protección de datos.</p>
+    <p>Si tienes dudas sobre cualquier punto, escríbenos a <strong>hola@sitiazo.cl</strong>.</p>
+    <hr>
+    <h2>2. Quién es responsable de tus datos</h2>
+    <p>El responsable del tratamiento de tus datos personales es:</p>
+    <ul>
+    <li><strong>Sitiazo</strong> (Diego Bravo, persona natural)</li>
+    <li><strong>Domicilio</strong>: Curicó, Región del Maule, Chile</li>
+    <li><strong>Email de contacto</strong>: hola@sitiazo.cl</li>
+    </ul>
+    <hr>
+    <h2>3. Qué datos recopilamos</h2>
+    <h3>3.1. Datos que tú nos entregas directamente</h3>
+    <p>Cuando nos contactas vía WhatsApp o email, podemos recopilar:</p>
+    <ul>
+    <li>Nombre completo</li>
+    <li>Email</li>
+    <li>Número de WhatsApp / teléfono</li>
+    <li>Información sobre tu negocio o pyme (nombre comercial, rubro, ubicación)</li>
+    <li>Cualquier otro dato que decidas compartir voluntariamente en la conversación</li>
+    </ul>
+    <h3>3.2. Datos recopilados automáticamente</h3>
+    <p>El sitio no usa analítica ni cookies de seguimiento. Solo suma por día los clics en los botones de cada ficha, sin identificar a nadie.</p>
+    <h3>3.3. Cookies</h3>
+    <p>Sitiazo.cl no instala cookies de seguimiento, publicidad ni sesión. El formulario usa Cloudflare Turnstile para distinguir personas de programas automáticos.</p>
+    <hr>
+    <h2>4. Para qué usamos tus datos</h2>
+    <p>Usamos los datos recopilados exclusivamente para:</p>
+    <p><strong>4.1.</strong> Responder a tus consultas y proporcionar cotizaciones.</p>
+    <p><strong>4.2.</strong> Ejecutar el contrato de servicios contratados (diseño y desarrollo de tu sitio web).</p>
+    <p><strong>4.3.</strong> Enviarte comunicaciones relacionadas con tu proyecto (avances, revisiones, entregas).</p>
+    <p><strong>4.4.</strong> Gestionar pagos a través de los proveedores autorizados (MercadoPago, transferencias bancarias).</p>
+    <p><strong>4.5.</strong> Mejorar el sitio con conteos diarios de clics, sin identificar a nadie.</p>
+    <p><strong>4.6.</strong> Cumplir con obligaciones legales (facturación, contabilidad, requerimientos de autoridades chilenas).</p>
+    <hr>
+    <h2>5. Con quién compartimos tus datos</h2>
+    <p>Sitiazo NO vende, alquila ni comparte tus datos personales con terceros con fines comerciales o publicitarios.</p>
+    <p>Compartimos datos limitados solo con los siguientes proveedores estrictamente necesarios para operar:</p>
+    <table>
+    <thead>
+    <tr>
+    <th>Proveedor</th>
+    <th>Datos compartidos</th>
+    <th>Finalidad</th></tr></thead>
+    <tbody>
+    <tr>
+    <td><strong>Cloudflare</strong> (hosting, DNS y email routing)</td>
+    <td>Datos técnicos de navegación</td>
+    <td>Funcionamiento del sitio, infraestructura web y email</td></tr>
+    <tr>
+    <td><strong>MercadoPago</strong></td>
+    <td>Datos de facturación</td>
+    <td>Procesamiento de pagos</td></tr></tbody></table>
+    <p>Todos estos proveedores cumplen con estándares internacionales de protección de datos (GDPR / LOPD / equivalentes).</p>
+    <hr>
+    <h2>6. Cuánto tiempo conservamos tus datos</h2>
+    <ul>
+    <li><strong>Conversaciones de WhatsApp/email</strong>: durante la duración del proyecto + 2 años posteriores (para soporte y referencias).</li>
+    <li><strong>Datos contractuales y de facturación</strong>: 6 años, conforme a la legislación tributaria chilena.</li>
+    <li><strong>Casos de estudio publicados</strong>: indefinidamente, salvo que solicites su eliminación.</li>
+    </ul>
+    <hr>
+    <h2>7. Tus derechos sobre tus datos</h2>
+    <p>Conforme a la legislación chilena vigente, tienes derecho a:</p>
+    <p><strong>7.1. Acceso</strong>: Solicitar copia de los datos personales que tenemos sobre ti.</p>
+    <p><strong>7.2. Rectificación</strong>: Pedir corrección de datos inexactos o incompletos.</p>
+    <p><strong>7.3. Cancelación</strong>: Solicitar la eliminación de tus datos cuando ya no sean necesarios.</p>
+    <p><strong>7.4. Oposición</strong>: Oponerte al uso de tus datos para fines específicos (ej: marketing).</p>
+    <p><strong>7.5. Portabilidad</strong>: Recibir tus datos en formato estructurado y transferible.</p>
+    <p><strong>7.6. Revocación del consentimiento</strong>: Retirar tu consentimiento en cualquier momento.</p>
+    <p>Para ejercer cualquiera de estos derechos, escríbenos a <strong>hola@sitiazo.cl</strong> indicando claramente tu solicitud. Te responderemos dentro de 15 días hábiles.</p>
+    <hr>
+    <h2>8. Seguridad de tus datos</h2>
+    <p>Implementamos medidas técnicas y organizativas razonables para proteger tus datos:</p>
+    <ul>
+    <li>Conexión encriptada (HTTPS) en todo el sitio</li>
+    <li>Almacenamiento en infraestructura cloud certificada (Cloudflare)</li>
+    <li>Acceso restringido a datos personales (solo Diego Bravo)</li>
+    <li>Backups automáticos cifrados</li>
+    <li>Comunicación con clientes a través de canales seguros (WhatsApp End-to-End, email con TLS)</li>
+    </ul>
+    <p>Aunque tomamos precauciones razonables, ningún sistema es 100% seguro. Si detectamos una brecha de seguridad que afecte tus datos, te notificaremos dentro de 72 horas.</p>
+    <hr>
+    <h2>9. Datos de menores</h2>
+    <p>Sitiazo NO recopila intencionalmente datos de menores de 18 años. Nuestros servicios están dirigidos a personas mayores de edad que representan a una empresa o pyme. Si descubrimos que hemos recopilado datos de un menor sin consentimiento, los eliminaremos de inmediato.</p>
+    <hr>
+    <h2>10. Transferencias internacionales</h2>
+    <p>Algunos de nuestros proveedores (Cloudflare, MercadoPago) pueden almacenar datos en servidores ubicados fuera de Chile (principalmente Estados Unidos y Europa). Todos cumplen con cláusulas contractuales estándar y mecanismos legales para garantizar el mismo nivel de protección que la legislación chilena.</p>
+    <hr>
+    <h2>11. Cambios a esta política</h2>
+    <p>Sitiazo puede actualizar esta política para reflejar cambios en la ley, en nuestros servicios o en nuestras prácticas. La versión vigente siempre estará publicada en sitiazo.cl/privacidad. Cambios sustanciales serán notificados a clientes activos vía email.</p>
+    <hr>
+    <h2>12. Cumplimiento normativo</h2>
+    <p>Esta política está diseñada para cumplir con:</p>
+    <ul>
+    <li><strong>Ley 19.628</strong> sobre Protección de la Vida Privada (Chile)</li>
+    <li><strong>Ley 21.096</strong> sobre el Derecho a la Protección de Datos Personales (reforma constitucional)</li>
+    <li><strong>Reglamento General de Protección de Datos (GDPR)</strong> para visitantes de la Unión Europea</li>
+    <li><strong>Estándares internacionales</strong> de transparencia y consentimiento</li>
+    </ul>
+    <hr>
+    <h2>13. Contacto</h2>
+    <p>Para cualquier consulta, solicitud de derechos, o reclamo sobre el tratamiento de tus datos personales:</p>
+    <ul>
+    <li><strong>Email</strong>: hola@sitiazo.cl</li>
+    <li><strong>WhatsApp</strong>: disponible desde sitiazo.cl/contacto</li>
+    <li><strong>Domicilio</strong>: Curicó, Región del Maule, Chile</li>
+    </ul>
+    <p>Si consideras que no hemos respondido adecuadamente a tu solicitud, puedes presentar un reclamo ante la <strong>Agencia de Protección de Datos</strong> (cuando esté operativa en Chile) o las autoridades competentes correspondientes.</p>
+    <hr>
+    <h2>14. Directorio de empresas y servicios</h2>
+    <p>El directorio muestra datos públicos de negocios: nombre, rubro, comuna, dirección, teléfono, WhatsApp, horario, sitio web y redes sociales, cuando existen. Salen de fichas públicas de cada negocio, de registros oficiales del Estado y de OpenStreetMap, y cada ficha indica su fuente y la fecha en que se leyó.</p>
+    <p>Sumamos por día los clics en el teléfono, WhatsApp, mapa, sitio web y redes de cada ficha, sin guardar la IP, el navegador ni nada que identifique a quien hace clic. Lo que envías en el formulario de alta lo usamos solo para revisar tu pedido y responderte; Cloudflare Turnstile filtra los envíos automáticos.</p>
+    <p>Para corregir una ficha o pedir que la retiremos, usa <a href="/publicar-empresa/">el formulario del directorio</a> o escríbenos a hola@sitiazo.cl.</p>
+    <hr>
+    <p><em>Esta política está redactada en lenguaje claro y honesto. Si algún punto te genera dudas, conversemos sobre eso antes de entregarnos cualquier dato.</em></p>
+    </ConIndice>
+  </article>
+</Base>

@@ -1,0 +1,81 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../layouts/Base.astro";
+import Franjas from "../components/Franjas.astro";
+import Muro from "../components/Muro.astro";
+import Recorrido from "../components/Recorrido.astro";
+import { conteosDeComunas, conteosDeLugar, conteosDeRegiones, type Conteo } from "../lib/conteos.ts";
+import { leer } from "../lib/empresas.ts";
+import { comunasDe, GRUPOS, regiones, rubros, rutaComuna, rutaRegion, rutaRubro } from "../lib/lugares.ts";
+import { TINTAS } from "../lib/plancha.ts";
+import { CACHE_DIRECTORIO, descripcion, negocios, plural } from "../lib/textos.ts";
+
+const datos = await leer(env.DB, [conteosDeLugar(env.DB, "cl"), conteosDeRegiones(env.DB), conteosDeComunas(env.DB)]);
+if (!datos) return Astro.rewrite("/sin-datos/");
+const [pais, porRegion, porComuna] = datos as [Conteo[], Conteo[], Conteo[]];
+
+const total = pais.find((c) => c.rubro === "*")?.n ?? 0;
+const enRubro = new Map(pais.map((c) => [c.rubro, c.n]));
+const enRegion = new Map(porRegion.map((c) => [c.lugar, c.n]));
+const enComuna = new Map(porComuna.map((c) => [c.lugar, c.n]));
+const orden = rubros.filter((r) => enRubro.get(r.slug)).sort((a, b) => (enRubro.get(b.slug) ?? 0) - (enRubro.get(a.slug) ?? 0));
+const tam = new Map(orden.map((r, i) => [r.slug, i < 5 ? "g3" : i < 14 ? "g2" : ""]));
+let puesto = 0;
+const grupos = Object.entries(GRUPOS)
+  .map(([slug, nombre]) => ({
+    nombre,
+    rubros: rubros
+      .filter((r) => r.grupo === slug && enRubro.get(r.slug))
+      .map((r) => {
+        const i = puesto++;
+        return { nombre: r.nombre, href: rutaRubro(r), n: enRubro.get(r.slug) ?? 0, tinta: TINTAS[(i * 5 + Math.floor(i / 6)) % 6] ?? "", tam: tam.get(r.slug) };
+      }),
+  }))
+  .filter((g) => g.rubros.length > 0);
+const listaRegiones = regiones.filter((r) => enRegion.get(`r${r.id}`));
+const mayor = [...listaRegiones].sort((a, b) => (enRegion.get(`r${b.id}`) ?? 0) - (enRegion.get(`r${a.id}`) ?? 0))[0];
+const paradas = listaRegiones.map((r) => ({
+  nombre: r.nombre,
+  n: enRegion.get(`r${r.id}`) ?? 0,
+  href: rutaRegion(r),
+  abierta: r === mayor,
+  hijas: comunasDe(r.id)
+    .filter((c) => enComuna.get(c.cut))
+    .sort((a, b) => (enComuna.get(b.cut) ?? 0) - (enComuna.get(a.cut) ?? 0))
+    .map((c) => ({ nombre: c.nombre, n: enComuna.get(c.cut) ?? 0, href: rutaComuna(c) })),
+}));
+const nRubros = orden.length;
+
+const desc = descripcion(`${negocios(total)} de ${plural(nRubros, "rubro", "rubros")} en ${plural(listaRegiones.length, "región", "regiones")} de Chile.`, [
+  "Ordenados por rubro y por lugar.",
+  "Teléfono, WhatsApp y dirección cuando el dato existe.",
+  "Cada ficha dice de dónde salió.",
+  "Sin notas ni rankings.",
+  "Directorio Sitiazo.",
+]);
+
+Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
+---
+<Base titulo="Directorio por rubro y región: empresas de Chile | Sitiazo" descripcion={desc} ogDescripcion="Rubros y regiones de Chile con negocios, teléfonos y direcciones." ruta="/directorio/" migas={[{ nombre: "Directorio" }]} pintura="calipso">
+  <div class="ancho tope">
+    <h1>Directorio de Chile por rubro y región</h1>
+    <p>{negocios(total)} en el directorio.</p>
+  </div>
+  <section class="muro">
+    <div class="ancho">
+      {grupos.map((g) => (
+        <div class="grupo">
+          <h2>{g.nombre}</h2>
+          <Muro items={g.rubros} />
+        </div>
+      ))}
+    </div>
+  </section>
+  <Franjas arriba="#f7b512" abajo="#f5ead0" />
+  <section class="recorrido">
+    <div class="ancho">
+      <h2>Regiones</h2>
+      <Recorrido paradas={paradas} />
+    </div>
+  </section>
+</Base>

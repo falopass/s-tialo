@@ -1,0 +1,45 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../layouts/Base.astro";
+import Buscar from "../components/Buscar.astro";
+import Negocio from "../components/Negocio.astro";
+import Timbre from "../components/Timbre.astro";
+import { buscar, consultaFts, leer, type Resumen } from "../lib/empresas.ts";
+import { CACHE_DIRECTORIO, negocios } from "../lib/textos.ts";
+
+const q = (Astro.url.searchParams.get("q") ?? "").trim().slice(0, 60);
+const fts = consultaFts(q);
+const datos = fts ? await leer(env.DB, [buscar(env.DB, fts, 50)]) : [[]];
+if (!datos) return Astro.rewrite("/sin-datos/");
+const empresas = (datos[0] ?? []) as Resumen[];
+
+Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
+---
+<Base titulo="Buscar empresas y servicios en Chile | Sitiazo" descripcion="Busca negocios de Chile por nombre, rubro o comuna en el directorio de Sitiazo." ruta="/buscar/" robots="noindex, follow" pintura="calipso">
+  <div class="ancho tope">
+    <h1>Buscar en el directorio</h1>
+    <Buscar q={q} />
+    {q && !fts && <p>Escribe una palabra de al menos dos letras.</p>}
+  </div>
+  {fts && (
+    <div class="ancho bajo-letrero">
+      <h2>{empresas.length === 50 ? "Primeros 50 resultados" : empresas.length ? negocios(empresas.length) : "Sin resultados"}</h2>
+      {empresas.length ? (
+        <ul class="negocios">
+          {empresas.map((e) => <Negocio negocio={e} conComuna />)}
+        </ul>
+      ) : (
+        <Fragment>
+          <p>Prueba con el rubro o la comuna, o revisa <a href="/directorio/">el directorio</a>.</p>
+          <div class="falta">
+            <div class="falta-plancha">
+              <img src="/img/plancha-recorte.webp" alt="" width="1000" height="462" loading="lazy" />
+              <p class="pinta">Falta tu negocio</p>
+            </div>
+            <Timbre href="/publicar-empresa/">Publicar mi empresa</Timbre>
+          </div>
+        </Fragment>
+      )}
+    </div>
+  )}
+</Base>

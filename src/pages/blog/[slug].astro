@@ -1,0 +1,72 @@
+---
+import type { MarkdownInstance } from "astro";
+import Base from "../../layouts/Base.astro";
+import Cierre from "../../components/Cierre.astro";
+import ConIndice from "../../components/ConIndice.astro";
+import { LEGAL, MARCA, SITE } from "../../config.ts";
+import { posts } from "../../contenido/posts.ts";
+import { CACHE_TEXTO } from "../../lib/textos.ts";
+import "../../styles/estudio.css";
+
+const notas = import.meta.glob<MarkdownInstance<Record<string, never>>>("../../contenido/blog/*.md", { eager: true });
+const post = posts.find((p) => p.slug === Astro.params.slug);
+const Cuerpo = post && notas[`../../contenido/blog/${post.slug}.md`]?.Content;
+if (!post || !Cuerpo) return Astro.rewrite("/404/");
+
+const sinPunto = (t: string) => t.replace(/\.$/, "");
+const titulo = sinPunto(post.title);
+const ruta = `/blog/${post.slug}/`;
+const url = `${SITE.url}${ruta}`;
+const imagen = `/sitio/og/blog-${post.slug}.jpg`;
+const otras = posts.filter((p) => p.slug !== post.slug);
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: titulo,
+  description: post.description,
+  image: `${SITE.url}${imagen}`,
+  datePublished: post.dateISO,
+  author: { "@type": "Person", name: LEGAL.ownerName },
+  publisher: { "@type": "Organization", name: MARCA, url: SITE.url },
+  url,
+  inLanguage: SITE.locale,
+  mainEntityOfPage: { "@type": "WebPage", "@id": url },
+};
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base
+  titulo={`${titulo} | Sitiazo.cl`}
+  descripcion={post.description}
+  ogTitulo={titulo}
+  ruta={ruta}
+  imagen={{ url: imagen, alt: titulo }}
+  tipo="article"
+  publicado={post.dateISO}
+  ld={[ld]}
+  migas={[{ nombre: "Notas", href: "/blog/" }, { nombre: titulo }]}
+  estudio
+  pintura="web"
+>
+  <article class="ancho articulo">
+    <header class="portadilla lectura">
+      <p>{post.date}, {post.readTime.toLowerCase()} de lectura</p>
+      <h1>{titulo}</h1>
+    </header>
+    <ConIndice>
+      <p slot="costado"><strong>{post.description}</strong></p>
+      <Cuerpo />
+    </ConIndice>
+  </article>
+  <section class="ancho tramo mas-notas lectura">
+    <h2>Más notas.</h2>
+    <ul class="lista">
+      {otras.map((p) => (
+        <li>
+          <a href={`/blog/${p.slug}/`}>{p.date}<br /><strong>{sinPunto(p.title)}</strong></a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <Cierre />
+</Base>

@@ -1,0 +1,20 @@
+---
+interface Props {
+  /** Las tres frases en tres columnas bajo el título, en vez de al costado. */
+  enTres?: boolean;
+}
+const { enTres = false } = Astro.props;
+const GARANTIAS = [
+  "Ver tu demo no cuesta nada.",
+  "Mes a mes, al comenzar solo pagas la activación; el primer mes, cuando te entregamos la web. Sin permanencia.",
+  "Si pagas el año, pagas recién cuando te entregamos la web.",
+];
+---
+<section class:list={["ancho tramo fila lectura", enTres && "en-tres"]}>
+  <h2>Sin riesgo para ti.</h2>
+  <div>
+    <ul class="lista">
+      {GARANTIAS.map((g) => <li>{g}</li>)}
+    </ul>
+  </div>
+</section>

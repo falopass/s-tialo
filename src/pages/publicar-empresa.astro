@@ -1,0 +1,165 @@
+---
+import Base from "../layouts/Base.astro";
+import Parabrisas from "../components/Parabrisas.astro";
+import Plancha from "../components/Plancha.astro";
+import Timbre from "../components/Timbre.astro";
+import { linkWhatsApp, TURNSTILE_SITE_KEY } from "../config.ts";
+import { comunasDe, regiones, rubros } from "../lib/lugares.ts";
+import { TARROS } from "../lib/plancha.ts";
+import { CACHE_TEXTO } from "../lib/textos.ts";
+
+const empresa = /^[a-z0-9-]{1,160}$/.exec(Astro.url.searchParams.get("empresa") ?? "")?.[0] ?? "";
+const pedido = Astro.url.searchParams.get("tipo");
+const TIPOS = [
+  ["alta", "Publicar mi empresa"],
+  ["correccion", "Corregir una ficha"],
+  ["reclamo", "Reclamar una ficha o pedir su retiro"],
+] as const;
+const tipo = TIPOS.find(([valor]) => valor === pedido)?.[0] ?? "alta";
+const porNombre = [...rubros].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+
+const whatsapp = linkWhatsApp("¡Hola, Sitiazo! Quiero publicar mi negocio en el directorio.");
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base
+  titulo="Publica tu empresa o corrige su ficha | Directorio Sitiazo"
+  descripcion="Publica tu empresa en el directorio de Sitiazo, corrige los datos de una ficha, reclámala como dueño o pide que la retiremos. Revisamos cada envío."
+  ogDescripcion="Publica tu empresa, corrige una ficha o pide su retiro del directorio de Sitiazo."
+  ruta="/publicar-empresa/"
+  migas={[{ nombre: "Publicar empresa" }]}
+  pintura="taller"
+>
+  <div class="ancho publica">
+    <div class="pinta-tu">
+      <div>
+        <h1>Pinta tu letrero</h1>
+        <p>Escribe el nombre de tu negocio y mira cómo queda. Publicarlo en Sitiazo es gratis.</p>
+        <p>También puedes corregir los datos de una ficha, reclamarla si es tu negocio o pedir que la retiremos. Revisamos cada envío antes de publicarlo.</p>
+        <form id="alta" action="/api/alta/" method="post">
+          <fieldset class="campo">
+            <legend>Qué quieres hacer</legend>
+            <div class="filtros">
+              {TIPOS.map(([valor, etiqueta]) => <label><input type="radio" name="tipo" value={valor} checked={valor === tipo} required />{etiqueta}</label>)}
+            </div>
+          </fieldset>
+          <label class="campo de-ficha">Dirección de la ficha, si ya existe<input name="empresa" value={empresa} maxlength="220" placeholder="sitiazo.cl/empresa/…" /></label>
+          <label class="campo">Nombre del negocio<input name="negocio" data-pinta="nombre" required minlength="2" maxlength="120" autocomplete="organization" /></label>
+          <fieldset class="campo">
+            <legend>Pintura de la muestra</legend>
+            <div class="tarros">
+              {TARROS.map(([valor, a, b, nombre]) => <label style={`--a:${a};--b:${b}`}><input type="radio" name="tinta" value={valor} aria-label={nombre} checked={!valor} /><span aria-hidden="true">{nombre}</span></label>)}
+            </div>
+          </fieldset>
+          <div class="par">
+            <label class="campo">Rubro
+              <select name="rubro" data-pinta="lugar">
+                <option value="">Elige un rubro</option>
+                {porNombre.map((r) => <option value={r.slug}>{r.nombre}</option>)}
+              </select>
+            </label>
+            <label class="campo">Comuna
+              <select name="comuna" data-pinta="lugar">
+                <option value="">Elige una comuna</option>
+                {regiones.map((r) => <optgroup label={r.nombre}>{comunasDe(r.id).map((c) => <option value={c.slug}>{c.nombre}</option>)}</optgroup>)}
+              </select>
+            </label>
+          </div>
+          <label class="campo">Dirección del negocio<input name="direccion" maxlength="160" autocomplete="street-address" /></label>
+          <div class="par">
+            <label class="campo">Teléfono o WhatsApp del negocio<input name="telefono" type="tel" maxlength="40" /></label>
+            <label class="campo">Sitio web o redes<input name="web" maxlength="200" /></label>
+          </div>
+          <label class="campo">Horario, cambios o comentarios<textarea name="mensaje" maxlength="1500" rows="5"></textarea></label>
+          <div class="par">
+            <label class="campo">Tu nombre<input name="nombre_contacto" required minlength="2" maxlength="80" autocomplete="name" /></label>
+            <label class="campo">Tu correo o teléfono para responderte<input name="contacto" required minlength="5" maxlength="120" /></label>
+          </div>
+          <p class="nota">Usamos estos datos para revisar tu pedido y responderte. <a href="/privacidad/">Política de privacidad</a></p>
+          {TURNSTILE_SITE_KEY ? (
+            <Fragment>
+              <div class="cf-turnstile nota" data-sitekey={TURNSTILE_SITE_KEY} data-error-callback="turnstileFallo" data-callback="turnstileListo"></div>
+              <p class="nota" id="sin-verificacion" role="alert"></p>
+              <p class="nota"><Timbre>Enviar</Timbre></p>
+            </Fragment>
+          ) : (
+            <p class="nota">El envío desde esta página todavía no está habilitado. <a href={whatsapp} target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>.</p>
+          )}
+          <p class="nota" id="alta-estado" role="status"></p>
+        </form>
+      </div>
+      <div class="lado">
+        <div class="carril">
+          <div class="pegado">
+            <Parabrisas>
+              <div class="muestra">
+                <Plancha colgada nombre="Tu negocio" bajada="Rubro y comuna" />
+              </div>
+              <Plancha colgada class="de-rubro" tinta="t-amarillo" nombre="Rubro" />
+              <Plancha colgada class="de-comuna" tinta="t-rojo" nombre="Comuna" />
+            </Parabrisas>
+          </div>
+        </div>
+        <img class="apoyado" src="/img/taller-recorte.webp" alt="" width="1000" height="410" loading="lazy" />
+      </div>
+    </div>
+  </div>
+  {TURNSTILE_SITE_KEY && (
+    <Fragment>
+      <script is:inline data-wa={whatsapp}>
+        // Van antes de Turnstile, que los llama por su nombre.
+        (function () {
+          var wa = document.currentScript.dataset.wa;
+          var caja = function () { return document.querySelector(".cf-turnstile"); };
+          var aviso = function () { return document.getElementById("sin-verificacion"); };
+          window.turnstileFallo = function () {
+            // Sin la caja no quedan ni el hueco ni las paradas de teclado del widget caído.
+            caja().hidden = true;
+            if (!aviso().firstChild) {
+              var enlace = document.createElement("a");
+              enlace.href = wa;
+              enlace.target = "_blank";
+              enlace.rel = "noopener noreferrer";
+              enlace.textContent = "Escríbenos por WhatsApp";
+              aviso().append("No se pudo cargar la verificación contra robots. ", enlace, ".");
+            }
+            return true;
+          };
+          window.turnstileListo = function () {
+            caja().hidden = false;
+            aviso().textContent = "";
+          };
+        })();
+      </script>
+      <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer onerror="turnstileFallo()"></script>
+    </Fragment>
+  )}
+  <script>
+    import "../scripts/pinta.ts";
+
+    const form = document.querySelector<HTMLFormElement>("#alta");
+    const estado = document.querySelector("#alta-estado");
+    form?.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      if (!estado) return;
+      const boton = form.querySelector<HTMLButtonElement>("button.timbre");
+      if (boton) boton.disabled = true;
+      estado.textContent = "Enviando…";
+      try {
+        const cuerpo = new URLSearchParams();
+        for (const [campo, valor] of new FormData(form)) cuerpo.append(campo, String(valor));
+        // En un alta el campo de la ficha está escondido: no se manda.
+        if (cuerpo.get("tipo") === "alta") cuerpo.delete("empresa");
+        const respuesta = await fetch("/api/alta/", { method: "POST", body: cuerpo });
+        const datos = (await respuesta.json()) as { mensaje?: string; error?: string };
+        estado.textContent = datos.mensaje ?? datos.error ?? "No se pudo enviar.";
+        if (respuesta.ok) form.reset();
+      } catch {
+        estado.textContent = "No se pudo enviar. Revisa tu conexión.";
+      }
+      // El token de Turnstile sirve una sola vez.
+      (window as { turnstile?: { reset(): void } }).turnstile?.reset();
+      if (boton) boton.disabled = false;
+    });
+  </script>
+</Base>

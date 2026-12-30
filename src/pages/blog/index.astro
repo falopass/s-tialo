@@ -1,0 +1,39 @@
+---
+import Base from "../../layouts/Base.astro";
+import Cierre from "../../components/Cierre.astro";
+import { posts } from "../../contenido/posts.ts";
+import { CACHE_TEXTO } from "../../lib/textos.ts";
+import "../../styles/estudio.css";
+
+const DESCRIPCION = "Notas sobre diseño web, pymes y vender en internet. Para emprendedores chilenos que quieren entender su negocio online.";
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base
+  titulo="Blog: diseño web y ventas online para pymes | Sitiazo.cl"
+  descripcion={DESCRIPCION}
+  ogTitulo="Notas | Sitiazo.cl"
+  ruta="/blog/"
+  imagen={{ url: "/sitio/og/blog.jpg", alt: "Notas de Sitiazo.cl" }}
+  estudio
+  pintura="web"
+>
+  <div class="ancho portadilla lectura">
+    <h1>Notas sobre web, pymes y <em>vender por internet.</em></h1>
+    <p>Lo que aprendemos armando webs para negocios chilenos, escrito para dueños, no para programadores.</p>
+  </div>
+  <div class="ancho lectura">
+    <ul class="notas">
+      {posts.map((p) => (
+        <li>
+          <a href={`/blog/${p.slug}/`}>
+            <p>{p.date}<br />{p.readTime.toLowerCase()} de lectura</p>
+            <h2>{p.title.replace(/\.$/, "")}</h2>
+            <p>{p.description}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <Cierre />
+</Base>

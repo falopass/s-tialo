@@ -1,0 +1,12 @@
+---
+import Timbre from "./Timbre.astro";
+
+interface Props {
+  q?: string;
+}
+const { q = "" } = Astro.props;
+---
+<form class="medida" role="search" action="/buscar/" method="get">
+  <label class="campo">Busca por nombre, rubro o comuna<input name="q" type="search" value={q} minlength="2" maxlength="60" autocomplete="off" required /></label>
+  <p class="nota"><Timbre lleno>Buscar</Timbre></p>
+</form>

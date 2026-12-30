@@ -1,0 +1,50 @@
+---
+/** Demos destacadas con su captura, enlace al demo y "Quiero uno así" por WhatsApp. */
+import imagenes from "../contenido/imagenes.json";
+import { linkDemo } from "../lib/contacto.ts";
+import Captura from "./Captura.astro";
+
+interface Props {
+  ids: string[];
+  class?: string;
+  sizes?: string;
+  /** Cada captura cuelga de sus dos ganchos. */
+  colgada?: boolean;
+  prioridad?: boolean;
+  /** Cuántas de la primera pantalla se cargan de inmediato. */
+  tempranas?: number;
+  /** En celular se ven estas y el resto con un botón. Sin JavaScript, todas. */
+  corto?: 4 | 6;
+}
+const { ids, class: clase, sizes = "(min-width: 60rem) 23vw, 45vw", colgada = false, prioridad = false, tempranas = 0, corto } = Astro.props;
+const lista = ids.flatMap((id) => {
+  const i = imagenes.find((x) => x.id === id);
+  return i?.demo && i.nombre && i.rubro ? [{ id, demo: i.demo, nombre: i.nombre, rubro: i.rubro, ciudad: i.ciudad }] : [];
+});
+---
+<ul class:list={["muestras", clase]} data-corto={corto}>
+  {lista.map((m, i) => (
+    <li>
+      <a class={colgada ? "colgada" : undefined} href={`/demos/${m.demo}/`}>
+        <Captura id={m.id} sizes={sizes} prioridad={prioridad} temprana={i < tempranas} />
+        <h3>{m.nombre}</h3>
+        <p>{m.rubro}, {m.ciudad}</p>
+      </a>
+      <a href={linkDemo({ demo: { nombre: m.nombre, rubro: m.rubro } })} target="_blank" rel="noopener noreferrer" aria-label={`Quiero uno así, como el demo de ${m.nombre}`}>Quiero uno así</a>
+    </li>
+  ))}
+</ul>
+{corto && lista.length > corto && <button type="button" class="boton ver-mas" hidden>Ver más muestras</button>}
+<script>
+  for (const boton of document.querySelectorAll<HTMLButtonElement>("button.ver-mas")) {
+    const lista = boton.previousElementSibling as HTMLElement | null;
+    if (!lista) continue;
+    lista.classList.add("corto");
+    boton.hidden = false;
+    boton.addEventListener("click", () => {
+      lista.classList.remove("corto");
+      boton.remove();
+      lista.children[Number(lista.dataset.corto)]?.querySelector("a")?.focus();
+    });
+  }
+</script>

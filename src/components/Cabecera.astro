@@ -1,0 +1,21 @@
+---
+interface Props {
+  ruta: string;
+  /** Sobre gris taller o verde esmalte va el logo claro. */
+  oscura?: boolean;
+}
+const { ruta, oscura = false } = Astro.props;
+const menu = [
+  { href: "/directorio/", nombre: "Directorio" },
+  { href: "/diseno-web/", nombre: "Páginas web" },
+  { href: "/buscar/", nombre: "Buscar", clase: "corto" },
+  { href: "/publicar-empresa/", nombre: "Publicar", clase: "alta" },
+];
+---
+<a class="salta" href="#contenido">Saltar al contenido</a>
+<header class="cab ancho">
+  <a class="logo" href="/"><img src={oscura ? "/img/logo-claro.webp" : "/img/logo.webp"} width="189" height="44" alt="Sitiazo" /></a>
+  <nav aria-label="Principal">
+    {menu.map((m) => <a class={m.clase} href={m.href} aria-current={ruta === m.href ? "page" : undefined}>{m.nombre}</a>)}
+  </nav>
+</header>
