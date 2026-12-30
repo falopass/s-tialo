@@ -56,9 +56,9 @@ h3 { font-size: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem); line-height: 1; }
 /* La plancha. --n: letras de la línea más larga. La letra se ajusta sola al ancho. */
 .plancha { --fondo: var(--plancha); --letra: var(--azul); --corrida: var(--rojo); position: relative; display: block; padding: 0.5rem; color: var(--letra); background: var(--fondo); --foco: var(--letra); text-decoration: none; transform-origin: 50% -16px; }
 .t-rojo { --fondo: var(--rojo); --letra: var(--plancha); --corrida: var(--tinta); }
-.t-amarillo { --fondo: var(--amarillo); --letra: var(--tinta); --corrida: var(--plancha); }
+.t-amarillo { --fondo: var(--tinta-amarilla, var(--amarillo)); --letra: var(--tinta); --corrida: var(--plancha); }
 .t-azul { --fondo: var(--azul); --letra: var(--amarillo); --corrida: var(--tinta); }
-.t-verde { --fondo: var(--verde); --letra: var(--plancha); --corrida: var(--tinta); }
+.t-verde { --fondo: var(--tinta-verde, var(--verde)); --letra: var(--plancha); --corrida: var(--tinta); }
 .t-burdeos { --letra: var(--burdeos); --corrida: var(--amarillo); }
 /* Filete de letrerista: doble de la orilla, con las esquinas metidas. */
 .plancha > .filete { position: absolute; inset: 6px; pointer-events: none; --r: 10px; --g: 2px;
@@ -109,7 +109,7 @@ h3 { font-size: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem); line-height: 1; }
 .pasa ul { display: flex; gap: 0.5rem; overflow: hidden; flex-wrap: wrap; height: 2.75rem; }
 .chica { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.8rem; color: var(--letra); background: var(--fondo); --fondo: var(--plancha); --letra: var(--burdeos); font: 900 1.375rem/1 var(--letrero); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
 .chica b { font: 700 1rem/1 var(--leer); }
-.chica:hover { --fondo: var(--amarillo); --letra: var(--tinta); }
+.chica:hover { --fondo: var(--tinta-amarilla, var(--amarillo)); --letra: var(--tinta); }
 .chica:focus-visible { outline-color: var(--amarillo); outline-offset: -5px; outline-color: var(--letra); }
 .parachoque { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; padding-top: clamp(1.4rem, 2.4vw, 1.9rem); }
 .parachoque p a { display: inline-block; padding-block: 0.5rem; font-weight: 700; }
@@ -164,7 +164,6 @@ h3 { font-size: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem); line-height: 1; }
 .muro .plancha { height: 100%; display: flex; align-items: center; justify-content: center; gap: 0.7rem; padding: 0.7rem 1.3rem 0.8rem; font: 900 var(--cuerpo, 1.6rem) / 0.95 var(--letrero); text-transform: uppercase; transform-origin: 50% 0; transition: transform 0.35s var(--sale); }
 .muro .plancha span { padding-top: 0.08em; text-align: center; text-wrap: balance; text-shadow: 0.022em 0.022em 0 var(--fondo), 0.06em 0.06em 0 var(--corrida); }
 .muro .plancha b { font: 700 1rem/1 var(--leer); }
-.muro .t-amarillo { --fondo: #ffd55e; }
 .g3 { --cuerpo: clamp(2.6rem, 2rem + 2.6vw, 4.4rem); } .g2 { --cuerpo: clamp(1.9rem, 1.5rem + 1.5vw, 2.9rem); }
 @media (max-width: 47.99rem) { .muro .plancha { padding: 0.6rem 0.95rem 0.65rem; } .g3 { --cuerpo: 2.5rem; } .g2 { --cuerpo: 1.85rem; } .muro.corto li:nth-child(n + 23) { display: none; } }
 .muro .mas { margin-top: 1.25rem; }
@@ -236,6 +235,10 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 
 /* Desde aquí no viene del prototipo: las mismas piezas en las páginas que no se dibujaron. */
 
+/* Sobre su propio color la plancha se pierde: ahí la tinta cambia de tono. */
+.muro, .p-rubro { --tinta-amarilla: #ffd55e; }
+.p-top { --tinta-verde: color-mix(in oklab, var(--verde) 72%, var(--tinta)); }
+
 .cab nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 3px; }
 .pie ul + ul { margin-top: 0.5rem; }
 .nota, .tope > p, .tope > form, .tope > .campo { margin-top: 1rem; }
@@ -273,12 +276,38 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 /* Recorrido: la región abierta no se sale de su capítulo, y la línea simple de región y comuna. */
 @media (min-width: 60rem) { .comunas { top: -20px; padding-top: 20px; max-height: calc(100% + 20px); overflow-y: auto; } }
 .linea.sola { min-height: 0; }
+/* Cada parada trae su tramo de línea: así cada columna tiene la suya. */
+.linea.sola::before { display: none; }
+.sola li { position: relative; break-inside: avoid; }
+.sola li::before { content: ""; position: absolute; left: 13px; top: 0; bottom: 0; width: 10px; background: var(--burdeos); }
+.sola li:first-child::before { top: 50%; }
+.sola li:last-child::before { bottom: 50%; }
+@media (min-width: 60rem) { .sola .paradas { columns: 3 18rem; column-gap: 2rem; } }
 .paradas a { position: relative; display: flex; align-items: center; gap: 1rem; min-height: 3.25rem; padding-left: 3.25rem; text-decoration: none; font: 900 clamp(1.5rem, 1.2rem + 1.3vw, 2.1rem) / 1 var(--letrero); }
 .paradas a::before { content: ""; position: absolute; left: 4px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border: 6px solid var(--burdeos); border-radius: 50%; background: var(--crema); }
 .paradas a:hover::before { background: var(--amarillo); }
 .paradas a:hover span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
 .paradas b { font: 700 1.125rem/1 var(--leer); }
 .muro .grupo + .grupo { margin-top: 2.5rem; }
+
+/* En celular las listas largas parten recortadas y un botón muestra el resto (scripts/mas.ts). */
+.mas-celular { margin-top: 1rem; }
+@media (min-width: 48rem) { .mas-celular { display: none; } }
+@media (max-width: 47.99rem) {
+  .paradas.corto li:nth-child(n + 13), .filtrable.corto:not(.buscando) li:nth-child(n + 25) { display: none; }
+  .buscando + .mas-celular { display: none; }
+}
+
+/* Celular: los tres botones del listado en una fila, y las migas apretadas sin bajar de 24px al tocar. */
+@media (max-width: 30rem) {
+  .negocio .acciones { gap: 0.5rem; }
+  .negocio .boton { padding-inline: 0.5rem; }
+}
+@media (max-width: 47.99rem) {
+  .migas { padding-block: 0.5rem 0.25rem; }
+  .migas ol { row-gap: 0.125rem; }
+  .migas a, .migas span { padding-block: 0; }
+}
 
 /* Rubro: la plancha del ancho de la página y la del número. */
 .tablon { display: grid; grid-template-columns: minmax(0, 1fr) clamp(6.2rem, 28vw, 11rem); gap: 0.7rem; padding-top: 1.6rem; }
@@ -309,6 +338,8 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 .publica .pinta-tu { display: flex; flex-direction: column; align-items: stretch; }
 .publica .lado { display: contents; }
 .apoyado { width: min(100%, 340px); margin-inline: auto; }
+/* Publicar mi empresa no necesita la dirección de una ficha. Sin JavaScript se ve siempre. */
+@media (scripting: enabled) { #alta:has(input[value="alta"]:checked) .de-ficha { display: none; } }
 .p-taller .filtros label { border-color: currentColor; }
 .p-taller .filtros label:has(:checked) { background: var(--plancha); color: var(--tinta); }
 .p-taller .filtros label:has(:focus-visible) { outline-color: var(--amarillo); }

@@ -14,8 +14,10 @@ interface Parada {
 }
 interface Props {
   paradas: Parada[];
+  /** Qué son las paradas («las 30 comunas»): en celular se ven 12 y el resto bajo un botón. */
+  mas?: string;
 }
-const { paradas } = Astro.props;
+const { paradas, mas } = Astro.props;
 const sola = !paradas.some((p) => p.hijas);
 ---
 {sola ? (
@@ -23,6 +25,7 @@ const sola = !paradas.some((p) => p.hijas);
     <ul class="paradas">
       {paradas.map((p) => <li><a href={p.href}><span>{p.nombre}</span> <b>{numero(p.n)}</b></a></li>)}
     </ul>
+    {mas && paradas.length > 12 && <button type="button" class="boton mas-celular" data-mas="13" hidden>Ver {mas}</button>}
   </div>
 ) : (
   <div class="linea">
@@ -34,10 +37,13 @@ const sola = !paradas.some((p) => p.hijas);
             <i class="filete" aria-hidden="true"></i>
             <h3>{p.nombre}</h3>
             <ul>{p.hijas?.map((h) => <li><a class="chica" href={h.href}>{h.nombre} <b>{numero(h.n)}</b></a></li>)}</ul>
-            <p><a href={p.href}>Ver toda la región</a></p>
+            <p><a href={p.href} aria-label={`Ver toda la región: ${p.nombre}`}>Ver toda la región</a></p>
           </div>
         </div>
       </details>
     ))}
   </div>
 )}
+<script>
+  import "../scripts/mas.ts";
+</script>

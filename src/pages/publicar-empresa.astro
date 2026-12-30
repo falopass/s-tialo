@@ -40,8 +40,14 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
               {TIPOS.map(([valor, etiqueta]) => <label><input type="radio" name="tipo" value={valor} checked={valor === tipo} required />{etiqueta}</label>)}
             </div>
           </fieldset>
-          <label class="campo">Dirección de la ficha, si ya existe<input name="empresa" value={empresa} maxlength="220" placeholder="sitiazo.cl/empresa/…" /></label>
+          <label class="campo de-ficha">Dirección de la ficha, si ya existe<input name="empresa" value={empresa} maxlength="220" placeholder="sitiazo.cl/empresa/…" /></label>
           <label class="campo">Nombre del negocio<input name="negocio" data-pinta="nombre" required minlength="2" maxlength="120" autocomplete="organization" /></label>
+          <fieldset class="campo">
+            <legend>Pintura de la muestra</legend>
+            <div class="tarros">
+              {TARROS.map(([valor, a, b, nombre]) => <label style={`--a:${a};--b:${b}`}><input type="radio" name="tinta" value={valor} aria-label={nombre} checked={!valor} /></label>)}
+            </div>
+          </fieldset>
           <label class="campo">Rubro
             <select name="rubro" data-pinta="lugar">
               <option value="">Elige un rubro</option>
@@ -54,12 +60,6 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
               {regiones.map((r) => <optgroup label={r.nombre}>{comunasDe(r.id).map((c) => <option value={c.slug}>{c.nombre}</option>)}</optgroup>)}
             </select>
           </label>
-          <fieldset class="campo">
-            <legend>Pintura de la muestra</legend>
-            <div class="tarros">
-              {TARROS.map(([valor, a, b, nombre]) => <label style={`--a:${a};--b:${b}`}><input type="radio" name="tinta" value={valor} aria-label={nombre} checked={!valor} /></label>)}
-            </div>
-          </fieldset>
           <label class="campo">Dirección del negocio<input name="direccion" maxlength="160" autocomplete="street-address" /></label>
           <label class="campo">Teléfono o WhatsApp del negocio<input name="telefono" type="tel" maxlength="40" /></label>
           <label class="campo">Sitio web o redes<input name="web" maxlength="200" /></label>
@@ -101,6 +101,8 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
       try {
         const cuerpo = new URLSearchParams();
         for (const [campo, valor] of new FormData(form)) cuerpo.append(campo, String(valor));
+        // En un alta el campo de la ficha está escondido: no se manda.
+        if (cuerpo.get("tipo") === "alta") cuerpo.delete("empresa");
         const respuesta = await fetch("/api/alta", { method: "POST", body: cuerpo });
         const datos = (await respuesta.json()) as { mensaje?: string; error?: string };
         estado.textContent = datos.mensaje ?? datos.error ?? "No se pudo enviar.";
