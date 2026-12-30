@@ -311,10 +311,10 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 .paradas a:hover .nombre { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
 .paradas b { margin-left: 0.4rem; font: 700 1.125rem/1 var(--leer); }
 .muro .grupo + .grupo { margin-top: 2.5rem; }
-/* Una plancha crece a lo más 1,6 veces lo que mide su texto: la fila puede terminar sin llenar. */
-@supports (max-width: calc-size(max-content, size)) { .muro li { max-width: calc-size(max-content, size * 1.6); } }
+/* En el directorio una plancha crece a lo más 1,6 veces lo que mide su texto: la fila puede terminar sin llenar. */
+@supports (max-width: calc-size(max-content, size)) { .muro .grupo li { max-width: calc-size(max-content, size * 1.6); } }
 /* Sin calc-size(), al menos la última fila queda en su ancho natural. */
-@supports not (max-width: calc-size(max-content, size)) { .muro ul::after { content: ""; flex: 999 1 0; } }
+@supports not (max-width: calc-size(max-content, size)) { .muro .grupo ul::after { content: ""; flex: 999 1 0; } }
 
 /* En celular las listas largas parten recortadas y un botón muestra el resto (scripts/mas.ts). */
 .mas-celular { margin-top: 1rem; }
