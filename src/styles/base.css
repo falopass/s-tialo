@@ -404,6 +404,14 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
   .migas { padding-block: 0.5rem 0.25rem; }
   .migas ol { row-gap: 0.125rem; }
   .migas a, .migas span { padding-block: 0; }
+  /* Un último paso largo sigue al lado de su «/» en vez de bajar entero. */
+  .migas li:last-child span { display: inline; }
+}
+/* A 320px los tres botones y los tres filtros siguen en una fila: algo más juntos, y sin «Con:». */
+@media (max-width: 21rem) {
+  .negocio .acciones { gap: 0.35rem; }
+  .negocio .boton { padding-inline: 0.35rem; font-size: 1.0625rem; }
+  .de-lista .con { display: none; }
 }
 
 /* Rubro: la plancha del ancho de la página y la del número. */
