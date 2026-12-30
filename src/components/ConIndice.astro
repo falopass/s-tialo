@@ -1,0 +1,39 @@
+---
+/**
+ * Lectura de 40rem con el índice de sus <h2> al costado, si son 4 o más. El índice sale del HTML ya
+ * armado, así sirve igual para las notas en Markdown y para los textos legales. En `costado` va lo
+ * que acompaña al índice.
+ */
+const html = await Astro.slots.render("default");
+const titulos: { id: string; texto: string }[] = [];
+const cuerpo = html.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_, atributos: string, texto: string) => {
+  const propio = /\sid="([^"]*)"/.exec(atributos)?.[1];
+  const id = propio ?? `seccion-${titulos.length + 1}`;
+  titulos.push({ id, texto: texto.replace(/<[^>]+>/g, "") });
+  return `<h2${atributos}${propio ? "" : ` id="${id}"`}>${texto}</h2>`;
+});
+---
+<div class="con-indice">
+  <div class="costado">
+    <slot name="costado" />
+    {titulos.length >= 4 && (
+      <Fragment>
+      <details class="indice" open>
+        <summary>Índice</summary>
+        <ol>{titulos.map((t) => <li><a href={`#${t.id}`} set:html={t.texto} /></li>)}</ol>
+      </details>
+      <script is:inline>
+        // En celular el índice parte cerrado. Sin JavaScript queda abierto.
+        (() => {
+          const indice = document.querySelector(".indice");
+          const ancho = matchMedia("(min-width: 60rem)");
+          const abre = () => (indice.open = ancho.matches);
+          ancho.addEventListener("change", abre);
+          abre();
+        })();
+      </script>
+      </Fragment>
+    )}
+  </div>
+  <div class="texto lectura"><Fragment set:html={cuerpo} /></div>
+</div>

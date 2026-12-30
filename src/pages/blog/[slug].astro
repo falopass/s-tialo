@@ -2,9 +2,11 @@
 import type { MarkdownInstance } from "astro";
 import Base from "../../layouts/Base.astro";
 import Cierre from "../../components/Cierre.astro";
+import ConIndice from "../../components/ConIndice.astro";
 import { LEGAL, MARCA, SITE } from "../../config.ts";
 import { posts } from "../../contenido/posts.ts";
-import { CACHE_TEXTO, migasLd } from "../../lib/textos.ts";
+import { CACHE_TEXTO } from "../../lib/textos.ts";
+import "../../styles/estudio.css";
 
 const notas = import.meta.glob<MarkdownInstance<Record<string, never>>>("../../contenido/blog/*.md", { eager: true });
 const post = posts.find((p) => p.slug === Astro.params.slug);
@@ -41,19 +43,22 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   imagen={{ url: imagen, alt: titulo }}
   tipo="article"
   publicado={post.dateISO}
-  ld={[ld, migasLd([{ nombre: "Notas", ruta: "/blog/" }, { nombre: titulo, ruta }])]}
+  ld={[ld]}
+  migas={[{ nombre: "Notas", href: "/blog/" }, { nombre: titulo }]}
   estudio
   pintura="web"
 >
-  <article class="ancho bloque lectura">
-    <header>
+  <article class="ancho articulo">
+    <header class="portadilla lectura">
       <p>{post.date}, {post.readTime.toLowerCase()} de lectura</p>
       <h1>{titulo}</h1>
     </header>
-    <p><strong>{post.description}</strong></p>
-    <Cuerpo />
+    <ConIndice>
+      <p slot="costado"><strong>{post.description}</strong></p>
+      <Cuerpo />
+    </ConIndice>
   </article>
-  <section class="ancho bloque lectura">
+  <section class="ancho tramo mas-notas lectura">
     <h2>Más notas.</h2>
     <ul class="lista">
       {otras.map((p) => (

@@ -9,16 +9,21 @@ import {
   PRECIOS_NOTA,
   RENOVACION_ANUAL_FORMATTED,
 } from "../config.ts";
+import ConIndice from "../components/ConIndice.astro";
 import { CACHE_TEXTO } from "../lib/textos.ts";
+import "../styles/estudio.css";
 
 const DESCRIPCION = "Términos y condiciones de los servicios de diseño web de Sitiazo.";
 
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
-<Base titulo="Términos y Condiciones | Sitiazo.cl" descripcion={DESCRIPCION} ogTitulo="Términos y Condiciones" ruta="/terminos/" imagen={{ url: "/og-image.png", alt: "Sitiazo.cl | Páginas web que sí venden" }} estudio pintura="web">
-  <article class="ancho bloque lectura">
-    <h1>Términos y Condiciones</h1>
-    <p><strong>Última actualización</strong>: Noviembre 2026</p>
+<Base titulo="Términos y Condiciones | Sitiazo.cl" descripcion={DESCRIPCION} ogTitulo="Términos y Condiciones" ruta="/terminos/" estudio pintura="web">
+  <article class="ancho articulo">
+    <header class="portadilla lectura">
+      <h1>Términos y Condiciones</h1>
+    </header>
+    <ConIndice>
+    <p><strong>Última actualización</strong>: Diciembre 2026</p>
     <hr>
     <h2>1. Sobre estos términos</h2>
     <p>Estos términos regulan los servicios de diseño y desarrollo web ofrecidos por <strong>Sitiazo</strong> (en adelante, "Sitiazo", "nosotros" o "el estudio"), un estudio de diseño web independiente operado por Diego Bravo, con domicilio en Curicó, Región del Maule, Chile.</p>
@@ -92,7 +97,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     </ul>
     <p><strong>8.2.</strong> El cliente puede solicitar la migración de su sitio a otro proveedor en cualquier momento. Sitiazo entregará todos los archivos necesarios y dará apoyo técnico básico durante la migración.</p>
     <p><strong>8.3.</strong> En caso de cancelación del servicio de hosting, el cliente tiene 60 días para realizar la migración. Pasado ese plazo, Sitiazo no garantiza la conservación de archivos, backups o configuraciones específicas.</p>
-    <p><strong>8.4.</strong> Sitiazo no garantiza un uptime del 100%. El proveedor de infraestructura (Cloudflare u otro) garantiza un SLA del 99.99%, que es el estándar de la industria.</p>
+    <p><strong>8.4.</strong> Sitiazo no garantiza un uptime del 100%. La disponibilidad depende también del proveedor de infraestructura (Cloudflare u otro).</p>
     <hr>
     <h2>9. Cancelaciones y reembolsos</h2>
     <p><strong>9.1.</strong> El cliente puede cancelar el proyecto en cualquier momento. Las condiciones de reembolso son:</p>
@@ -132,5 +137,6 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     </ul>
     <hr>
     <p><em>Estos términos están redactados en lenguaje claro y directo, alineados con la filosofía de Sitiazo: sin letras chicas, sin sorpresas. Si algún punto te genera dudas, conversemos sobre eso antes de contratar.</em></p>
+    </ConIndice>
   </article>
 </Base>

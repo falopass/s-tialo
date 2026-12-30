@@ -1,14 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
+import ConIndice from "../components/ConIndice.astro";
 import { CACHE_TEXTO } from "../lib/textos.ts";
+import "../styles/estudio.css";
 
 const DESCRIPCION = "Política de privacidad de Sitiazo y tratamiento de datos personales.";
 
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
-<Base titulo="Política de Privacidad | Sitiazo.cl" descripcion={DESCRIPCION} ogTitulo="Política de Privacidad" ruta="/privacidad/" imagen={{ url: "/og-image.png", alt: "Sitiazo.cl | Páginas web que sí venden" }} estudio pintura="web">
-  <article class="ancho bloque lectura">
-    <h1>Política de Privacidad</h1>
+<Base titulo="Política de Privacidad | Sitiazo.cl" descripcion={DESCRIPCION} ogTitulo="Política de Privacidad" ruta="/privacidad/" estudio pintura="web">
+  <article class="ancho articulo">
+    <header class="portadilla lectura">
+      <h1>Política de Privacidad</h1>
+    </header>
+    <ConIndice>
     <p><strong>Última actualización</strong>: Diciembre 2026</p>
     <hr>
     <h2>1. Introducción</h2>
@@ -36,7 +41,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <h3>3.2. Datos recopilados automáticamente</h3>
     <p>El sitio no usa analítica ni cookies de seguimiento. Solo suma por día los clics en los botones de cada ficha, sin identificar a nadie.</p>
     <h3>3.3. Cookies</h3>
-    <p>Sitiazo.cl utiliza cookies estrictamente necesarias para el funcionamiento del sitio (preferencias de idioma, sesión). No utilizamos cookies de tracking publicitario ni de terceros con fines comerciales.</p>
+    <p>Sitiazo.cl no instala cookies de seguimiento, publicidad ni sesión. El formulario usa Cloudflare Turnstile para distinguir personas de programas automáticos.</p>
     <hr>
     <h2>4. Para qué usamos tus datos</h2>
     <p>Usamos los datos recopilados exclusivamente para:</p>
@@ -44,7 +49,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <p><strong>4.2.</strong> Ejecutar el contrato de servicios contratados (diseño y desarrollo de tu sitio web).</p>
     <p><strong>4.3.</strong> Enviarte comunicaciones relacionadas con tu proyecto (avances, revisiones, entregas).</p>
     <p><strong>4.4.</strong> Gestionar pagos a través de los proveedores autorizados (MercadoPago, transferencias bancarias).</p>
-    <p><strong>4.5.</strong> Mejorar el sitio sitiazo.cl mediante análisis agregado y anónimo de comportamiento.</p>
+    <p><strong>4.5.</strong> Mejorar el sitio con conteos diarios de clics, sin identificar a nadie.</p>
     <p><strong>4.6.</strong> Cumplir con obligaciones legales (facturación, contabilidad, requerimientos de autoridades chilenas).</p>
     <hr>
     <h2>5. Con quién compartimos tus datos</h2>
@@ -71,7 +76,6 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <ul>
     <li><strong>Conversaciones de WhatsApp/email</strong>: durante la duración del proyecto + 2 años posteriores (para soporte y referencias).</li>
     <li><strong>Datos contractuales y de facturación</strong>: 6 años, conforme a la legislación tributaria chilena.</li>
-    <li><strong>Datos analíticos anónimos</strong>: indefinidamente (no permiten identificarte personalmente).</li>
     <li><strong>Casos de estudio publicados</strong>: indefinidamente, salvo que solicites su eliminación.</li>
     </ul>
     <hr>
@@ -129,5 +133,6 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <p>Para corregir una ficha o pedir que la retiremos, usa <a href="/publicar-empresa/">el formulario del directorio</a> o escríbenos a hola@sitiazo.cl.</p>
     <hr>
     <p><em>Esta política está redactada en lenguaje claro y honesto. Si algún punto te genera dudas, conversemos sobre eso antes de entregarnos cualquier dato.</em></p>
+    </ConIndice>
   </article>
 </Base>
