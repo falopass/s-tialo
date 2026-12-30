@@ -66,16 +66,23 @@ export const destacadas = (db: D1Database, rubro: string | null, cuts: string[],
     )
     .bind(...(rubro ? [rubro, ...cuts] : cuts));
 
-/** Mismo rubro: primero la comuna y luego sus vecinas. */
-export const cercanas = (db: D1Database, rubro: string, cut: string, vecinas: string[], slug: string) => {
-  const cuts = [cut, ...vecinas];
-  return db
-    .prepare(
-      `SELECT ${RESUMEN} FROM empresas WHERE rubro = ?1 AND cut IN (${marcas(cuts.length, 3)}) AND slug <> ?2 AND ${ACTIVA} ` +
-        `ORDER BY cut = ?3 DESC, completa DESC, nombre LIMIT 6`,
-    )
-    .bind(rubro, slug, ...cuts);
-};
+/**
+ * Mismo rubro, para la ficha: una consulta para la comuna (7, porque ella misma puede salir) y otra para las
+ * vecinas, que lee a lo más 6 filas de cada una por el índice. D1 admite 5 SELECT por UNION: van en grupos de 4.
+ */
+export function cercanas(db: D1Database, rubro: string, cut: string, vecinas: string[]) {
+  const enComuna = (columnas: string, marca: number, limite: number) =>
+    `SELECT ${columnas} FROM empresas WHERE rubro = ?1 AND cut = ?${marca} AND ${ACTIVA} ORDER BY completa DESC, nombre LIMIT ${limite}`;
+  const propia = db.prepare(enComuna(RESUMEN, 2, 7)).bind(rubro, cut);
+  if (!vecinas.length) return [propia];
+  const ramas = vecinas.map((_, i) => `SELECT * FROM (${enComuna(`${RESUMEN}, completa`, i + 2, 6)})`);
+  const grupos: string[] = [];
+  for (let i = 0; i < ramas.length; i += 4) grupos.push(`SELECT * FROM (${ramas.slice(i, i + 4).join(" UNION ALL ")})`);
+  const alrededor = db
+    .prepare(`SELECT * FROM (${grupos.join(" UNION ALL ")}) ORDER BY completa DESC, nombre LIMIT 6`)
+    .bind(rubro, ...vecinas);
+  return [propia, alrededor];
+}
 
 /** Orden de /top/: ficha completa primero y después alfabético. */
 export const enOrden = (db: D1Database, rubro: string, cut: string) =>
@@ -89,11 +96,11 @@ export const completas = (db: D1Database, parte: number, porParte: number) =>
 
 /**
  * Consulta FTS5 con prefijos. Cada palabra va entre comillas: nada de lo escrito se lee como sintaxis.
- * Menos de dos letras: no se busca.
+ * Las palabras de una letra se descartan (no están en el índice de prefijos); sin ninguna otra, no se busca.
  */
 export function consultaFts(q: string): string | null {
-  const palabras = q.normalize("NFC").match(/[\p{L}\p{N}]+/gu)?.slice(0, 6) ?? [];
-  if (palabras.join("").length < 2) return null;
+  const palabras = (q.normalize("NFC").match(/[\p{L}\p{N}]+/gu) ?? []).filter((p) => p.length > 1).slice(0, 6);
+  if (!palabras.length) return null;
   return palabras.map((p) => `"${p}"*`).join(" ");
 }
 

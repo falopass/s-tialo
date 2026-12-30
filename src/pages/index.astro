@@ -9,61 +9,56 @@ import Recorrido from "../components/Recorrido.astro";
 import Timbre from "../components/Timbre.astro";
 import corte from "../scripts/corte.js?raw";
 import { ORGANIZACION_ID, SITE, EMAIL } from "../config.ts";
-import { conteosDelLetrero, conteosDeLugar, conteosDeRegiones, type Conteo } from "../lib/conteos.ts";
+import { conteosDelRubroInicial, conteosDeLugar, conteosDeZonas, type Conteo } from "../lib/conteos.ts";
 import { leer } from "../lib/empresas.ts";
 import { comunaPorCut, comunas, comunasDe, regiones, rubroPorSlug, rubros, rutaComuna, rutaRegion, rutaRubro, rutaRubroComuna } from "../lib/lugares.ts";
 import { TARROS, TINTAS } from "../lib/plancha.ts";
 import { CACHE_DIRECTORIO, descripcion, jsonSeguro, negocios, numero, resumenOg } from "../lib/textos.ts";
 
-const datos = await leer(env.DB, [conteosDeLugar(env.DB, "cl"), conteosDeRegiones(env.DB), conteosDelLetrero(env.DB)]);
+// El letrero abre con el rubro con más fichas completas en Chile y, dentro de él, con su mejor comuna.
+const datos = await leer(env.DB, [conteosDeLugar(env.DB, "cl"), conteosDeZonas(env.DB), conteosDelRubroInicial(env.DB)]);
 if (!datos) return Astro.rewrite("/sin-datos/");
-const [pais, porRegion, porComuna] = datos as [Conteo[], Conteo[], Conteo[]];
+const [pais, zonas, delRubro] = datos as [Conteo[], Conteo[], Conteo[]];
 
 const total = pais.find((c) => c.rubro === "*")?.n ?? 0;
 const enRubro = new Map(pais.map((c) => [c.rubro, c.n]));
-const enRegion = new Map(porRegion.map((c) => [c.lugar, c.n]));
-const enComuna = new Map(porComuna.filter((c) => c.rubro === "*").map((c) => [c.lugar, c.n]));
-/** rubro → slug de la comuna → cantidad. */
-const porRubro: Record<string, Record<string, number>> = {};
-for (const c of porComuna) {
-  const comuna = comunaPorCut.get(c.lugar);
-  if (comuna && rubroPorSlug.has(c.rubro)) (porRubro[c.rubro] ??= {})[comuna.slug] = c.n;
+/** Total por comuna (código) y por región («r7»). */
+const enZona = new Map(zonas.map((c) => [c.lugar, c.n]));
+
+const rubro = rubroPorSlug.get(delRubro[0]?.rubro ?? "");
+const primero = delRubro.filter((c) => comunaPorCut.has(c.lugar)).sort((a, b) => b.completas - a.completas || b.n - a.n)[0];
+const comuna = primero && comunaPorCut.get(primero.lugar);
+if (!rubro || !comuna) return Astro.rewrite("/sin-datos/");
+/** slug de la comuna → cantidad del rubro inicial. Los demás rubros se piden al cambiar. */
+const total0: Record<string, number> = {};
+for (const c of delRubro) {
+  const lugar = comunaPorCut.get(c.lugar);
+  if (lugar) total0[lugar.slug] = c.n;
 }
 
-// El letrero abre con el rubro y la comuna que tienen más fichas completas.
-const primero = porComuna
-  .filter((c) => rubroPorSlug.has(c.rubro) && comunaPorCut.has(c.lugar))
-  .sort((a, b) => b.completas - a.completas || b.n - a.n)[0];
-const rubro = primero && rubroPorSlug.get(primero.rubro);
-const comuna = primero && comunaPorCut.get(primero.lugar);
-if (!primero || !rubro || !comuna) return Astro.rewrite("/sin-datos/");
-
-const listaRubros = rubros.filter((r) => porRubro[r.slug]).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-const listaRegiones = regiones.filter((r) => enRegion.get(`r${r.id}`));
-const grupos = listaRegiones.map((r) => ({ region: r, comunas: comunasDe(r.id).filter((c) => enComuna.get(c.cut)) }));
+const listaRubros = rubros.filter((r) => enRubro.get(r.slug)).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+const listaRegiones = regiones.filter((r) => enZona.get(`r${r.id}`));
+const grupos = listaRegiones.map((r) => ({ region: r, comunas: comunasDe(r.id).filter((c) => enZona.get(c.cut)) }));
 const opciones = grupos.flatMap((g) => g.comunas);
-const total0 = porRubro[rubro.slug] ?? {};
 const n = total0[comuna.slug] ?? 0;
 const otras = comunas
   .filter((c) => c.cut !== comuna.cut && total0[c.slug])
   .sort((a, b) => Number(comuna.vecinas.includes(b.cut)) - Number(comuna.vecinas.includes(a.cut)) || (total0[b.slug] ?? 0) - (total0[a.slug] ?? 0))
   .slice(0, 8);
 
-// El letrero recibe las cantidades junto con la página mientras pesen poco; si no, solo las del rubro inicial.
 const posicion = new Map(opciones.map((c, i) => [c.cut, i]));
 const vecinas = opciones.map((c) => c.vecinas.flatMap((cut) => posicion.get(cut) ?? []));
-const completo = jsonSeguro({ v: vecinas, n: porRubro });
-const letrero = new TextEncoder().encode(completo).length < 20 * 1024 ? completo : jsonSeguro({ v: vecinas, n: { [rubro.slug]: total0 } });
+const letrero = jsonSeguro({ v: vecinas, n: { [rubro.slug]: total0 } });
 
-const mayor = [...listaRegiones].sort((a, b) => (enRegion.get(`r${b.id}`) ?? 0) - (enRegion.get(`r${a.id}`) ?? 0))[0];
+const mayor = [...listaRegiones].sort((a, b) => (enZona.get(`r${b.id}`) ?? 0) - (enZona.get(`r${a.id}`) ?? 0))[0];
 const paradas = grupos.map(({ region, comunas }) => ({
   nombre: region.nombre,
-  n: enRegion.get(`r${region.id}`) ?? 0,
+  n: enZona.get(`r${region.id}`) ?? 0,
   href: rutaRegion(region),
   abierta: region === mayor,
   hijas: [...comunas]
-    .sort((a, b) => (enComuna.get(b.cut) ?? 0) - (enComuna.get(a.cut) ?? 0))
-    .map((c) => ({ nombre: c.nombre, n: enComuna.get(c.cut) ?? 0, href: rutaComuna(c) })),
+    .sort((a, b) => (enZona.get(b.cut) ?? 0) - (enZona.get(a.cut) ?? 0))
+    .map((c) => ({ nombre: c.nombre, n: enZona.get(c.cut) ?? 0, href: rutaComuna(c) })),
 }));
 
 // El muro mezcla rubros grandes y chicos para que cada fila tenga ritmo.

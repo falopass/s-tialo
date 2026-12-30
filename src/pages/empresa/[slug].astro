@@ -21,9 +21,10 @@ const comuna = e && comunaPorCut.get(e.cut);
 const region = comuna && regionPorId.get(comuna.region);
 if (!e || !rubro || !comuna || !region) return Astro.rewrite("/404/");
 
-const segunda = await leer(env.DB, [cercanas(env.DB, e.rubro, e.cut, comuna.vecinas, e.slug)]);
+const segunda = await leer(env.DB, cercanas(env.DB, e.rubro, e.cut, comuna.vecinas));
 if (!segunda) return Astro.rewrite("/sin-datos/");
-const otras = segunda[0] as Resumen[];
+const [propias = [], alrededor = []] = segunda as Resumen[][];
+const otras = [...propias.filter((o) => o.slug !== e.slug), ...alrededor].slice(0, 6);
 
 const web = urlSegura(e.web);
 const red = (valor: string | null, dominio: string) => urlSegura(valor?.startsWith("@") ? `https://${dominio}/${valor.slice(1)}` : valor);

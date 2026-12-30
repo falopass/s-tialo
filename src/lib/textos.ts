@@ -1,7 +1,7 @@
 import { SITE } from "../config.ts";
 
 /** Caché de borde por tipo de página. El navegador siempre vuelve a preguntar. */
-export const CACHE_DIRECTORIO = "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400";
+export const CACHE_DIRECTORIO = "public, max-age=0, s-maxage=43200, stale-while-revalidate=86400";
 export const CACHE_TEXTO = "public, max-age=0, s-maxage=43200, stale-while-revalidate=86400";
 
 export const numero = (n: number) => n.toLocaleString("es-CL");

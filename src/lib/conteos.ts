@@ -24,8 +24,16 @@ export const conteosDeComunas = (db: D1Database) => db.prepare(`${SELECT} WHERE 
 export const conteosDeRubro = (db: D1Database, rubro: string) =>
   db.prepare(`${SELECT} WHERE rubro = ?1 AND (lugar < 'a' OR lugar = 'cl') LIMIT 400`).bind(rubro);
 
-/** Todas las comunas con cada rubro (y el total '*'): el letrero de la portada. */
-export const conteosDelLetrero = (db: D1Database) => db.prepare(`${SELECT} WHERE lugar < 'a' LIMIT 50000`);
+/** Las comunas y las regiones con su total, en una sola consulta. */
+export const conteosDeZonas = (db: D1Database) =>
+  db.prepare(`${SELECT} WHERE rubro = '*' AND (lugar < 'a' OR (lugar >= 'r' AND lugar < 's')) LIMIT 420`);
+
+/** Las comunas del rubro con más fichas completas en todo Chile: con él abre el letrero de la portada. */
+export const conteosDelRubroInicial = (db: D1Database) =>
+  db.prepare(
+    `${SELECT} WHERE rubro = (SELECT rubro FROM conteos WHERE lugar = 'cl' AND rubro <> '*' ORDER BY completas DESC, n DESC LIMIT 1) ` +
+      "AND lugar < 'a' LIMIT 400",
+  );
 
 /**
  * Las comunas que bastan para llenar una lista sin leer todo el rubro o la región: las de más fichas
