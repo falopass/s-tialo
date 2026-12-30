@@ -492,9 +492,9 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 @media (max-width: 47.99rem) {
   .elige { width: calc(100% - 1rem); margin-top: 0.4rem; }
   .elige .plancha { max-height: calc(100dvh - 2.6rem); padding: 1.3rem 0.4rem 0.9rem 1.1rem; }
-  .elige ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
-  .elige .chica { gap: 0.3rem; padding-inline: 0.55rem; font-size: 1.125rem; overflow-wrap: anywhere; }
-  .elige .chica b { font-size: 0.9375rem; }
+  .elige ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.4rem), 1fr)); gap: 0.35rem; }
+  .elige .chica { gap: 0.3rem; padding-inline: 0.5rem; font-size: 1.0625rem; }
+  .elige .chica b { flex: none; font-size: 0.9375rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .elige[open] { animation: baja 0.24s var(--sale); }
