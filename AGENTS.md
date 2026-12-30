@@ -11,11 +11,19 @@ La idea, los colores y las letras están en `REFERENCIAS.md`.
 - `src/lib/`: `empresas.ts` (todas las consultas D1), `conteos.ts`, `lugares.ts`, `textos.ts`, `contacto.ts`,
   `plancha.ts` (cómo se rotula y se pinta un nombre, igual en servidor y navegador).
 - `src/components/`: `Plancha`, `Parabrisas`, `Timbre`, `Franjas`, `Recorrido`, `Muro`, `Negocio`, `Cabecera`, `Pie`,
-  `Migas`. `src/scripts/`: `colgar` (física), `letrero` (portada), `pinta`, `filtros` y `corte.js` (primera pantalla).
+  `Migas`. `src/scripts/`: `colgar` (física), `letrero` (portada), `pinta`, `filtros`, `mas` («Ver las N…» en celular)
+  y `corte.js` (primera pantalla).
 - `src/styles/base.css`: la parte de arriba es el prototipo aprobado, copiado tal cual; lo propio va al final.
 - `src/config.ts`: datos del estudio y precios. `src/contenido/`: casos, preguntas, rubros de venta y notas.
 - `data/`: regiones, comunas, rubros, `demos.json` (catálogo) y `demos-con-ficha.json` (demo → ficha).
 - `migrations/`: esquema de D1.
+
+## Cosas que no se ven en el código
+
+- La zona de `sitiazo.cl` agrega la barra final con un 308 a toda ruta sin punto, `/api/` incluida.
+- Fuera de `sitiazo.cl` (vistas previas) no se escribe en D1: el clic responde 204 y el alta, 503.
+- La Cache API no entiende `stale-while-revalidate`: `worker/web.ts` lo hace a mano.
+- D1 admite 5 `SELECT` por `UNION`.
 
 ## En el PC de Diego
 
