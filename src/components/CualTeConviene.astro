@@ -14,7 +14,8 @@ const PREGUNTAS = [
   { nombre: "pago", pregunta: "¿Cómo prefieres pagar?", opciones: [["mensual", "Mes a mes"], ["anual", "Un pago al año"], ["unico", "Comprarla de una vez"]] },
 ];
 ---
-<section class="ancho bloque lectura">
+<section class="ancho tramo">
+<div class="conviene lectura">
   <h2>¿Cuál te conviene?</h2>
   <p>Tres preguntas y te decimos qué plan elegir. Sin hablar con un vendedor.</p>
   <form id="selector">
@@ -28,6 +29,7 @@ const PREGUNTAS = [
     ))}
   </form>
   <div id="recomendacion" aria-live="polite"></div>
+</div>
 </section>
 <script>
   import { PLANS } from "../config.ts";

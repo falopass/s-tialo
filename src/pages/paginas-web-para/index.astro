@@ -1,12 +1,26 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Cierre from "../../components/Cierre.astro";
+import Muro from "../../components/Muro.astro";
 import { calzaRubro, rubrosPublicados } from "../../contenido/rubros.ts";
 import { demos } from "../../lib/demos.ts";
+import { TINTAS } from "../../lib/plancha.ts";
 import { CACHE_TEXTO, capital } from "../../lib/textos.ts";
+import "../../styles/estudio.css";
 
 const DESCRIPCION =
   "Páginas web para restaurantes, cafeterías, peluquerías, talleres, veterinarias, cabañas y más rubros, con demos reales de negocios de Chile.";
+
+// Las planchas de los rubros con más demos van más grandes.
+const conteo = rubrosPublicados(demos).map((r) => ({ r, n: demos.filter((d) => calzaRubro(r, d.rubro)).length }));
+const corte = [...conteo].sort((a, b) => b.n - a.n)[3]?.n ?? 0;
+const muro = conteo.map(({ r, n }, i) => ({
+  nombre: capital(r.nombre),
+  href: `/paginas-web-para/${r.slug}/`,
+  nota: `${n} demos`,
+  tinta: TINTAS[i % TINTAS.length] ?? "",
+  tam: n >= corte ? "g2" : "",
+}));
 
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
@@ -18,16 +32,14 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   estudio
   pintura="web"
 >
-  <div class="ancho bloque lectura">
+  <div class="ancho portadilla lectura">
     <h1>Webs por rubro. <em>Busca el tuyo.</em></h1>
     <p>Lo que necesita la página web de cada tipo de negocio, con demos reales que ya armamos.</p>
-    <ul class="lista">
-      {rubrosPublicados(demos).map((r) => (
-        <li>
-          <a href={`/paginas-web-para/${r.slug}/`}>{capital(r.nombre)} <span>{demos.filter((d) => calzaRubro(r, d.rubro)).length} demos</span></a>
-        </li>
-      ))}
-    </ul>
+  </div>
+  <div class="ancho tramo">
+    <div class="muro sobre-carton">
+      <Muro items={muro} />
+    </div>
   </div>
   <Cierre />
 </Base>

@@ -17,6 +17,7 @@ import {
 } from "../config.ts";
 import { faqJsonLd, planFaqs } from "../contenido/faqs.ts";
 import { CACHE_TEXTO } from "../lib/textos.ts";
+import "../styles/estudio.css";
 
 const DESCRIPCION = `Cuánto cuesta una página web para pyme en Chile: planes de diseño web desde ${STARTING_PRICE} con hosting y dominio incluidos, sin permanencia ni letras chicas.`;
 
@@ -56,17 +57,17 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   estudio
   pintura="web"
 >
-  <div class="ancho bloque lectura">
+  <div class="ancho portadilla lectura">
     <h1>Planes claros, <em>sin letra chica.</em></h1>
     <p>Desde {STARTING_PRICE} con hosting, dominio y ajustes incluidos. {ACTIVACION_FORMATTED} de activación y sin permanencia, o 12 meses por el precio de {MESES_PAGADOS_ANUAL}. El Básico también se puede comprar por {COMPRA_BASICO_FORMATTED}. El demo siempre es gratis.</p>
-    <h2>Tres tamaños, un mismo cuidado.</h2>
-    <div class="a-lo-ancho">
-      <Planes conEnlace={false} />
-    </div>
   </div>
+  <section class="ancho tramo lectura">
+    <h2>Tres tamaños, un mismo cuidado.</h2>
+    <Planes conEnlace={false} />
+  </section>
   <SinRiesgo />
   <CualTeConviene />
-  <section class="ancho bloque lectura">
+  <section class="ancho tramo lectura">
     <h2>Qué incluye cada plan.</h2>
     <div class="tabla">
       <table>
@@ -90,9 +91,9 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
       </table>
     </div>
   </section>
-  <section class="ancho bloque lectura">
+  <section class="ancho tramo lectura">
     <h2>Extras, si los necesitas.</h2>
-    <dl>
+    <dl class="tablero">
       {EXTRAS.map((e) => (
         <div>
           <dt><strong>{e.name}</strong></dt>
@@ -102,9 +103,11 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
       ))}
     </dl>
   </section>
-  <section class="ancho bloque lectura">
+  <section class="ancho tramo fila lectura">
     <h2>Preguntas sobre los planes.</h2>
-    <Preguntas items={planFaqs} />
+    <div>
+      <Preguntas items={planFaqs} />
+    </div>
   </section>
   <Cierre>¿No sabes cuál elegir? <em>Parte por el demo.</em></Cierre>
 </Base>

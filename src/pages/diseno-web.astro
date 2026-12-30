@@ -17,8 +17,15 @@ import {
 import { RANCHO } from "../contenido/rancho.ts";
 import { CTA_DEMO, linkDemo } from "../lib/contacto.ts";
 import { demos } from "../lib/demos.ts";
-import { CACHE_TEXTO, migasLd } from "../lib/textos.ts";
+import { CACHE_TEXTO } from "../lib/textos.ts";
+import "../styles/estudio.css";
 
+// Tres capturas colgadas a distinta altura; en celular se ven las dos primeras.
+const COLGADAS = [
+  { id: "fran-wartemberg", demo: "peluqueria-fran-wartemberg", cae: "0px" },
+  { id: "entre-raices", demo: "vivero-entre-raices", cae: "3.5rem" },
+  { id: "los-leones", demo: "restobar-los-leones", cae: "1.25rem" },
+];
 const PASOS = [
   { etapa: "Estructura", titulo: "Nos mandas tu Instagram o tu ficha de Google.", texto: "Con eso vemos tu rubro, tus fotos y cómo te encuentran hoy." },
   { etapa: "Forma", titulo: "En 48 horas te llega tu demo por WhatsApp.", texto: "Lo armamos con tus fotos y tus datos reales. Verlo no cuesta nada." },
@@ -49,80 +56,96 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   ogTitulo={`Tu página web desde ${STARTING_PRICE}.`}
   ruta="/diseno-web/"
   imagen={{ url: "/sitio/og/inicio.jpg", alt: "Sitiazo.cl, páginas web que sí venden" }}
-  ld={[SCHEMA.offerCatalog, migasLd([{ nombre: "Diseño web", ruta: "/diseno-web/" }])]}
+  ld={[SCHEMA.offerCatalog]}
+  migas={[{ nombre: "Diseño web" }]}
   estudio
   pintura="web"
 >
-  <section class="ancho bloque lectura" aria-label="Cómo nace tu web">
-    <h1>Tu página web desde <em>{PLANS.basico.priceFormatted}</em> al mes.</h1>
-    <p>Lista en {PLANS.basico.deliveryDays} días. Y antes de pagar, te mandamos gratis un demo con tus fotos por WhatsApp.</p>
-    <p>
-      <a class="timbre" href={linkDemo()} target="_blank" rel="noopener noreferrer">{CTA_DEMO}</a>
-      <a class="boton" href="#planes">Ver precios</a>
-    </p>
-    <p>Más {ACTIVACION_FORMATTED} de activación. O paga el año: 12 meses por {MESES_PAGADOS_ANUAL} y sin activación.</p>
-    <ul>{BENEFICIOS.map((b) => <li>{b}</li>)}</ul>
-    <form id="negocio" action="/contacto/" method="get" aria-label="Tu negocio">
-      <label class="campo" for="nombre-negocio">¿Cómo se llama tu negocio?
-        <input id="nombre-negocio" type="text" maxlength="48" autocomplete="organization" />
-      </label>
-      <p class="nota"><button class="boton" type="submit">{CTA_DEMO}</button></p>
-    </form>
-    <p><a href="/demos/peluqueria-fran-wartemberg/"><Captura id="fran-wartemberg" sizes="(min-width: 768px) 390px, 80vw" prioridad /></a></p>
-    <ol>
+  <section class="ancho portadilla apertura lectura" aria-label="Cómo nace tu web">
+    <div class="dice">
+      <h1>Tu página web desde <em>{PLANS.basico.priceFormatted}</em> al mes.</h1>
+      <p>Lista en {PLANS.basico.deliveryDays} días. Y antes de pagar, te mandamos gratis un demo con tus fotos por WhatsApp.</p>
+      <p class="botones">
+        <a class="timbre" href={linkDemo()} target="_blank" rel="noopener noreferrer">{CTA_DEMO}</a>
+        <a class="boton" href="#planes">Ver precios</a>
+      </p>
+    </div>
+    <ul class="muestrario">
+      {COLGADAS.map((c, i) => (
+        <li style={`--cae:${c.cae}`}>
+          <a class="colgada" href={`/demos/${c.demo}/`}>
+            <Captura id={c.id} sizes="(min-width: 60rem) 13vw, (min-width: 48rem) 30vw, 45vw" prioridad={i === 0} temprana={i > 0} />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div>
+      <p>Más {ACTIVACION_FORMATTED} de activación. O paga el año: 12 meses por {MESES_PAGADOS_ANUAL} y sin activación.</p>
+      <ul class="beneficios">{BENEFICIOS.map((b) => <li>{b}</li>)}</ul>
+      <form id="negocio" class="pide" action="/contacto/" method="get" aria-label="Tu negocio">
+        <label class="campo" for="nombre-negocio">¿Cómo se llama tu negocio?
+          <input id="nombre-negocio" type="text" maxlength="48" autocomplete="organization" />
+        </label>
+        <p class="nota"><button class="boton" type="submit">{CTA_DEMO}</button></p>
+      </form>
+    </div>
+    <ol class="pasos">
       {PASOS.map((p) => (
         <li>
-          <p>{p.etapa}</p>
           <h2>{p.titulo}</h2>
+          <p class="etapa">{p.etapa}</p>
           <p>{p.texto}</p>
         </li>
       ))}
     </ol>
   </section>
 
-  <section class="ancho bloque lectura" aria-label="Demos de otros rubros">
-    <Muestras ids={["nailsyus", "san-clemente", "infinity", "mym", "ius", "vista-hermosa", "prosaluddental", "fabiana"]} />
+  <section class="ancho tramo" aria-label="Demos de otros rubros">
+    <Muestras ids={["nailsyus", "san-clemente", "infinity", "mym", "ius", "vista-hermosa", "prosaluddental", "fabiana"]} corto={4} />
   </section>
 
-  <section class="ancho bloque lectura">
-    <h2>Uno como el tuyo <em>ya existe.</em></h2>
-    <p>Demos que armamos para negocios del Maule. Toca uno para verlo completo.</p>
-    <Muestras ids={["fran-wartemberg", "los-leones", "servimac", "la-granja", "entre-raices", "my-fusion"]} />
-    <p><a href="/demos/">Busca el tuyo entre los {demos.length} demos</a> o mira las <a href="/paginas-web-para/">webs por rubro</a></p>
+  <section class="ancho tramo vitrina lectura">
+    <div class="cabeza">
+      <h2>Uno como el tuyo <em>ya existe.</em></h2>
+      <p>Demos que armamos para negocios del Maule. Toca uno para verlo completo.</p>
+      <p class="suelto"><a href="/demos/">Busca el tuyo entre los {demos.length} demos</a> o mira las <a href="/paginas-web-para/">webs por rubro</a></p>
+    </div>
+    <Muestras ids={["fran-wartemberg", "los-leones", "servimac", "la-granja", "entre-raices", "my-fusion"]} corto={4} />
   </section>
 
-  <section id="planes" class="ancho bloque lectura">
+  <section id="planes" class="ancho tramo lectura">
     <h2>Un precio claro para cada tamaño de negocio.</h2>
-    <div class="a-lo-ancho">
-      <Planes />
+    <Planes />
+  </section>
+
+  <section class="ancho tramo rancho-web lectura">
+    <div>
+      <h2>Rancho Itahue ya tiene <em>su web.</em></h2>
+      <p>Un multiespacio rural de {RANCHO.city}, con salón de eventos, quinchos, piscinas y canchas. La armamos con el texto del dueño y fotos reales del rancho.</p>
+      <blockquote>
+        <p>“{RANCHO.cita.split(". ")[0]}.”</p>
+        <footer>Texto del dueño, publicado en {RANCHO.siteDisplay}</footer>
+      </blockquote>
+      <p class="suelto"><a href="/casos/rancho-itahue/">Ver el caso</a></p>
+    </div>
+    <div class="capturas-rancho">
+      <Captura id="rancho-escritorio" sizes="(min-width: 60rem) 52vw, 100vw" />
+      <Captura id="rancho-movil" sizes="(min-width: 60rem) 14vw, 45vw" />
     </div>
   </section>
 
-  <section class="ancho bloque lectura">
-    <h2>Rancho Itahue ya tiene <em>su web.</em></h2>
-    <p>Un multiespacio rural de {RANCHO.city}, con salón de eventos, quinchos, piscinas y canchas. La armamos con el texto del dueño y fotos reales del rancho.</p>
-    <blockquote>
-      <p>“{RANCHO.cita.split(". ")[0]}.”</p>
-      <footer>Texto del dueño, publicado en {RANCHO.siteDisplay}</footer>
-    </blockquote>
-    <p><a href="/casos/rancho-itahue/">Ver el caso</a></p>
-    <p><Captura id="rancho-escritorio" /></p>
-    <p><Captura id="rancho-movil" sizes="260px" /></p>
-  </section>
-
-  <section class="ancho bloque lectura">
+  <section class="ancho tramo lectura">
     <h2>Lo esencial, <em>en una ficha.</em></h2>
-    <dl>
+    <dl class="tablero corta" style="--cols:4">
       {FICHA.map((f) => (
         <div>
           <dt>{f.etiqueta}</dt>
-          <dd><strong>{f.valor}</strong></dd>
+          <dd><strong class="valor">{f.valor}</strong></dd>
           <dd>{f.detalle}</dd>
         </div>
       ))}
     </dl>
   </section>
-
   <div class="asoma">
     <Cierre />
     <img src="/img/transito-recorte.webp" alt="" width="952" height="1000" loading="lazy" />

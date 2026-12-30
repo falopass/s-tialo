@@ -1,0 +1,11 @@
+---
+/** Va justo después de un <details open>: en celular parte cerrado. Sin JavaScript queda abierto. */
+---
+<script is:inline>
+  ((detalle) => {
+    const ancho = matchMedia("(min-width: 60rem)");
+    const abre = () => (detalle.open = ancho.matches);
+    ancho.addEventListener("change", abre);
+    abre();
+  })(document.currentScript.previousElementSibling);
+</script>
