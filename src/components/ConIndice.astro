@@ -1,4 +1,6 @@
 ---
+import AbreEnAncho from "./AbreEnAncho.astro";
+
 /**
  * Lectura de 40rem con el índice de sus <h2> al costado, si son 4 o más. El índice sale del HTML ya
  * armado, así sirve igual para las notas en Markdown y para los textos legales. En `costado` va lo
@@ -22,16 +24,7 @@ const cuerpo = html.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_, atributos: strin
         <summary>Índice</summary>
         <ol>{titulos.map((t) => <li><a href={`#${t.id}`} set:html={t.texto} /></li>)}</ol>
       </details>
-      <script is:inline>
-        // En celular el índice parte cerrado. Sin JavaScript queda abierto.
-        (() => {
-          const indice = document.querySelector(".indice");
-          const ancho = matchMedia("(min-width: 60rem)");
-          const abre = () => (indice.open = ancho.matches);
-          ancho.addEventListener("change", abre);
-          abre();
-        })();
-      </script>
+      <AbreEnAncho />
       </Fragment>
     )}
   </div>

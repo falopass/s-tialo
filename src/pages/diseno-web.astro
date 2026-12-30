@@ -74,7 +74,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
       {COLGADAS.map((c, i) => (
         <li style={`--cae:${c.cae}`}>
           <a class="colgada" href={`/demos/${c.demo}/`}>
-            <Captura id={c.id} sizes="(min-width: 60rem) 13vw, (min-width: 48rem) 30vw, 45vw" prioridad={i === 0} temprana={i === 1} />
+            <Captura id={c.id} sizes="(min-width: 60rem) 13vw, (min-width: 48rem) 30vw, 45vw" prioridad={i === 0} temprana={i > 0} />
           </a>
         </li>
       ))}
@@ -101,7 +101,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   </section>
 
   <section class="ancho tramo" aria-label="Demos de otros rubros">
-    <Muestras ids={["nailsyus", "san-clemente", "infinity", "mym", "ius", "vista-hermosa", "prosaluddental", "fabiana"]} />
+    <Muestras ids={["nailsyus", "san-clemente", "infinity", "mym", "ius", "vista-hermosa", "prosaluddental", "fabiana"]} corto={4} />
   </section>
 
   <section class="ancho tramo vitrina lectura">
@@ -110,7 +110,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
       <p>Demos que armamos para negocios del Maule. Toca uno para verlo completo.</p>
       <p class="suelto"><a href="/demos/">Busca el tuyo entre los {demos.length} demos</a> o mira las <a href="/paginas-web-para/">webs por rubro</a></p>
     </div>
-    <Muestras ids={["fran-wartemberg", "los-leones", "servimac", "la-granja", "entre-raices", "my-fusion"]} />
+    <Muestras ids={["fran-wartemberg", "los-leones", "servimac", "la-granja", "entre-raices", "my-fusion"]} corto={4} />
   </section>
 
   <section id="planes" class="ancho tramo lectura">
@@ -136,7 +136,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
 
   <section class="ancho tramo lectura">
     <h2>Lo esencial, <em>en una ficha.</em></h2>
-    <dl class="tablero" style="--cols:4">
+    <dl class="tablero corta" style="--cols:4">
       {FICHA.map((f) => (
         <div>
           <dt>{f.etiqueta}</dt>

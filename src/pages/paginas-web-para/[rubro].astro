@@ -1,6 +1,7 @@
 ---
 /** Página por rubro: solo existe con MIN_DEMOS demos reales o más (ver contenido/rubros.ts). */
 import Base from "../../layouts/Base.astro";
+import AbreEnAncho from "../../components/AbreEnAncho.astro";
 import AccionPlan from "../../components/AccionPlan.astro";
 import Cierre from "../../components/Cierre.astro";
 import Muestras from "../../components/Muestras.astro";
@@ -47,18 +48,18 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   </div>
 
   <section class="ancho tramo lectura">
-    <h2>{propios.length} demos de {r.nombre} que ya armamos.</h2>
-    <div class:list={["rubro-demos", resto.length > 0 && "con-fotos"]}>
-      {resto.length > 0 && <Muestras ids={resto} sizes="(min-width: 60rem) 17vw, 45vw" />}
-      <div>
+    <details class="plegable lista-demos" open>
+      <summary><h2>{propios.length} demos de {r.nombre} que ya armamos.</h2></summary>
+      <div class:list={["rubro-demos", resto.length > 0 && "con-fotos"]}>
+        {resto.length > 0 && <Muestras ids={resto} sizes="(min-width: 60rem) 17vw, 45vw" />}
         <ul class="lista demos-rubro">
           {propios.slice(0, 24).map((d) => <li><a href={`/demos/${d.slug}/`}>{d.nombre}</a> · {d.rubro} · {d.ciudad}</li>)}
         </ul>
-        <p class="suelto"><a href="/demos/">Ver los {demos.length} demos del catálogo</a></p>
       </div>
-    </div>
+    </details>
+    <AbreEnAncho />
+    <p class="suelto"><a href="/demos/">Ver los {demos.length} demos del catálogo</a></p>
   </section>
-
   <section class="ancho tramo lectura">
     <h2>Lo que necesita la web de {r.nombre}.</h2>
     <dl class="tablero" style="--cols:2">

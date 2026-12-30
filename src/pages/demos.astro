@@ -31,8 +31,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <p>Webs de muestra que armamos para negocios de Chile, con sus fotos y sus datos. Si tu rubro está aquí, ya sabes cómo se vería la tuya.</p>
   </div>
   <section class="ancho tramo destacadas" aria-label="Demos destacados">
-    <Muestras ids={DESTACADOS} sizes="(min-width: 60rem) 15vw, 45vw" />
-    <button type="button" class="boton ver-mas" hidden>Ver más muestras</button>
+    <Muestras ids={DESTACADOS} sizes="(min-width: 60rem) 15vw, 45vw" tempranas={6} corto={6} />
     <p class="por-rubro">
       Webs por rubro:
       {rubrosPublicados(demos).map((r) => <Fragment> <a href={`/paginas-web-para/${r.slug}/`}>{r.nombre}</a></Fragment>)}
@@ -44,7 +43,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     </label>
     <p id="cuantos" role="status">{demos.length} demos</p>
     {familias.map((f, i) => (
-      <details class="familia" data-familia={f.titulo} id={`familia-${i}`}>
+      <details class="familia plegable" data-familia={f.titulo} id={`familia-${i}`}>
         <summary><h2>{f.titulo} <span>{f.demos.length}</span></h2></summary>
         <ul>
           {f.demos.map((d) => <li><a href={`/demos/${d.slug}/`}>{d.nombre}</a>{[d.rubro, d.ciudad].filter(Boolean).map((dato) => ` · ${dato}`)}</li>)}
@@ -91,18 +90,5 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     campo?.addEventListener("input", filtrar);
     // El navegador puede restaurar lo escrito al volver atrás.
     filtrar();
-
-    // En celular se ven seis muestras; el resto, con el botón. Sin JavaScript se ven todas.
-    const destacadas = document.querySelector(".destacadas");
-    const mas = destacadas?.querySelector<HTMLButtonElement>(".ver-mas");
-    if (destacadas && mas) {
-      destacadas.classList.add("corto");
-      mas.hidden = false;
-      mas.addEventListener("click", () => {
-        destacadas.classList.remove("corto");
-        mas.remove();
-        destacadas.querySelectorAll("li")[6]?.querySelector("a")?.focus();
-      });
-    }
   </script>
 </Base>
