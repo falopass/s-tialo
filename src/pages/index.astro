@@ -111,7 +111,7 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
         <Plancha colgada class="rubro" nombre={rubro.nombre}>
           <span class="cambia" aria-hidden="true">Cambiar <span>rubro</span></span>
           <select name="rubro" aria-label="Rubro">
-            {listaRubros.map((r) => <option value={r.slug} selected={r === rubro}>{r.nombre}</option>)}
+            {listaRubros.map((r) => <option value={r.slug} selected={r === rubro} data-n={enRubro.get(r.slug)}>{r.nombre}</option>)}
           </select>
         </Plancha>
         <Plancha colgada class="comuna" tinta="t-rojo" nombre={comuna.nombre}>
@@ -149,6 +149,18 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
     </div>
   </form>
   <form id="busca" action="/buscar/" method="get"></form>
+  <dialog class="elige" aria-labelledby="elige-titulo">
+    <div class="plancha colgada">
+      <i class="filete" aria-hidden="true"></i>
+      <div class="arriba">
+        <h2 id="elige-titulo" tabindex="-1">Elige</h2>
+        <button type="button" class="boton cierra">Cerrar</button>
+      </div>
+      <label class="campo"><span>Busca</span><input type="search" autocomplete="off" enterkeyhint="go" /></label>
+      <p role="status"></p>
+      <div class="opciones"></div>
+    </div>
+  </dialog>
 
   <div class="resto">
     <Franjas arriba="#1fb5ae" abajo="#f5ead0" />

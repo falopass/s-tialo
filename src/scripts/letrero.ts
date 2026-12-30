@@ -1,5 +1,6 @@
 /* El letrero de la portada: elegir rubro y comuna arma las planchas. Sin esto, el formulario va por GET. */
 import { cae, empuja, rotula } from "./colgar.ts";
+import { conPanel } from "./elige.ts";
 
 /** `v`: vecinas de cada comuna, como posiciones en la lista. `n`: rubro → comuna → cantidad. */
 interface Datos {
@@ -23,6 +24,19 @@ if (f) {
 
   const nombreRubro = () => rubro.selectedOptions[0]?.text ?? "";
   const nombreComuna = () => nombres.get(comuna.value) ?? "Todo Chile";
+  /** Negocios del rubro elegido en una comuna; sin comuna, en todo Chile. */
+  const cuantos = (c: string) => {
+    const tienen = D.n[rubro.value];
+    return tienen && (c ? (tienen[c] ?? 0) : Object.values(tienen).reduce((a, b) => a + b, 0));
+  };
+  const nombraRubro = conPanel(rubro, { titulo: "Elige un rubro", busca: "Busca un rubro", cantidad: (o) => Number(o.dataset.n) });
+  const nombraComuna = conPanel(comuna, { titulo: "Elige una comuna", busca: "Busca una comuna o región", cantidad: (o) => cuantos(o.value) });
+  const rotulos = () => {
+    rotula($(".rubro .rotulo"), nombreRubro());
+    rotula($(".comuna .rotulo"), nombreComuna());
+    nombraRubro(nombreRubro());
+    nombraComuna(nombreComuna());
+  };
   const caen = (cual: "rubro" | "comuna") =>
     (cual === "rubro" ? [".rubro", ".comuna", ".numero"] : [".comuna", ".numero"]).forEach((s, i) => cae($(s), i));
 
@@ -37,8 +51,7 @@ if (f) {
 
   const pide = (r: string, cual: "rubro" | "comuna") => {
     filtra();
-    rotula($(".rubro .rotulo"), nombreRubro());
-    rotula($(".comuna .rotulo"), nombreComuna());
+    rotulos();
     $(".numero b").textContent = "…";
     $(".numero small").textContent = "negocios";
     $(".pasa").classList.add("vacia");
@@ -71,10 +84,9 @@ if (f) {
     boton.removeAttribute("aria-disabled");
     if (cual === "rubro") filtra();
     const c = comuna.value;
-    const n = c ? (tienen[c] ?? 0) : Object.values(tienen).reduce((a, b) => a + b, 0);
+    const n = cuantos(c) ?? 0;
     const texto = n.toLocaleString("es-CL");
-    rotula($(".rubro .rotulo"), nombreRubro());
-    rotula($(".comuna .rotulo"), nombreComuna());
+    rotulos();
     $(".numero b").textContent = texto;
     $(".numero small").textContent = n === 1 ? "negocio" : "negocios";
     const cerca = vecinas.get(c) ?? [];
