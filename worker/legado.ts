@@ -24,11 +24,11 @@ function claveR2(ruta: string): string {
 }
 
 /**
- * Franja estática al final de la demo: es el enlace de la demo a la ficha del directorio. Bajo 768px deja
- * 88px abajo para que el botón flotante de la demo no la tape; el `clamp` lo hace sin hoja de estilos.
+ * Franja estática al final de la demo: es el enlace de la demo a la ficha del directorio. Deja 88px abajo
+ * para que el botón flotante de la demo no la tape.
  */
 const franja = (ficha: string) =>
-  `<aside style="display:block;position:static;box-sizing:border-box;width:100%;flex:0 0 auto;margin:0;padding:18px 20px clamp(18px,calc((768px - 100vw)*999),88px);border-top:6px solid #7a1e2c;background:#f7b512;color:#1a1512;font:700 16px/1.5 system-ui,sans-serif;text-align:center">` +
+  `<aside style="display:block;position:static;box-sizing:border-box;width:100%;flex:0 0 auto;margin:0;padding:18px 20px 88px;border-top:6px solid #7a1e2c;background:#f7b512;color:#1a1512;font:700 16px/1.5 system-ui,sans-serif;text-align:center">` +
   `<a href="/empresa/${ficha}/" style="display:inline-block;min-height:24px;color:#1a1512;text-decoration:underline">Este negocio está en Sitiazo: teléfono, dirección y cómo llegar</a></aside>`;
 
 function armar(objeto: R2ObjectBody, ruta: string, version: string): Response {
