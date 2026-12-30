@@ -47,7 +47,7 @@ const base = conComuna ? e.nombre : `${e.nombre} en ${comuna.nombre}`;
 const datosContacto = [e.telefono && "teléfono", e.direccion && "dirección"].filter(Boolean);
 const hay = datosContacto.join(" y ") || "ficha";
 const lista = datosContacto.join(", ") || "ficha";
-const desc = descripcion(
+const armada = descripcion(
   `${e.nombre}, ${rubro.singular} en ${comuna.nombre}.`,
   ["Cómo llegar en el mapa.", ...(otras.length ? ["Negocios cercanos del mismo rubro."] : []), "Ficha en el directorio Sitiazo."],
   [
@@ -57,6 +57,8 @@ const desc = descripcion(
     `Datos leídos el ${leido}.`,
   ],
 );
+// Con los datos puestos puede quedar a uno o dos caracteres de 135 y que ninguna frase de relleno quepa.
+const desc = armada.length < 135 ? `${armada} Ver en el mapa.` : armada;
 
 const ld = {
   "@context": "https://schema.org",
@@ -77,7 +79,7 @@ const ld = {
 
 // El botón rojo llama; sin teléfono, escribe por WhatsApp, y sin ninguno lleva al mapa.
 const boton = e.telefono
-  ? { texto: `Llamar al ${telefonoCorto(e.telefono)}`, href: enlaceTelefono(e.telefono), clic: "tel" }
+  ? { texto: `Llamar al ${telefonoCorto(e.telefono).replaceAll(" ", "\u00a0")}`, href: enlaceTelefono(e.telefono), clic: "tel" }
   : e.whatsapp
     ? { texto: "Escribir por WhatsApp", href: enlaceWhatsApp(e.whatsapp), clic: "wa" }
     : { texto: "Cómo llegar", href: mapa, clic: "mapa" };

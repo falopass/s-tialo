@@ -60,9 +60,10 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
   </div>
   <div class="ancho bloque">
     <h2>Rubros</h2>
-    <ul class="acciones">
+    <ul class="acciones de-doce">
       {rubros.map(({ rubro, n }) => <li><a class="chica" href={rutaRubro(rubro)}>{rubro.nombre} <b>{numero(n)}</b></a></li>)}
     </ul>
+    {rubros.length > 12 && <button type="button" class="boton mas-celular" data-mas="13" hidden>Ver los {numero(rubros.length)} rubros</button>}
   </div>
   <div class="ancho bajo-letrero">
     <h2>Negocios</h2>

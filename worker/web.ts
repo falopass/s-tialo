@@ -74,7 +74,7 @@ async function desdeCache(pedido: Request, clave: string, env: Env, ctx: Executi
 
 /**
  * Páginas de Astro. Guarda en la caché del centro de datos las que se declaran `public`, separadas por
- * versión publicada. En la dirección de revisión esa caché no actúa: empieza a servir con el dominio propio.
+ * versión publicada.
  */
 export async function pagina(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return renderizar(request, env, ctx);

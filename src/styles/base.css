@@ -294,7 +294,7 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 .mas-celular { margin-top: 1rem; }
 @media (min-width: 48rem) { .mas-celular { display: none; } }
 @media (max-width: 47.99rem) {
-  .paradas.corto li:nth-child(n + 13), .filtrable.corto:not(.buscando) li:nth-child(n + 25) { display: none; }
+  .paradas.corto li:nth-child(n + 13), .de-doce.corto li:nth-child(n + 13), .filtrable.corto:not(.buscando) li:nth-child(n + 25) { display: none; }
   .buscando + .mas-celular { display: none; }
 }
 
