@@ -1,0 +1,91 @@
+---
+import Guia from "../../components/Guia.astro";
+
+const GASVALPO = "https://www.gasvalpo.cl/gv2c/pdf/tarifas/TarifasSSTT21042026GVLosAndes.pdf";
+const FONTANERO = "https://fontanero.cl/tarifas";
+const BIENVALP = "https://www.bienvalp.cl/wp-content/uploads/2025/12/gasfiteria-2026.pdf";
+const SECGAS = "https://secgasfiter.cl/mantencion-calefont/";
+const preguntas = [
+  { question: "¿Cuánto cobra un gasfíter por ir a ver el problema?", answer: "En los tarifarios que leímos, la visita con presupuesto va de $22.500 (Gasvalpo, con IVA) a un rango de $25.000 a $60.000 (Fontanero.cl). Pregunta si se descuenta cuando aceptas el trabajo." },
+  { question: "¿Cuánto cuesta instalar un calefont?", answer: "Gasvalpo publica $75.000 con IVA si va en el mismo lugar del anterior, y Fontanero.cl un rango de $70.000 a $120.000. El equipo, el ducto y los cambios en la cañería se cobran aparte." },
+  { question: "¿Cada cuánto se hace la mantención del calefont?", answer: "La SEC recomienda al menos una vez al año, con un instalador de gas autorizado." },
+  { question: "¿Es más caro de noche o en feriado?", answer: "Sí, casi siempre. Gasvalpo, por ejemplo, suma $20.000 por atender en horario inhábil. Pide el recargo antes de que salgan a tu casa." },
+];
+const fuentes = [
+  { nombre: "Gasvalpo, tarifas de servicio técnico, Los Andes", url: GASVALPO, fecha: "21 de abril de 2026, con IVA" },
+  { nombre: "Fontanero.cl, tarifas", url: FONTANERO, fecha: "leído en diciembre de 2026" },
+  { nombre: "Bienestar Valparaíso, convenio de gasfitería 2026", url: BIENVALP, fecha: "precios de convenio para afiliados" },
+  { nombre: "SEC Gasfiter, mantención de calefont", url: SECGAS, fecha: "leído en diciembre de 2026, con IVA" },
+  { nombre: "SEC, uso seguro de calefones", url: "https://www.sec.cl/calefones", fecha: "leído en diciembre de 2026" },
+  { nombre: "SEC, sello verde", url: "https://www.sec.cl/sello-verde-ok/", fecha: "leído en diciembre de 2026" },
+  { nombre: "Decreto 66, instalaciones interiores de gas", url: "https://www.bcn.cl/leychile/navegar?idNorma=263058", fecha: "artículo 4" },
+];
+---
+<Guia
+  slug="cuanto-cuesta-gasfiter-chile-2027"
+  preguntas={preguntas}
+  fuentes={fuentes}
+  sigue={[
+    { texto: "Gasfíter por comuna", href: "/rubro/gasfiter/" },
+    { texto: "Electricistas por comuna", href: "/rubro/electricistas/" },
+    { texto: "Ferreterías por comuna", href: "/rubro/ferreterias/" },
+    { texto: "Climatización por comuna", href: "/rubro/climatizacion/" },
+  ]}
+>
+  <p slot="respuesta">Según tarifas publicadas en 2026, <strong>la visita de un gasfíter cuesta entre $22.500 y $60.000</strong>, destapar un WC entre $80.000 y $130.000, e instalar un calefont entre $70.000 y $120.000, sin el equipo. No hay tarifa oficial. Todo trabajo en gas exige un <strong>instalador con licencia SEC</strong>.</p>
+
+  <h2>Tabla de precios por trabajo</h2>
+  <div class="tabla">
+    <table>
+      <thead><tr><th scope="col">Trabajo</th><th scope="col">Gasvalpo, con IVA</th><th scope="col">Fontanero.cl</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Visita y presupuesto</th><td>$22.500</td><td>$25.000 a $60.000</td></tr>
+        <tr><th scope="row">Destape de WC</th><td>Sin dato</td><td>$80.000 a $130.000</td></tr>
+        <tr><th scope="row">Instalar calefont</th><td>$75.000, mismo lugar</td><td>$70.000 a $120.000</td></tr>
+        <tr><th scope="row">Mantención de calefont</th><td>Sin dato</td><td>$77.350 a $120.000</td></tr>
+        <tr><th scope="row">Mantención de caldera mural</th><td>$98.000</td><td>Sin dato</td></tr>
+        <tr><th scope="row">Instalar cocina</th><td>$60.000</td><td>Sin dato</td></tr>
+        <tr><th scope="row">Instalar encimera u horno</th><td>$55.000</td><td>Sin dato</td></tr>
+        <tr><th scope="row">Revisar la red interior de gas</th><td>$44.000</td><td>Sin dato</td></tr>
+        <tr><th scope="row">Certificar y tramitar en la SEC</th><td>$192.400</td><td>Sin dato</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>El tarifario de Gasvalpo es del 21 de abril de 2026 y corresponde a Los Andes. Fontanero.cl no dice si sus valores incluyen IVA: pregúntalo, porque un 19 % cambia la comparación.</p>
+  <p>Otro valor publicado: <a href={SECGAS} rel="noopener">SEC Gasfiter</a> ofrece la mantención de calefont desde $55.000 con IVA.</p>
+
+  <h2>Con convenio se paga menos</h2>
+  <p>Hay servicios de bienestar con gasfíter en convenio. El de <a href={BIENVALP} rel="noopener">Bienestar Valparaíso para 2026</a> muestra la diferencia: visita a $5.000, destape de lavaplatos a $40.118, destape domiciliario a $43.002, limpieza de calefont a $29.035 e instalación a $47.265.</p>
+  <p>Antes de llamar a un particular, revisa si tu trabajo, tu seguro de hogar o la administración de tu edificio ya tiene uno.</p>
+
+  <h2>Qué hace subir el precio</h2>
+  <ul>
+    <li><strong>La hora.</strong> Noches, domingos y feriados llevan recargo. En Gasvalpo son $20.000.</li>
+    <li><strong>El acceso.</strong> Romper cerámica, picar un muro o trabajar en altura se cobra aparte, y la reparación de la terminación también.</li>
+    <li><strong>Los materiales.</strong> Un presupuesto debe separar mano de obra y repuestos. Pide marca y modelo de lo que van a instalar.</li>
+    <li><strong>La edad del equipo.</strong> Gasvalpo no trabaja artefactos de más de 10 años. Si otro servicio acepta el tuyo, pregunta qué garantía deja.</li>
+    <li><strong>La causa.</strong> Un destape con sopapo no vale lo mismo que uno con máquina o con cámara.</li>
+  </ul>
+
+  <h2>Cuándo necesitas licencia SEC</h2>
+  <p>Para cambiar una llave de agua, un flexible o un sifón no hace falta. Para el gas, sí: el Decreto 66 reserva a los instaladores autorizados la instalación, mantención, reparación, conexión y desconexión de artefactos a gas.</p>
+  <p>Comprobarlo toma un minuto. En la guía para <a href="/guias/como-verificar-electricista-sec-chile-2027/">verificar una licencia SEC</a> está el paso a paso, que sirve igual para gas.</p>
+
+  <h2>Calefont y sello verde: lo mínimo de seguridad</h2>
+  <ul>
+    <li>Mantención al menos una vez al año.</li>
+    <li>Nunca dentro del baño.</li>
+    <li>El ducto de salida de gases no puede ser corrugado, y la conexión no puede ser una manguera.</li>
+    <li>La llama debe verse azul. Si es amarilla o naranja, apágalo y llama a un instalador.</li>
+  </ul>
+  <p>En edificios y casas con gas, la inspección periódica se hace cada dos años y termina en un sello. Verde es instalación segura. Amarillo, defectos serios que hay que reparar pronto. Rojo, instalación peligrosa.</p>
+
+  <h2>Qué pedir antes de aceptar</h2>
+  <ol>
+    <li>Precio de la visita y si se descuenta del trabajo.</li>
+    <li>Presupuesto escrito, con IVA, materiales y plazo.</li>
+    <li>Garantía en días y qué cubre.</li>
+    <li>Boleta o factura.</li>
+    <li>En gas, RUT y clase de licencia, para validarlos antes de abrir la puerta.</li>
+  </ol>
+</Guia>

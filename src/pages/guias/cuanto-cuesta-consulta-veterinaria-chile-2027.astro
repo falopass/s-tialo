@@ -1,0 +1,90 @@
+---
+import Guia from "../../components/Guia.astro";
+
+const VETURGENCIA = "https://veturgencia.cl/";
+const LASCONDES = "https://vetlascondes.cl/products/consulta-general";
+const UDEC = "https://clinicaveterinaria.udec.cl/";
+const VETALIS = "https://vetalis.cl/";
+const PINTANA = "https://www.veterinariapintana.cl/tabla-de-precios";
+const CENTRAL = "https://www.ecentral.cl/valores-veterinaria-municipal";
+const preguntas = [
+  { question: "¿Cuánto vale una consulta veterinaria general?", answer: "Entre $23.000 y $36.000 de lunes a viernes en las cuatro clínicas particulares que comparamos en diciembre de 2026. En una veterinaria municipal puede costar menos de $7.000 si vives en la comuna." },
+  { question: "¿Cuánto cuesta una urgencia veterinaria?", answer: "En VetUrgencia, de San Miguel, $40.000 de lunes a viernes y $45.000 en fin de semana y festivos. En Vetalis, de Punta Arenas, $42.000. Exámenes, remedios y hospitalización se suman a ese valor." },
+  { question: "¿La consulta incluye la vacuna o los exámenes?", answer: "No. La consulta paga la atención del veterinario y el examen físico. Vacunas, sangre, radiografías y remedios se cobran aparte." },
+  { question: "¿Cómo accedo a la veterinaria municipal?", answer: "Cada municipio pone sus reglas y lo normal es que atienda a los vecinos de la comuna, con hora. Pregunta en la tuya qué documento piden para acreditar domicilio." },
+];
+const fuentes = [
+  { nombre: "VetUrgencia, San Miguel", url: VETURGENCIA, fecha: "leído el 30 de diciembre de 2026" },
+  { nombre: "Clínica Veterinaria Las Condes", url: LASCONDES, fecha: "leído el 30 de diciembre de 2026, con impuesto" },
+  { nombre: "Clínica Veterinaria de la Universidad de Concepción", url: UDEC, fecha: "leído el 30 de diciembre de 2026" },
+  { nombre: "Vetalis, Punta Arenas", url: VETALIS, fecha: "leído el 30 de diciembre de 2026, con impuestos" },
+  { nombre: "Municipalidad de La Pintana, tabla de precios", url: PINTANA, fecha: "valores en UTM de octubre de 2026" },
+  { nombre: "Municipalidad de Estación Central, valores", url: CENTRAL, fecha: "leído el 30 de diciembre de 2026" },
+];
+---
+<Guia
+  slug="cuanto-cuesta-consulta-veterinaria-chile-2027"
+  preguntas={preguntas}
+  fuentes={fuentes}
+  sigue={[
+    { texto: "Veterinarias por comuna", href: "/rubro/veterinarias/" },
+    { texto: "Veterinarias en Talca", href: "/veterinarias/talca/" },
+    { texto: "Farmacias de turno de hoy", href: "/farmacias-de-turno/" },
+  ]}
+>
+  <p slot="respuesta">Una consulta veterinaria general cuesta <strong>entre $23.000 y $36.000</strong> de lunes a viernes en clínicas particulares chilenas que publican su precio. <strong>La urgencia va de $40.000 a $45.000</strong>. En una veterinaria municipal, el vecino paga cerca de $6.000.</p>
+
+  <h2>Precio de la consulta en clínicas particulares</h2>
+  <div class="tabla">
+    <table>
+      <thead><tr><th scope="col">Clínica</th><th scope="col">Lunes a viernes</th><th scope="col">Fin de semana y festivos</th><th scope="col">Urgencia</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Universidad de Concepción</th><td>$23.000</td><td>Sin dato</td><td>Sin dato</td></tr>
+        <tr><th scope="row">VetUrgencia, San Miguel</th><td>$25.000</td><td>$30.000</td><td>$40.000 a $45.000</td></tr>
+        <tr><th scope="row">Vetalis, Punta Arenas</th><td>$30.000</td><td>$37.000</td><td>$42.000</td></tr>
+        <tr><th scope="row">Veterinaria Las Condes</th><td>$36.000</td><td>Sin dato</td><td>Sin dato</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Son los valores que cada clínica tenía en su sitio el 30 de diciembre de 2026. Cuatro clínicas no son un promedio del país: sirven para saber si lo que te cobran está dentro de lo que otros publican.</p>
+  <p>Hay consultas que cuestan más por su cuenta. La especialidad en la clínica de la Universidad de Concepción vale $50.000, y la consulta felina de VetUrgencia, $70.000.</p>
+
+  <h2>Precio en una veterinaria municipal</h2>
+  <div class="tabla">
+    <table>
+      <thead><tr><th scope="col">Atención</th><th scope="col">La Pintana</th><th scope="col">Estación Central</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Consulta</th><td>$5.770</td><td>$6.352</td></tr>
+        <tr><th scope="row">Vacuna canina óctuple o similar</th><td>$7.220</td><td>$7.058</td></tr>
+        <tr><th scope="row">Vacuna felina</th><td>$9.380</td><td>$7.058</td></tr>
+        <tr><th scope="row">Vacuna antirrábica</th><td>$7.220</td><td>$2.470</td></tr>
+        <tr><th scope="row">Esterilizar una gata o un gato</th><td>$13.710</td><td>$17.647, con microchip</td></tr>
+        <tr><th scope="row">Esterilizar un perro o una perra</th><td>$17.320</td><td>$21.176 a $28.235, con microchip</td></tr>
+        <tr><th scope="row">Microchip</th><td>$10.830</td><td>$4.941</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Los municipios fijan estos valores en UTM, así que el monto en pesos cambia un poco cada mes. Pregunta también por los operativos de esterilización gratuitos: varios municipios los hacen durante el año y los avisan en sus redes.</p>
+
+  <h2>Qué se cobra aparte de la consulta</h2>
+  <p>La consulta paga la atención del veterinario y el examen físico. Lo demás se suma. Tres ejemplos publicados:</p>
+  <ul>
+    <li><strong>Radiografía:</strong> $50.000 una vista y $75.000 dos vistas, en VetUrgencia.</li>
+    <li><strong>Vacunas:</strong> óctuple canina a $34.200, antirrábica a $30.800 y triple felina a $35.200, en Vetalis, de lunes a viernes.</li>
+    <li><strong>Control:</strong> $15.000 en la Universidad de Concepción y $22.900 en Vetalis. Volver por lo mismo cuesta menos que una consulta nueva.</li>
+  </ul>
+
+  <h2>Cuándo ir a urgencia y cuándo esperar hora</h2>
+  <p>La urgencia cuesta entre un 40 % y un 80 % más que la consulta con hora, pero hay casos en que no se espera: dificultad para respirar, convulsiones, atropello, sangrado que no para, abdomen hinchado y duro, sospecha de veneno o un gato que intenta orinar y no puede. Llama mientras vas en camino para que preparen la llegada.</p>
+  <p>Un control de vacunas, una herida pequeña y limpia o una picazón de días pueden ir con hora. Si dudas, llama a la clínica y describe lo que ves.</p>
+
+  <h2>Cómo pagar menos sin arriesgar a tu mascota</h2>
+  <ol>
+    <li>Pide el precio de la consulta y de los exámenes antes de autorizarlos. Una clínica seria entrega el presupuesto por escrito.</li>
+    <li>Pregunta qué examen es indispensable hoy y cuál puede esperar.</li>
+    <li>Ve en día de semana cuando el caso lo permita.</li>
+    <li>Revisa si tu municipio tiene veterinaria u operativos.</li>
+    <li>Mantén al día vacunas y desparasitación: cuestan menos que el tratamiento.</li>
+  </ol>
+  <p>No le des remedios de personas a tu perro o gato para ahorrarte la visita. El paracetamol, por ejemplo, es tóxico para los gatos.</p>
+</Guia>

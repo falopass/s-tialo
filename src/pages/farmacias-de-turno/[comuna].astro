@@ -72,7 +72,7 @@ Astro.response.headers.set("cache-control", cacheFarmacias(datos.parcial));
     <p class="respuesta">
       {primera ? (
         <Fragment>
-          Hoy, {fecha}, en {comuna.nombre} {turno.length === 1 ? "está de turno" : `hay ${turno.length} farmacias de turno:`} <strong>{donde(primera)}</strong>, {horarioDe(primera)}{turno.length === 2 && turno[1] && <Fragment>, y <strong>{donde(turno[1])}</strong>, {horarioDe(turno[1])}</Fragment>}{turno.length > 2 && ", y las demás de esta lista"}.
+          {`Hoy, ${fecha}, en ${comuna.nombre} ${turno.length === 1 ? "está de turno" : `hay ${turno.length} farmacias de turno:`} `}<strong>{donde(primera)}</strong>, {horarioDe(primera)}{turno.length === 2 && turno[1] && <Fragment>, y <strong>{donde(turno[1])}</strong>, {horarioDe(turno[1])}</Fragment>}{turno.length > 2 && ", y las demás de esta lista"}.
         </Fragment>
       ) : datos.parcial ? (
         <Fragment>Todavía no tenemos la lectura de hoy, {fecha}, del Ministerio de Salud. Vuelve en unos minutos o mira el <a href={FUENTE_MINSAL} rel="noopener">buscador oficial</a>.</Fragment>

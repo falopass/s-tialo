@@ -1,0 +1,81 @@
+---
+import Guia from "../../components/Guia.astro";
+
+const VALIDADOR = "https://wlhttp.sec.cl/validadorInstaladores/";
+const BUSCADOR = "https://wlhttp.sec.cl/buscadorinstaladores/buscador.do";
+const preguntas = [
+  { question: "¿Cómo sé si un electricista está autorizado por la SEC?", answer: "Pídele su RUT o su credencial y búscalo en el validador de instaladores de la SEC, que es gratis y no pide clave. Debe aparecer con licencia vigente y con la clase que corresponde a tu trabajo." },
+  { question: "¿Cuánto cuesta un TE1?", answer: "No hay tarifa oficial. En diciembre de 2026 encontramos valores publicados de $160.000 a $350.000 para una casa con empalme de hasta 10 kW. La inscripción en la SEC no tiene costo: lo que pagas es el trabajo del instalador." },
+  { question: "¿La licencia SEC de electricidad sirve para gas?", answer: "No. Son licencias distintas. Las de electricidad van de la A a la D, y las de gas llevan número. Quien interviene un calefont o una cocina a gas necesita licencia de gas." },
+];
+const fuentes = [
+  { nombre: "SEC, validador de instaladores", url: VALIDADOR, fecha: "leído en diciembre de 2026" },
+  { nombre: "SEC, buscador de instaladores autorizados", url: BUSCADOR, fecha: "leído en diciembre de 2026" },
+  { nombre: "SEC, licencias de instaladores eléctricos", url: "https://www.sec.cl/area-instaladores/instaladores-electricos", fecha: "leído en diciembre de 2026" },
+  { nombre: "SEC, licencias de instaladores de gas", url: "https://www.sec.cl/area-instaladores/instaladores-de-gas", fecha: "leído en diciembre de 2026" },
+  { nombre: "SEC, por qué exigir la licencia", url: "https://www.sec.cl/area-ciudadana/licencia-de-instaladora-o-instalador/", fecha: "leído en diciembre de 2026" },
+  { nombre: "ChileAtiende, declaración de instalaciones en el e-declarador", url: "https://www.chileatiende.gob.cl/fichas/2656-declaracion-de-instalaciones-a-traves-de-e", fecha: "leído en diciembre de 2026" },
+  { nombre: "Decreto 66, instalaciones interiores de gas", url: "https://www.bcn.cl/leychile/navegar?idNorma=263058", fecha: "artículo 4" },
+  { nombre: "Electricistas Chile, precio del TE1", url: "https://electricistaschile.cl/te1", fecha: "leído en diciembre de 2026" },
+  { nombre: "TE1 Santiago, precio del TE1", url: "https://te1santiago.cl", fecha: "leído en diciembre de 2026" },
+];
+---
+<Guia
+  slug="como-verificar-electricista-sec-chile-2027"
+  preguntas={preguntas}
+  fuentes={fuentes}
+  sigue={[
+    { texto: "Electricistas por comuna", href: "/rubro/electricistas/" },
+    { texto: "Gasfíter por comuna", href: "/rubro/gasfiter/" },
+    { texto: "Climatización por comuna", href: "/rubro/climatizacion/" },
+    { texto: "Constructoras por comuna", href: "/rubro/constructoras/" },
+  ]}
+>
+  <p slot="respuesta">Para verificar a un electricista, pide su RUT o credencial y búscalo gratis en el <a href={VALIDADOR} rel="noopener"><strong>validador de instaladores de la SEC</strong></a>. Debe salir con licencia vigente y con la clase que cubre tu trabajo: <strong>para una casa común basta la clase D</strong>, hasta 10 kW de alumbrado. Al terminar una instalación, exige el certificado TE1.</p>
+
+  <h2>Cómo comprobarlo en cuatro pasos</h2>
+  <ol>
+    <li><strong>Pide los datos antes de la visita.</strong> Nombre completo, RUT y clase de licencia. Un instalador autorizado los da sin problema.</li>
+    <li><strong>Búscalo en el validador.</strong> Entra al <a href={VALIDADOR} rel="noopener">validador de la SEC</a> y escribe el RUT. Revisa que el nombre coincida con la persona que llega a tu casa.</li>
+    <li><strong>Mira la clase y el área.</strong> Electricidad y gas son licencias separadas, y cada clase tiene un límite de potencia.</li>
+    <li><strong>Deja por escrito el papel final.</strong> En el presupuesto debe decir quién declara la instalación, a nombre de quién y si el TE1 está incluido en el precio.</li>
+  </ol>
+  <p>¿Todavía no tienes a nadie? La SEC también tiene un <a href={BUSCADOR} rel="noopener">buscador de instaladores autorizados</a>, donde partes por el lugar y no por el nombre.</p>
+
+  <h2>Qué puede hacer cada clase de electricista</h2>
+  <div class="tabla">
+    <table>
+      <thead><tr><th scope="col">Clase</th><th scope="col">Alumbrado</th><th scope="col">Fuerza y calefacción</th><th scope="col">Para qué te sirve</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A</th><td>Sin límite</td><td>Sin límite, en alta y baja tensión</td><td>Industrias, edificios y subestaciones</td></tr>
+        <tr><th scope="row">B</th><td>Hasta 100 kW</td><td>Hasta 50 kW</td><td>Locales grandes, espectáculos y lugares con riesgo de explosión</td></tr>
+        <tr><th scope="row">C</th><td>Hasta 100 kW</td><td>Hasta 50 kW</td><td>Locales, oficinas y talleres</td></tr>
+        <tr><th scope="row">D</th><td>Hasta 10 kW, sin alimentadores</td><td>Hasta 5 kW</td><td>Casas y departamentos comunes</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>La tabla resume lo que publica la SEC para baja tensión. Si tu proyecto lleva cargador de auto eléctrico, bomba, horno trifásico o varios aires acondicionados, suma las potencias antes de elegir: es fácil pasar el límite de la clase D.</p>
+
+  <h2>Qué es el TE1 y por qué exigirlo</h2>
+  <p>El TE1 es la declaración de una instalación eléctrica interior ante la SEC. Solo la puede hacer un instalador autorizado, por internet, en el e-declarador. Con ella queda registrado quién hizo el trabajo y responde por él.</p>
+  <p>Te lo van a pedir para conectar un empalme nuevo o aumentar su potencia, y en la recepción municipal de una obra. Si compras una casa o arriendas un local, pide el TE1 vigente y compáralo con lo que ves en el tablero.</p>
+  <p>La inscripción en la SEC es gratis. Lo que se paga es el trabajo: visita, plano, mediciones y trámite. Como referencia, en diciembre de 2026 <a href="https://electricistaschile.cl/te1" rel="noopener">Electricistas Chile</a> publica $160.000 hasta 10 kW con visita incluida, y <a href="https://te1santiago.cl" rel="noopener">TE1 Santiago</a> publica $350.000 por el monofásico de hasta 10 kW, con plano, visita e inscripción. Si hay que corregir la instalación, eso va aparte.</p>
+
+  <h2>Si el trabajo es de gas</h2>
+  <p>El Decreto 66 es claro: solo un instalador de gas autorizado puede instalar, mantener, reparar, conectar o desconectar artefactos a gas. Eso incluye el calefont, la cocina y la caldera.</p>
+  <ul>
+    <li><strong>Clase 3:</strong> instalaciones interiores de baja presión, el caso de una casa.</li>
+    <li><strong>Clase 2:</strong> suma media presión y depósitos de hasta 6.000 kilos.</li>
+    <li><strong>Clase 1:</strong> suma alta presión y depósitos mayores.</li>
+  </ul>
+  <p>Aquí el papel que corresponde es el TC6, la declaración de la instalación interior de gas. En la guía de <a href="/guias/cuanto-cuesta-gasfiter-chile-2027/">precios de gasfíter</a> está lo que cuesta cada trabajo.</p>
+
+  <h2>Señales para no contratar</h2>
+  <ul>
+    <li>Dice que tiene licencia, pero no entrega el RUT o pide que lo busques con otro nombre.</li>
+    <li>Ofrece «conseguir el TE1» sin visitar ni medir la instalación.</li>
+    <li>La licencia es de otra persona que no va a ir a la obra.</li>
+    <li>Pide todo el pago por adelantado y no deja presupuesto escrito.</li>
+  </ul>
+  <p>Si un instalador autorizado hizo mal su trabajo, puedes reclamar en la SEC, que lo fiscaliza. Con una persona sin licencia esa puerta no existe.</p>
+</Guia>

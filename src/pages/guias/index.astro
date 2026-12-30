@@ -1,0 +1,36 @@
+---
+import Base from "../../layouts/Base.astro";
+import { guias, rutaGuia } from "../../contenido/guias.ts";
+import { CACHE_TEXTO, fechaLarga, listaLd } from "../../lib/textos.ts";
+import "../../styles/estudio.css";
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Base
+  titulo="Guías 2027: precios y trámites de servicios en Chile | Sitiazo"
+  descripcion="Guías con precios publicados y trámites de servicios en Chile para 2027: gasfíter, electricista SEC, contador, veterinaria, construcción y licencia clase B."
+  ogDescripcion="Precios y trámites de servicios en Chile para 2027, cada cifra con su fuente y su fecha."
+  ruta="/guias/"
+  migas={[{ nombre: "Guías" }]}
+  ld={[listaLd(guias.map((g) => ({ nombre: g.nombre, ruta: rutaGuia(g) })))]}
+  pintura="web"
+>
+  <div class="ancho portadilla lectura">
+    <h1>Guías de precios y trámites en Chile</h1>
+    <p>Cuánto cuesta y qué revisar antes de contratar un servicio. Cada precio lo publicó alguien: aquí va con su fuente y la fecha en que lo leímos.</p>
+  </div>
+  <div class="ancho lectura">
+    <ul class="notas">
+      {guias.map((g) => (
+        <li>
+          <a href={rutaGuia(g)}>
+            <p>{fechaLarga(g.revisada)}</p>
+            <h2>{g.nombre}</h2>
+            <p>{g.og}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p>¿Buscas una farmacia ahora? Mira las <a href="/farmacias-de-turno/">farmacias de turno de hoy</a>. Para encontrar un negocio, entra al <a href="/directorio/">directorio por rubro y región</a>.</p>
+  </div>
+</Base>

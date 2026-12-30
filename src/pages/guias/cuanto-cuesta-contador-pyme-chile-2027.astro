@@ -1,0 +1,98 @@
+---
+import Guia from "../../components/Guia.astro";
+
+const F29 = "https://www.sii.cl/preguntas_frecuentes/impuestos_mensuales/001_130_1060.htm";
+const KUBO = "https://kubocontable.cl/contabilidad-mensual";
+const HISAB = "https://hisab.cl/precios";
+const F5 = "https://f5contable.cl";
+const ASESOR = "https://asesormipyme.cl/sitio/contabilidad/";
+const BOLETAS = "https://www.sii.cl/destacados/boletas_honorarios/index.html";
+const preguntas = [
+  { question: "¿Cuánto cobra un contador al mes por una empresa chica?", answer: "En los cuatro estudios que comparamos, el plan de entrada va de $19.990 a $60.000 al mes, casi siempre más IVA. Con trabajadores o más ventas, los planes suben a entre $65.000 y $200.000." },
+  { question: "¿La declaración de renta viene incluida?", answer: "No siempre. Kubo Contable y F5 Contable la cobran aparte de la mensualidad. Pregúntalo antes de firmar, porque puede equivaler a varias mensualidades." },
+  { question: "¿Tengo que declarar el F29 si no vendí nada?", answer: "Sí. Se presenta sin movimiento, por internet, y el plazo llega hasta el día 28 del mes siguiente." },
+  { question: "¿Cuánto se retiene en una boleta de honorarios en 2027?", answer: "El 16 % del monto bruto, desde el 1 de enero de 2027. En 2026 era 15,25 %." },
+];
+const fuentes = [
+  { nombre: "Kubo Contable, contabilidad mensual", url: KUBO, fecha: "leído el 30 de diciembre de 2026" },
+  { nombre: "Hisab, precios", url: HISAB, fecha: "leído el 30 de diciembre de 2026" },
+  { nombre: "F5 Contable, tarifas", url: F5, fecha: "leído el 30 de diciembre de 2026" },
+  { nombre: "AsesorMiPyme, contabilidad", url: ASESOR, fecha: "leído el 30 de diciembre de 2026" },
+  { nombre: "SII, plazos del Formulario 29", url: F29, fecha: "leído el 30 de diciembre de 2026" },
+  { nombre: "SII, boleta de honorarios 2027", url: BOLETAS, fecha: "leído el 30 de diciembre de 2026" },
+];
+---
+<Guia
+  slug="cuanto-cuesta-contador-pyme-chile-2027"
+  preguntas={preguntas}
+  fuentes={fuentes}
+  sigue={[
+    { texto: "Contadores por comuna", href: "/rubro/contadores/" },
+    { texto: "Abogados por comuna", href: "/rubro/abogados/" },
+    { texto: "Publicar tu empresa gratis en el directorio", href: "/publicar-empresa/" },
+    { texto: "Cuánto cuesta una página web para tu pyme", href: "/blog/precios-paginas-web-pymes-chile-2026/" },
+  ]}
+>
+  <p slot="respuesta">Un contador externo para una pyme chilena cuesta <strong>entre $19.990 y $60.000 al mes en su plan de entrada</strong>, casi siempre más IVA, según cuatro estudios que publican sus precios. Con trabajadores y más ventas, <strong>entre $65.000 y $200.000</strong>. La declaración de renta anual puede cobrarse aparte.</p>
+
+  <h2>Planes publicados, comparados</h2>
+  <div class="tabla">
+    <table>
+      <thead><tr><th scope="col">Estudio</th><th scope="col">Entrada</th><th scope="col">Intermedio</th><th scope="col">Más completo</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Hisab</th><td>$19.990 más IVA, hasta 20 documentos</td><td>$35.000 más IVA, sin trabajadores</td><td>$65.000 más IVA, con trabajadores</td></tr>
+        <tr><th scope="row">AsesorMiPyme</th><td>$40.000 exento, 1 trabajador</td><td>$50.000 a $60.000 exento</td><td>$70.000 exento, 4 trabajadores</td></tr>
+        <tr><th scope="row">Kubo Contable</th><td>$45.000 más IVA, ventas hasta $1 millón</td><td>$70.000 más IVA, desde $2,5 millones</td><td>$110.000 más IVA, desde $10 millones</td></tr>
+        <tr><th scope="row">F5 Contable</th><td>$60.000 más IVA, ventas hasta $2 millones</td><td>$100.000 más IVA, hasta $10 millones</td><td>$200.000 más IVA, hasta $40 millones</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Son planes que cada estudio publicaba el 30 de diciembre de 2026. No son una recomendación: están aquí porque muestran el precio, y eso permite comparar. Kubo y Hisab tienen además planes mayores.</p>
+
+  <h2>Por qué dos planes parecidos no valen lo mismo</h2>
+  <ul>
+    <li><strong>Unos cobran por ventas y otros por documentos.</strong> Kubo y F5 miran cuánto vendes al mes. Hisab y AsesorMiPyme miran cuántas facturas mueves. Si vendes poco pero con muchas boletas, te conviene el primer grupo.</li>
+    <li><strong>Con IVA o exento.</strong> $60.000 más IVA son $71.400. Compara siempre el total.</li>
+    <li><strong>Los trabajadores.</strong> Kubo cobra $12.000 por uno en su plan de entrada y F5 cobra $12.000 por cada uno. AsesorMiPyme ya incluye de 1 a 4 según el plan.</li>
+    <li><strong>Los meses atrasados.</strong> Ponerse al día con el SII se cotiza aparte y puede ser el gasto más grande del primer año.</li>
+  </ul>
+
+  <h2>Lo que casi siempre incluye el plan mensual</h2>
+  <ul>
+    <li>Registro de compras y ventas.</li>
+    <li>Formulario 29: IVA y pago provisional mensual.</li>
+    <li>Libros contables y balance del año.</li>
+    <li>Respuesta a dudas por correo, teléfono o WhatsApp.</li>
+  </ul>
+  <h3>Y lo que conviene preguntar</h3>
+  <ul>
+    <li><strong>La renta anual.</strong> Kubo la cobra desde $180.000 más IVA en su plan de entrada. F5 también la cobra aparte.</li>
+    <li>Contratos, finiquitos y licencias médicas.</li>
+    <li>Certificados, patente municipal y créditos.</li>
+    <li>Quién responde si una declaración sale tarde por error del estudio.</li>
+  </ul>
+
+  <h2>Fechas del F29 en 2027</h2>
+  <div class="tabla">
+    <table>
+      <thead><tr><th scope="col">Tu caso</th><th scope="col">Plazo, al mes siguiente</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Regla general</th><td>Día 12</td></tr>
+        <tr><th scope="row">Facturador electrónico que declara y paga por internet</th><td>Día 20</td></tr>
+        <tr><th scope="row">Por internet y sin pago, o sin movimiento</th><td>Día 28</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>El plazo es del SII. Pídele a tu contador que te avise el monto unos días antes: la multa por atraso la paga la empresa, no el estudio.</p>
+  <p>Otro cambio de 2027: la <a href={BOLETAS} rel="noopener">retención de las boletas de honorarios</a> sube de 15,25 % a <strong>16 %</strong> desde el 1 de enero. Por una boleta bruta de $500.000 se retienen $80.000 y se pagan $420.000.</p>
+
+  <h2>Cómo elegir sin equivocarte</h2>
+  <ol>
+    <li>Junta tres datos: ventas del mes, documentos emitidos y recibidos, y número de trabajadores.</li>
+    <li>Pide a dos o tres contadores el precio total del año, con renta e IVA.</li>
+    <li>Pregunta quién verá tu empresa y cómo te responde en la semana del F29.</li>
+    <li>Pide que quede por escrito qué incluye y cómo se termina el contrato.</li>
+    <li>Mantén tú la clave del SII. Puedes autorizar a un representante electrónico sin entregarla.</li>
+  </ol>
+  <p>Si vendes poco y no tienes trabajadores, el SII ofrece una propuesta de F29 ya armada con tus documentos electrónicos. Revisa si te basta con eso antes de pagar un plan.</p>
+</Guia>

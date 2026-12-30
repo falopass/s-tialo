@@ -1,0 +1,129 @@
+---
+import Guia from "../../components/Guia.astro";
+import { SITE } from "../../config.ts";
+import { HOSPEDAJE, indice2027, MINIMO, regionesIndice, rubrosIndice } from "../../lib/indice.ts";
+import { rutaRegion, rutaRubro } from "../../lib/lugares.ts";
+import { numero } from "../../lib/textos.ts";
+
+const RUTA = "/guias/indice-servicios-pyme-chile-2027/";
+const CSV = "/guias/indice-servicios-pyme-chile-2027.csv";
+const ODBL = "https://opendatacommons.org/licenses/odbl/1-0/";
+const decimal = (n: number) => n.toLocaleString("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const parte = (n: number, de: number) => decimal((100 * n) / de);
+
+const { total, comunas, oficial, abierto } = indice2027;
+const porTasa = [...regionesIndice].sort((a, b) => b.tasa - a.tasa);
+const tope = porTasa[0]!;
+const piso = porTasa.at(-1)!;
+const pais = regionesIndice.reduce((n, r) => n + r.poblacion, 0);
+const hospedajeTope = HOSPEDAJE.reduce((n, i) => n + (tope.rubros[i] ?? 0), 0);
+/** Rubros con al menos 100 registros en OpenStreetMap: con menos, el porcentaje baila. */
+const conWeb = rubrosIndice.filter((r) => r.abierto >= 100).map((r) => ({ ...r, tasaWeb: (100 * r.web) / r.abierto })).sort((a, b) => b.tasaWeb - a.tasaWeb);
+const masWeb = conWeb[0]!;
+const menosWeb = conWeb.at(-1)!;
+
+const fuentes = [
+  { nombre: "Ministerio de Salud, farmacias en Chile", url: "https://datos.gob.cl/dataset/farmacias-en-chile", fecha: "leído en diciembre de 2026" },
+  { nombre: "Ministerio de Salud, establecimientos de óptica", url: "https://datos.gob.cl/dataset/establecimientos-de-optica-de-chile", fecha: "leído en diciembre de 2026" },
+  { nombre: "Ministerio de Salud, establecimientos de salud vigentes", url: "https://datos.gob.cl/dataset/establecimientos-de-salud-vigentes", fecha: "leído en diciembre de 2026" },
+  { nombre: "SERNATUR, registro de prestadores de servicios turísticos", url: "https://serviciosturisticos.sernatur.cl/", fecha: "leído en diciembre de 2026" },
+  { nombre: "OpenStreetMap y sus colaboradores, con licencia ODbL", url: "https://www.openstreetmap.org/copyright", fecha: "leído en diciembre de 2026" },
+  { nombre: "INE, síntesis de resultados del Censo 2024", url: "https://censo2024.ine.gob.cl/wp-content/uploads/2025/12/sintesis_resultados_censo2024.pdf", fecha: "población por región" },
+];
+const preguntas = [
+  { question: "¿Este índice dice cuántas pymes hay en Chile?", answer: "No. Cuenta negocios y servicios que publican su dirección o su teléfono en registros abiertos, en los rubros que cubre Sitiazo. El número de empresas del país lo publica el Servicio de Impuestos Internos." },
+  { question: "¿Puedo usar los datos en una nota o un informe?", answer: "Sí. Cita «Índice Nacional de Servicios y Rubros Pyme Chile 2027, Sitiazo», con el enlace a esta página y la fecha de lectura. La tabla se comparte con la licencia ODbL porque parte de los datos viene de OpenStreetMap." },
+  { question: "¿Cómo agrego mi negocio?", answer: "Publica tu ficha gratis desde la página para publicar tu empresa. La revisamos y queda en el directorio, en tu rubro y tu comuna." },
+];
+const conjunto = {
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "Índice Nacional de Servicios y Rubros Pyme Chile 2027",
+  description: `Recuento de ${numero(total)} negocios y servicios con dirección o teléfono publicado en Chile, por región y rubro, con la tasa por 100.000 habitantes y la proporción que publica sitio web, teléfono y horario en OpenStreetMap.`,
+  url: `${SITE.url}${RUTA}`,
+  inLanguage: SITE.locale,
+  license: ODBL,
+  isAccessibleForFree: true,
+  creator: { "@type": "Organization", name: SITE.name, url: `${SITE.url}/` },
+  datePublished: "2026-12-30",
+  dateModified: "2026-12-30",
+  temporalCoverage: indice2027.fecha,
+  spatialCoverage: { "@type": "Country", name: "Chile" },
+  variableMeasured: ["Registros por región", "Registros por 100.000 habitantes", "Registros por rubro", "Registros con sitio web, teléfono y horario"],
+  isBasedOn: fuentes.map((f) => f.url),
+  distribution: [{ "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: `${SITE.url}${CSV}` }],
+};
+---
+<Guia
+  slug="indice-servicios-pyme-chile-2027"
+  preguntas={preguntas}
+  fuentes={fuentes}
+  ld={[conjunto]}
+  sigue={[
+    { texto: "Directorio por rubro y región", href: "/directorio/" },
+    { texto: "Publicar tu empresa gratis", href: "/publicar-empresa/" },
+    { texto: "Farmacias de turno de hoy", href: "/farmacias-de-turno/" },
+    { texto: "Páginas web para pymes", href: "/diseno-web/" },
+  ]}
+>
+  <p slot="respuesta">{`El índice reúne `}<strong>{`${numero(total)} negocios y servicios`}</strong>{` con dirección o teléfono publicado en ${comunas} comunas de Chile, al 29 de diciembre de 2026. ${tope.region.nombre} tiene la mayor presencia, con ${decimal(tope.tasa)} por cada 100.000 habitantes, y ${piso.region.nombre} la menor, con ${decimal(piso.tasa)}. En OpenStreetMap, `}<strong>{`solo el ${parte(abierto.web, abierto.total)} % muestra un sitio web`}</strong>.</p>
+
+  <h2>Presencia por región</h2>
+  <p>{`Registros por cada 100.000 habitantes, con la población del Censo 2024. El país completo da ${decimal((total / pais) * 100_000)}.`}</p>
+  <div class="tabla">
+    <table class="medidas">
+      <thead><tr><th scope="col">Región</th><th scope="col">Registros</th><th scope="col">Por 100.000 habitantes</th></tr></thead>
+      <tbody>
+        {porTasa.map((r) => <tr><th scope="row"><a href={rutaRegion(r.region)}>{r.region.nombre}</a></th><td>{numero(r.total)}</td><td><span class="medida-valor">{decimal(r.tasa)}</span><i class="barra" style={`--v:${((100 * r.tasa) / tope.tasa).toFixed(1)}%`} aria-hidden="true"></i></td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>{`El primer lugar de ${tope.region.nombre} tiene una explicación: ${hospedajeTope} de sus ${numero(tope.total)} registros son hoteles, hostales, cabañas o campings, y su población es pequeña. Las regiones turísticas del sur suben por lo mismo.`}</p>
+  <p>Una tasa baja no significa que falten negocios. Puede significar que existen y que nadie los ha registrado con sus datos.</p>
+
+  <h2>Los rubros con más registros</h2>
+  <div class="tabla">
+    <table class="medidas">
+      <thead><tr><th scope="col">Rubro</th><th scope="col">Registros</th></tr></thead>
+      <tbody>
+        {rubrosIndice.map((r) => <tr><th scope="row"><a href={rutaRubro(r.rubro)}>{r.rubro.nombre}</a></th><td><span class="medida-valor">{numero(r.total)}</span><i class="barra" style={`--v:${((100 * r.total) / rubrosIndice[0]!.total).toFixed(1)}%`} aria-hidden="true"></i></td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>{`Se muestran los rubros con ${MINIMO} registros o más. Farmacias, ópticas, centros médicos y clínicas dentales aparecen altos porque el Ministerio de Salud publica su nómina. De gasfíter, electricistas o contadores casi no hay registros abiertos: trabajan sin local y se encuentran por recomendación.`}</p>
+
+  <h2>Quiénes publican su sitio web</h2>
+  <p>{`De los ${numero(abierto.total)} registros que vienen de OpenStreetMap, ${numero(abierto.web)} traen sitio web (${parte(abierto.web, abierto.total)} %), ${numero(abierto.telefono)} traen teléfono (${parte(abierto.telefono, abierto.total)} %) y ${numero(abierto.horario)} traen horario (${parte(abierto.horario, abierto.total)} %).`}</p>
+  <div class="tabla">
+    <table class="medidas">
+      <thead><tr><th scope="col">Rubro</th><th scope="col">Registros en OSM</th><th scope="col">Con sitio web</th></tr></thead>
+      <tbody>
+        {conWeb.map((r) => <tr><th scope="row">{r.rubro.nombre}</th><td>{numero(r.abierto)}</td><td><span class="medida-valor">{`${decimal(r.tasaWeb)} %`}</span><i class="barra" style={`--v:${((100 * r.tasaWeb) / masWeb.tasaWeb).toFixed(1)}%`} aria-hidden="true"></i></td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>{`${masWeb.rubro.nombre} va primero, con ${decimal(masWeb.tasaWeb)} %, y ${menosWeb.rubro.nombre.toLowerCase()} al final, con ${decimal(menosWeb.tasaWeb)} %. Esto mide lo que alguien anotó en el mapa, no si el negocio tiene página. Para un cliente que busca, el efecto se parece: si el dato no está a la vista, no lo encuentra.`}</p>
+
+  <h2>Qué puede hacer una pyme con esto</h2>
+  <ol>
+    <li><strong>Busca tu negocio en el mapa.</strong> Revisa que OpenStreetMap y Google Maps tengan tu dirección, tu teléfono y tu horario al día.</li>
+    <li><strong>Completa los tres datos que casi nadie completa:</strong> horario, teléfono y sitio web.</li>
+    <li><strong>Mira tu región.</strong> Donde hay pocos registros de tu rubro, estar bien publicado pesa más.</li>
+    <li><strong>Publica tu ficha.</strong> En Sitiazo es gratis y se hace desde <a href="/publicar-empresa/">Publicar tu empresa</a>.</li>
+  </ol>
+
+  <h2>Descarga la tabla</h2>
+  <p>El archivo trae una fila por región, con la población, los registros por rubro y los que muestran web, teléfono y horario. <a href={CSV} download>Descargar en CSV</a>.</p>
+  <p>Se comparte con la licencia <a href={ODBL} rel="license noopener">ODbL 1.0</a>: puedes usarla y publicarla si citas la fuente y compartes los cambios con la misma licencia. Incluye datos de © colaboradores de OpenStreetMap.</p>
+
+  <h2>Cómo se hizo</h2>
+  <ul>
+    <li>{`Se juntaron ${numero(oficial)} registros oficiales, del Ministerio de Salud y de SERNATUR, y ${numero(abierto.total)} de OpenStreetMap.`}</li>
+    <li>Solo entran los que traen dirección o teléfono, comuna reconocida y un rubro del directorio.</li>
+    <li>Se cuentan una vez los que repiten nombre, comuna y dirección. Dos sucursales de una cadena cuentan como dos.</li>
+    <li>Las farmacias suman la nómina oficial y las de OpenStreetMap: si un local está escrito distinto en cada una, puede contarse dos veces.</li>
+    <li>Quedan fuera los negocios que ya estaban publicados en Sitiazo antes de esta lectura.</li>
+    <li>OpenStreetMap lo escriben voluntarios. Hay comunas muy completas y otras casi vacías.</li>
+  </ul>
+  <p>Por todo eso, el índice sirve para comparar presencia publicada, no para medir la economía de una región.</p>
+</Guia>

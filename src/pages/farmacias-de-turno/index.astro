@@ -18,6 +18,7 @@ const deNoche = datos.turno.filter(cruza).length;
 const porRegion = regiones.map((region) => ({ region, comunas: comunasConFarmacias.filter((c) => c.region === region.id) })).filter((x) => x.comunas.length);
 const siempre = regiones.map((region) => ({ region, lista: datos.siempre.filter((f) => comunaPorCut.get(f.cut)?.region === region.id) })).filter((x) => x.lista.length);
 const diaSemana = new Date(`${datos.dia}T12:00:00Z`).toLocaleDateString("es-CL", { weekday: "long", timeZone: "UTC" });
+const fecha = `${diaSemana} ${fechaLarga(datos.dia)}`;
 const leido = ahoraEnChile(datos.leido).hora;
 
 const preguntas = [
@@ -50,9 +51,9 @@ Astro.response.headers.set("cache-control", cacheFarmacias(datos.parcial));
     </div>
     <p class="respuesta">
       {datos.parcial ? (
-        <Fragment>Todavía no tenemos la lectura de hoy, {diaSemana} {fechaLarga(datos.dia)}, del Ministerio de Salud. Vuelve en unos minutos o mira el <a href={FUENTE_MINSAL} rel="noopener">buscador oficial</a>. </Fragment>
+        <Fragment>Todavía no tenemos la lectura de hoy, {fecha}, del Ministerio de Salud. Vuelve en unos minutos o mira el <a href={FUENTE_MINSAL} rel="noopener">buscador oficial</a>. </Fragment>
       ) : (
-        <Fragment>Hoy, {diaSemana} {fechaLarga(datos.dia)}, el Ministerio de Salud informa <strong>{plural(datos.turno.length, "farmacia de turno", "farmacias de turno")} en {plural(conTurno, "comuna", "comunas")}</strong>, {numero(deNoche)} de ellas con horario que pasa la medianoche. </Fragment>
+        <Fragment>Hoy, {fecha}, el Ministerio de Salud informa <strong>{plural(datos.turno.length, "farmacia de turno", "farmacias de turno")} en {plural(conTurno, "comuna", "comunas")}</strong>, {numero(deNoche)} de ellas con horario que pasa la medianoche. </Fragment>
       )}
       {datos.parcial ? "Según la última lectura," : "Otras"} <strong>{numero(datos.siempre.length)}{datos.parcial && " farmacias"} atienden las 24 horas</strong> en {plural(con24, "comuna", "comunas")}. Busca la tuya para ver dirección y horario.{!datos.parcial && ` Lectura de las ${leido}.`}
     </p>

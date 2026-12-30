@@ -11,6 +11,9 @@ La idea, los colores y las letras están en `REFERENCIAS.md`.
 - `src/pages/`: páginas; `[a]/[b].astro` atiende `/<rubro>/<comuna>/` y `/<region>/<comuna>/`.
 - `src/lib/`: `empresas.ts` (todas las consultas D1), `conteos.ts`, `lugares.ts`, `textos.ts`, `contacto.ts`,
   `plancha.ts` (cómo se rotula y se pinta un nombre, igual en servidor y navegador).
+- `src/pages/farmacias-de-turno/`: turnos del día. `src/lib/minsal.ts` lee y guarda, `farmacias.ts` ordena; no usan D1.
+- `src/pages/guias/`: guías 2027. Los metadatos van en `src/contenido/guias.ts` y la plantilla en `src/components/Guia.astro`;
+  el índice usa `data/indice-2027.json` (cuentas ya hechas, nunca filas de negocios).
 - `src/pages/demos/<slug>/`: demos nuevas, una carpeta cada una. Usan `src/layouts/Demo.astro` y `src/components/demo/`.
 - `src/components/`: `Plancha`, `Parabrisas`, `Timbre`, `Franjas`, `Recorrido`, `Muro`, `Negocio`, `Cabecera`, `Pie`,
   `Migas`. `src/scripts/`: `colgar` (física), `letrero` (portada), `pinta`, `filtros`, `mas` («Ver las N…» en celular)
@@ -29,6 +32,10 @@ La idea, los colores y las letras están en `REFERENCIAS.md`.
   queda `sin_aviso`.
 - La Cache API no entiende `stale-while-revalidate`: `worker/web.ts` lo hace a mano.
 - D1 admite 5 `SELECT` por `UNION`.
+- El MINSAL responde 403 a los centros de datos de fuera de la región. La primera visita que lo alcanza deja la copia del
+  día en R2 (`datos/farmacias/`, y `datos/farmacias-prueba/` en vistas previas); las demás la usan.
+- Astro borra el espacio cuando queda solo entre dos expresiones dentro de una rama condicional, o junto a un salto de
+  línea: ahí se arma la frase entera en una plantilla de texto.
 
 ## Recetas
 

@@ -2,6 +2,7 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { detailedCases } from "../../contenido/cases.ts";
+import { guias, rutaGuia } from "../../contenido/guias.ts";
 import { posts } from "../../contenido/posts.ts";
 import { rubrosPublicados } from "../../contenido/rubros.ts";
 import { demos, DEMOS_NOINDEX } from "../../lib/demos.ts";
@@ -19,12 +20,13 @@ const principal = () => [
   ...["/", "/directorio/", "/publicar-empresa/"].map((ruta) => ({ ruta })),
   ...[
     "/privacidad/", "/terminos/", "/sobre/", "/preguntas-frecuentes/", "/planes/", "/diseno-web/", "/demos/",
-    "/casos/", "/casos/rancho-itahue/", ...detailedCases.map((c) => `/casos/${c.slug}/`),
+    "/guias/", "/casos/", "/casos/rancho-itahue/", ...detailedCases.map((c) => `/casos/${c.slug}/`),
   ].map((ruta) => ({ ruta, fecha: REVISADAS })),
   ...[
     "/como-funciona/", "/blog/", "/contacto/", "/paginas-web-para/", "/rancho-itahue/",
     ...rubrosPublicados(demos).map((r) => `/paginas-web-para/${r.slug}/`),
   ].map((ruta) => ({ ruta, fecha: ANTERIOR })),
+  ...guias.map((g) => ({ ruta: rutaGuia(g), fecha: g.revisada })),
   ...posts.map((p) => ({ ruta: `/blog/${p.slug}/`, fecha: p.actualizado ?? p.dateISO })),
 ];
 

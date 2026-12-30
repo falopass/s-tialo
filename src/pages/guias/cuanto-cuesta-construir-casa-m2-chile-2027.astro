@@ -1,0 +1,104 @@
+---
+import Guia from "../../components/Guia.astro";
+
+const TABLA = "https://www.diariooficial.interior.gob.cl/publicaciones/2026/01/08/44343/01/2750584.pdf";
+const REAJUSTE = "https://www.minvu.gob.cl/wp-content/uploads/2026/10/Of-N558-20-09-2026-REAJUSTE-COSTOS-UNITARIOS-CONSTRUCCION.pdf";
+const SMART = "https://www.smarthomes.cl/precios/casa";
+const CONCHILE = "https://construccionchile.cl/guias/cuanto-cuesta-construir-una-casa-en-chile";
+/** Resolución exenta 2016 del MINVU (base de enero de 2026) por el factor que rige desde el 1 de octubre. */
+const FACTOR = 1.0336;
+const OFICIAL = [
+  { clase: "B", material: "Hormigón armado", base: [400365, 296572, 211250] },
+  { clase: "C", material: "Albañilería de ladrillo confinada", base: [352212, 259511, 185333] },
+  { clase: "E", material: "Madera", base: [252052, 185333, 133343] },
+  { clase: "G", material: "Prefabricada con estructura metálica", base: [252052, 185333, 133343] },
+  { clase: "H", material: "Prefabricada de madera", base: [229851, 166794, 118664] },
+  { clase: "I", material: "Paneles prefabricados, como el SIP", base: [278057, 203975, 144526] },
+];
+const pesos = (n: number) => `$${Math.round(n).toLocaleString("es-CL")}`;
+const c3 = Math.round(259511 * FACTOR);
+const preguntas = [
+  { question: "¿Cuánto cuesta construir una casa de 100 m² en Chile?", answer: "SmartHomes calcula entre $74.700.000 y $101.100.000 con IVA para una casa de un piso, en albañilería y con terminaciones medias, a precios de diciembre de 2026. No incluye terreno, arquitectura ni permisos." },
+  { question: "¿Qué es más barato, madera, Metalcon o ladrillo?", answer: "Con terminaciones medias la diferencia es chica: $819.000 por m² en Metalcon, $837.000 en madera y $879.000 en albañilería, según SmartHomes. Las terminaciones pesan más que la estructura." },
+  { question: "¿La tabla del MINVU dice cuánto me va a cobrar la constructora?", answer: "No. Es la base para calcular los derechos del permiso de edificación. Está muy por debajo del precio de mercado." },
+  { question: "¿Cuánto se paga por el permiso de edificación?", answer: "Para una obra nueva, el 1,5 % del presupuesto calculado con la tabla del MINVU, según el artículo 130 de la Ley General de Urbanismo y Construcciones. Lo cobra la Dirección de Obras Municipales." },
+];
+const fuentes = [
+  { nombre: "MINVU, costos unitarios por m², Diario Oficial", url: TABLA, fecha: "8 de enero de 2026" },
+  { nombre: "MINVU, reajuste de 3,36 % desde el 1 de octubre de 2026", url: REAJUSTE, fecha: "oficio 558" },
+  { nombre: "SmartHomes, precio por m²", url: SMART, fecha: "diciembre de 2026, con IVA" },
+  { nombre: "ConstrucciónChile, valor del m² en UF", url: CONCHILE, fecha: "28 de septiembre de 2026" },
+  { nombre: "Ley General de Urbanismo y Construcciones", url: "https://www.bcn.cl/leychile/navegar?idNorma=13560", fecha: "artículo 130" },
+];
+---
+<Guia
+  slug="cuanto-cuesta-construir-casa-m2-chile-2027"
+  preguntas={preguntas}
+  fuentes={fuentes}
+  sigue={[
+    { texto: "Constructoras por comuna", href: "/rubro/constructoras/" },
+    { texto: "Ferreterías por comuna", href: "/rubro/ferreterias/" },
+    { texto: "Electricistas por comuna", href: "/rubro/electricistas/" },
+    { texto: "Mueblerías por comuna", href: "/rubro/mueblerias/" },
+  ]}
+>
+  <p slot="respuesta">Construir una casa en Chile cuesta <strong>entre $819.000 y $879.000 por m² con IVA</strong> en estándar medio, según precios de diciembre de 2026 para 100 m² en un piso. Otra referencia da 26 a 38 UF por m². Ninguna suma terreno, arquitectura ni permisos. <strong>La tabla del MINVU es más baja</strong> porque solo sirve para calcular derechos municipales.</p>
+
+  <h2>Precio de mercado por m²</h2>
+  <div class="tabla">
+    <table>
+      <thead><tr><th scope="col">Material</th><th scope="col">Económica</th><th scope="col">Media</th><th scope="col">Alta</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Metalcon</th><td>$707.000</td><td>$819.000</td><td>$1.141.000</td></tr>
+        <tr><th scope="row">Madera</th><td>$724.000</td><td>$837.000</td><td>$1.158.000</td></tr>
+        <tr><th scope="row">Albañilería</th><td>$766.000</td><td>$879.000</td><td>$1.200.000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>La tabla es de <a href={SMART} rel="noopener">SmartHomes</a>, con IVA, para una casa de 100 m² en un piso. La calcula con precios de tiendas chilenas y mano de obra de Santiago, e incluye gastos generales y utilidad del contratista.</p>
+  <p>Otra fuente, <a href={CONCHILE} rel="noopener">ConstrucciónChile</a>, publica en UF y da rangos más altos: 18 a 26 UF por m² en terminaciones estándar, 26 a 38 en medias y 38 a 60 en altas. Entre ambas hay una distancia grande, y es normal: cada una supone una casa distinta. Por eso conviene pedir tres presupuestos por partida y no uno por metro.</p>
+
+  <h2>La tabla oficial del MINVU</h2>
+  <p>El Ministerio de Vivienda fija un costo por m² según el material y la calidad. Sirve para una sola cosa: calcular los derechos que cobra el municipio por el permiso. Estos son los valores que rigen desde el 1 de octubre de 2026.</p>
+  <div class="tabla">
+    <table>
+      <thead><tr><th scope="col">Clase y material</th><th scope="col">Media superior</th><th scope="col">Media</th><th scope="col">Media inferior</th></tr></thead>
+      <tbody>
+        {OFICIAL.map((f) => <tr><th scope="row">{`${f.clase}. ${f.material}`}</th>{f.base.map((n) => <td>{pesos(n * FACTOR)}</td>)}</tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>Salen de multiplicar la tabla publicada en el Diario Oficial del 8 de enero de 2026 por el reajuste de 1,0336. El MINVU la actualiza cada trimestre, así que pide en tu Dirección de Obras la que rija el día en que ingreses el proyecto.</p>
+
+  <h2>Cuánto pagarás por el permiso</h2>
+  <p>Para obra nueva, el derecho es el 1,5 % del presupuesto oficial. Un ejemplo con 100 m² en albañilería, categoría media:</p>
+  <ul>
+    <li>{`Presupuesto oficial: 100 m² por ${pesos(c3)} son ${pesos(c3 * 100)}.`}</li>
+    <li>{`Derecho municipal: el 1,5 %, es decir, ${pesos(c3 * 100 * 0.015)}.`}</li>
+  </ul>
+  <p>La misma casa cuesta cerca de $87.900.000 en el mercado. Si alguien te ofrece construirla «al precio del MINVU», desconfía.</p>
+
+  <h2>Lo que el precio por m² no trae</h2>
+  <ul>
+    <li>Terreno, topografía y mecánica de suelos.</li>
+    <li>Arquitecto, calculista y proyectos de especialidad.</li>
+    <li>Permiso de edificación y recepción final.</li>
+    <li>Empalmes de luz, agua, alcantarillado o fosa, y gas.</li>
+    <li>Cierres, portón, estacionamiento, terrazas y jardín.</li>
+    <li>Imprevistos. ConstrucciónChile sugiere guardar entre un 10 % y un 15 %.</li>
+  </ul>
+  <p>La misma fuente recomienda sumar entre un 20 % y un 30 % al precio de construcción para llegar a una cifra realista. En un terreno rural, un pozo o un empalme lejano pueden mover más la cuenta que el material de los muros.</p>
+
+  <h2>Qué hace subir el valor</h2>
+  <ol>
+    <li><strong>La forma.</strong> Una planta rectangular y un techo simple salen menos que muchos quiebres.</li>
+    <li><strong>El segundo piso.</strong> Suma escalera, losa o entramado y más estructura.</li>
+    <li><strong>Baños y cocina.</strong> Son los metros más caros de la casa.</li>
+    <li><strong>Ventanas y pisos.</strong> Es donde más se separa el estándar medio del alto.</li>
+    <li><strong>El lugar.</strong> El flete y la mano de obra cambian lejos de una ciudad grande.</li>
+  </ol>
+
+  <h2>Antes de firmar con una constructora</h2>
+  <p>Pide el presupuesto separado por partidas, con marcas y cantidades. Deja en el contrato el plazo, la multa por atraso, los pagos según avance de obra y una retención hasta la recepción final. Visita una casa que hayan terminado hace más de un año y habla con el dueño.</p>
+  <p>Quien haga la instalación eléctrica y la de gas debe tener licencia: así puedes <a href="/guias/como-verificar-electricista-sec-chile-2027/">verificarla en la SEC</a>.</p>
+</Guia>

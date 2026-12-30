@@ -5,6 +5,7 @@ import Negocio from "../../components/Negocio.astro";
 import Plancha from "../../components/Plancha.astro";
 import { comunasConMas, conteosDeLugar, conteosDeRubro, MIN_RUBRO_REGION, type Conteo } from "../../lib/conteos.ts";
 import { destacadas, leer, POR_PAGINA, type Resumen } from "../../lib/empresas.ts";
+import { guiaDeRubro, rutaGuia } from "../../contenido/guias.ts";
 import { WEBS_DE_RUBRO } from "../../contenido/rubros.ts";
 import { comunaPorCut, regiones, rubroPorSlug, rutaRubro, rutaRubroComuna, rutaRubroRegion } from "../../lib/lugares.ts";
 import { CACHE_DIRECTORIO, descripcion, listaLd, negocios, numero, plural, resumenOg, titulo } from "../../lib/textos.ts";
@@ -40,6 +41,7 @@ const parecidos = (datos[1] as Conteo[])
   })
   .sort((a, b) => b.n - a.n);
 const webs = WEBS_DE_RUBRO[rubro.slug];
+const guia = guiaDeRubro(rubro.slug);
 
 const ruta = rutaRubro(rubro);
 const h1 = `${rubro.nombre} en Chile`;
@@ -86,7 +88,7 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
       {empresas.map((e) => <Negocio negocio={e} conComuna />)}
     </ul>
   </div>
-  {(porRegion.length > 0 || parecidos.length > 0) && (
+  {(porRegion.length > 0 || parecidos.length > 0 || guia || rubro.slug === "farmacias") && (
     <div class="ancho bloque siguen">
       {porRegion.length > 0 && (
         <section>
@@ -100,6 +102,8 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
           <ul class="acciones">{parecidos.map((x) => <li><a class="chica" href={rutaRubro(x.rubro)}>{x.rubro.nombre} <b>{numero(x.n)}</b></a></li>)}</ul>
         </section>
       )}
+      {guia && <p>Antes de contratar: <a href={rutaGuia(guia)}>{guia.nombre}</a>.</p>}
+      {rubro.slug === "farmacias" && <p>¿La necesitas ahora? Mira las <a href="/farmacias-de-turno/">farmacias de turno de hoy, por comuna</a>.</p>}
       {webs && <p>¿Tienes un negocio de este rubro? Mira <a href={`/paginas-web-para/${webs.slug}/`}>páginas web para {webs.nombre}</a>.</p>}
     </div>
   )}
