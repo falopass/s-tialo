@@ -1,6 +1,5 @@
 # Los archivos de public/ no pasan por el Worker: aquí va el noindex de la dirección de revisión.
 https://:worker.:cuenta.workers.dev/*
-  X-Prueba-Patron: si
   X-Robots-Tag: noindex, nofollow
 
 /_astro/*
