@@ -4,6 +4,7 @@ import Cierre from "../components/Cierre.astro";
 import Muestras from "../components/Muestras.astro";
 import { rubrosPublicados } from "../contenido/rubros.ts";
 import { demos, familias } from "../lib/demos.ts";
+import { rubroPorSlug, rutaRubro } from "../lib/lugares.ts";
 import { CACHE_TEXTO } from "../lib/textos.ts";
 import "../styles/estudio.css";
 
@@ -11,6 +12,8 @@ const DESTACADOS = [
   "fran-wartemberg", "los-leones", "servimac", "la-granja", "entre-raices", "my-fusion", "nailsyus",
   "san-clemente", "infinity", "mym", "ius", "vista-hermosa", "prosaluddental", "fabiana",
 ];
+const EN_DIRECTORIO = ["restaurantes", "veterinarias", "clinicas-dentales", "cabanas", "peluquerias", "gimnasios", "pastelerias", "cafeterias", "viveros", "centros-de-estetica"]
+  .flatMap((slug) => rubroPorSlug.get(slug) ?? []);
 const DESCRIPCION =
   "Ejemplos de páginas web para pymes por rubro: peluquerías, restobares, talleres, veterinarias, viveros, gimnasios, abogados, cabañas y más. Busca el tuyo.";
 
@@ -20,6 +23,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   titulo="Demos por rubro: ejemplos de webs para pymes | Sitiazo.cl"
   descripcion={DESCRIPCION}
   ogTitulo="Demos por rubro | Sitiazo.cl"
+  ogDescripcion="Ejemplos de páginas web para pymes chilenas, ordenados por rubro y ciudad."
   ruta="/demos/"
   imagen={{ url: "/sitio/og/demos.jpg", alt: "Demos por rubro de Sitiazo.cl" }}
   migas={[{ nombre: "Demos" }]}
@@ -51,6 +55,12 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
       </details>
     ))}
     <p id="sin-resultados" hidden>Todavía no hay un demo de eso. <em>El tuyo puede ser el primero.</em></p>
+  </section>
+  <section class="ancho tramo lectura">
+    <h2>Los mismos rubros, en el directorio.</h2>
+    <p>Muchos de estos negocios tienen su ficha con teléfono y dirección en el directorio de Sitiazo:{" "}
+      {EN_DIRECTORIO.map((r, i) => <Fragment>{i === 0 ? "" : i === EN_DIRECTORIO.length - 1 ? " y " : ", "}<a href={rutaRubro(r)}>{r.nombre.toLocaleLowerCase("es")}</a></Fragment>)}.
+    </p>
   </section>
   <Cierre>¿No está tu rubro? <em>Lo armamos igual.</em></Cierre>
   <script>

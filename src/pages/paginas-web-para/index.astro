@@ -10,6 +10,7 @@ import "../../styles/estudio.css";
 
 const DESCRIPCION =
   "Páginas web para restaurantes, cafeterías, peluquerías, talleres, veterinarias, cabañas y más rubros, con demos reales de negocios de Chile.";
+const PARA_COMPARTIR = "Páginas web por rubro, con demos de negocios de Chile que puedes abrir y mirar completos.";
 
 // Las planchas de los rubros con más demos van más grandes.
 const conteo = rubrosPublicados(demos).map((r) => ({ r, n: demos.filter((d) => calzaRubro(r, d.rubro)).length }));
@@ -25,8 +26,9 @@ const muro = conteo.map(({ r, n }, i) => ({
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
 <Base
-  titulo="Páginas web por rubro | Sitiazo.cl"
+  titulo="Páginas web por rubro para pymes en Chile | Sitiazo.cl"
   descripcion={DESCRIPCION}
+  ogDescripcion={PARA_COMPARTIR}
   ruta="/paginas-web-para/"
   imagen={{ url: "/sitio/og/demos.jpg", alt: "Páginas web por rubro de Sitiazo.cl" }}
   estudio

@@ -1,7 +1,17 @@
 import { rubroPorSlug } from "../src/lib/lugares.ts";
 
-/** Las del `public/_redirects` del sitio anterior. */
+/** Demos repetidas o retiradas → la que quedó, o el rubro de su negocio. */
+const DEMOS_MOVIDAS: Record<string, string> = {
+  "gacitua-producciones-eventos-y-arrie": "/demos/gacitua-producciones/",
+  cabanasrocasdepellines: "/demos/cabanas-rocas-de-pellines/",
+  "marco-molina-repuestos": "/rubro/repuestos/",
+  "ferreteria-el-gaucho-nunez-valdivia": "/rubro/ferreterias/",
+};
+
+/** Las del `public/_redirects` del sitio anterior y las que se movieron después. */
 const FIJAS: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(DEMOS_MOVIDAS).flatMap(([slug, destino]) => [[`/demos/${slug}`, destino], [`/demos/${slug}/`, destino]])),
+  "/site.webmanifest": "/manifest.webmanifest",
   "/casos/roma-crochet": "/casos/rancho-itahue/",
   "/casos/roma-crochet/": "/casos/rancho-itahue/",
   "/blog/caso-roma-crochet-amigurumis-curico": "/blog/",
@@ -25,7 +35,7 @@ export function redireccion(url: URL): string | null {
     if (pathname.startsWith("/api/") || pathname.startsWith("/_next/")) return null;
     // /demos/<slug>/index.html es la misma página que su carpeta.
     const demo = /^\/demos\/([^/]+)\/index\.html$/.exec(decodificar(pathname) ?? "")?.[1];
-    if (demo) return `${url.origin}/demos/${encodeURIComponent(demo)}/${url.search}`;
+    if (demo) return url.origin + (FIJAS[`/demos/${demo}/`] ?? `/demos/${encodeURIComponent(demo)}/`) + url.search;
     ruta = pathname;
     const ultimo = ruta.slice(ruta.lastIndexOf("/") + 1);
     if (ultimo && !ultimo.includes(".")) ruta += "/";

@@ -12,7 +12,7 @@ export const SITE = {
 } as const;
 
 export const MARCA = "Sitiazo.cl";
-export const EMAIL = "hola@sitiazo.cl";
+export const EMAIL = "contacto@sitiazo.cl";
 
 /** Clave pública del widget Turnstile. Vacía: el formulario de alta se muestra sin envío. El secreto va en el Worker. */
 export const TURNSTILE_SITE_KEY: string = "0x4AAAAAAHIgWQrP2jDy2-jY";

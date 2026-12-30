@@ -9,7 +9,7 @@ import { SITE } from "../../config.ts";
 import { cercanas, ficha, leer, type Empresa, type Resumen } from "../../lib/empresas.ts";
 import { comunaPorCut, regionPorId, rubroPorSlug, rutaComuna, rutaRegion, rutaRubro, rutaRubroComuna } from "../../lib/lugares.ts";
 import { tinta } from "../../lib/plancha.ts";
-import { CACHE_DIRECTORIO, capital, descripcion, enlaceTelefono, enlaceWhatsApp, fechaLarga, resumenOg, telefonoCorto, telefonoLegible, titulo, urlSegura } from "../../lib/textos.ts";
+import { CACHE_DIRECTORIO, capital, cortar, descripcion, enlaceTelefono, enlaceWhatsApp, fechaLarga, normalizar, resumenOg, telefonoCorto, telefonoLegible, titulo, urlSegura } from "../../lib/textos.ts";
 
 const slug = Astro.params.slug ?? "";
 if (!/^[a-z0-9-]{1,160}$/.test(slug)) return Astro.rewrite("/404/");
@@ -42,8 +42,11 @@ const FUENTES: Record<string, string> = {
 };
 const leido = fechaLarga(e.verificado_el);
 
+// Una cadena repite nombre en la misma comuna: su dirección es lo que distingue cada local.
+const repetido = Boolean(e.direccion) && propias.some((o) => o.slug !== e.slug && normalizar(o.nombre) === normalizar(e.nombre));
 const conComuna = e.nombre.toLocaleLowerCase("es").includes(comuna.nombre.toLocaleLowerCase("es"));
-const base = conComuna ? e.nombre : `${e.nombre} en ${comuna.nombre}`;
+const local = conComuna ? e.nombre : `${e.nombre} en ${comuna.nombre}`;
+const base = repetido ? `${e.nombre}, ${cortar(e.direccion ?? "", Math.max(12, 58 - e.nombre.length))}` : local;
 const datosContacto = [e.telefono && "teléfono", e.direccion && "dirección"].filter(Boolean);
 const hay = datosContacto.join(" y ") || "ficha";
 const lista = datosContacto.join(", ") || "ficha";
@@ -73,6 +76,8 @@ const ld = {
     addressCountry: "CL",
   },
   ...(e.telefono ? { telephone: e.telefono } : {}),
+  ...(e.lat !== null && e.lon !== null ? { geo: { "@type": "GeoCoordinates", latitude: e.lat, longitude: e.lon } } : {}),
+  hasMap: mapa,
   ...(web ? { url: web } : {}),
   ...(instagram || facebook ? { sameAs: [instagram, facebook].filter(Boolean) } : {}),
 };

@@ -9,7 +9,7 @@ import "../../styles/estudio.css";
 
 const ruta = "/casos/rancho-itahue/";
 const DESCRIPCION =
-  "Cómo armamos la web de Rancho Itahue, un multiespacio rural de Molina: con el texto del dueño, sus fotos y las reseñas de su ficha de Google. Publicada en ranchoitahue.cl.";
+  "Cómo armamos la web de Rancho Itahue, un multiespacio rural de Molina: con el texto del dueño, sus fotos y las reseñas de su ficha de Google.";
 const casoLd = {
   "@context": "https://schema.org",
   "@type": "CreativeWork",
@@ -34,7 +34,7 @@ const SECCIONES = [
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
 <Base
-  titulo="Caso Rancho Itahue | Sitiazo.cl"
+  titulo="Caso Rancho Itahue: web de un centro de eventos | Sitiazo"
   descripcion={DESCRIPCION}
   ruta={ruta}
   imagen={{ url: "/sitio/og/caso-rancho-itahue.jpg", alt: "Rancho Itahue ya tiene su web: captura de ranchoitahue.cl en dither y a color" }}

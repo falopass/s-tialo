@@ -51,6 +51,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
 <Base
   titulo="Planes y precios de páginas web para pymes | Sitiazo.cl"
   descripcion={DESCRIPCION}
+  ogDescripcion={`Tres planes de diseño web desde ${STARTING_PRICE}, con hosting y dominio incluidos, sin permanencia.`}
   ruta="/planes/"
   imagen={{ url: "/sitio/og/planes.jpg", alt: "Planes de diseño web de Sitiazo.cl" }}
   ld={[faqJsonLd(planFaqs), SCHEMA.offerCatalog]}

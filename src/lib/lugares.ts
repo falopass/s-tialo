@@ -47,6 +47,8 @@ export const comunasDe = (region: number) => comunas.filter((c) => c.region === 
 export const rutaRegion = (r: Region) => `/${r.slug}/`;
 export const rutaComuna = (c: Comuna) => `/${regionPorId.get(c.region)?.slug}/${c.slug}/`;
 export const rutaRubro = (r: Rubro) => `/rubro/${r.slug}/`;
+/** /rubro/<rubro>/<region>/: seis regiones comparten slug con una comuna, por eso no va en la raíz. */
+export const rutaRubroRegion = (r: Rubro, region: Region) => `/rubro/${r.slug}/${region.slug}/`;
 export const rutaRubroComuna = (r: Rubro, c: Comuna) => `/${r.slug}/${c.slug}/`;
 
 export const GRUPOS: Record<string, string> = {

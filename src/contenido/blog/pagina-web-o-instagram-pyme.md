@@ -1,3 +1,5 @@
+**Si vendes solo a gente que ya te conoce, Instagram puede bastar por un tiempo. Si quieres que te encuentren desconocidos buscando en Google, necesitas una página web.** Lo que mejor funciona es usar las dos: Instagram atrae y la web cierra.
+
 ## La pregunta que más nos hacen
 
 "¿Para qué quiero una web si ya vendo por Instagram?" Es una pregunta justa. Instagram funciona: ahí están tus clientes, ahí muestras lo que haces y ahí te escriben. La respuesta corta es que no compiten: hacen trabajos distintos.
@@ -24,4 +26,4 @@ Si vendes solo a gente que ya te conoce y no te interesa que te encuentren desco
 
 ## Pruébalo sin pagar
 
-Mándanos tu Instagram y te armamos un demo gratis de tu web, con tus fotos y tus datos. Así ves cómo se vería antes de decidir. Puedes mirar [demos de otros negocios](/demos/) o revisar los [planes y precios](/planes/).
+Mándanos tu Instagram y te armamos un demo gratis de tu web, con tus fotos y tus datos. Así ves cómo se vería antes de decidir. Puedes mirar ejemplos para [pastelerías y panaderías](/paginas-web-para/pastelerias-y-panaderias/) y para [viveros](/paginas-web-para/viveros/), todos los [demos de otros negocios](/demos/) o revisar los [planes y precios](/planes/).

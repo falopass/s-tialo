@@ -53,8 +53,17 @@ export function descripcion(base: string, extras: string[] = [], datos: string[]
   return mejor;
 }
 
-/** og:description de hasta 118 caracteres. */
-export const resumenOg = (texto: string) => cortar(texto, 118);
+/** og:description de hasta 118 caracteres: las frases enteras que quepan o, si no cabe ninguna, un corte entre palabras. */
+export function resumenOg(texto: string): string {
+  if (texto.length <= 118) return texto;
+  let junto = "";
+  for (const frase of texto.split(/(?<=[.!?])\s+/)) {
+    const con = junto ? `${junto} ${frase}` : frase;
+    if (con.length > 118) break;
+    junto = con;
+  }
+  return junto.length >= 40 ? junto : cortar(texto, 118);
+}
 
 export function telefonoLegible(t: string): string {
   const d = t.replace(/\D/g, "");
