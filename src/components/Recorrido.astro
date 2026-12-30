@@ -23,7 +23,7 @@ const sola = !paradas.some((p) => p.hijas);
 {sola ? (
   <div class="linea sola">
     <ul class="paradas">
-      {paradas.map((p) => <li><a href={p.href}><span>{p.nombre}</span> <b>{numero(p.n)}</b></a></li>)}
+      {paradas.map((p) => <li><a href={p.href}><span><span class="nombre">{p.nombre}</span>&nbsp;<b>{numero(p.n)}</b></span></a></li>)}
     </ul>
     {mas && paradas.length > 12 && <button type="button" class="boton mas-celular" data-mas="13" hidden>Ver {mas}</button>}
   </div>
@@ -31,7 +31,7 @@ const sola = !paradas.some((p) => p.hijas);
   <div class="linea">
     {paradas.map((p) => (
       <details name="recorrido" open={p.abierta}>
-        <summary><span>{p.nombre}</span> <b>{numero(p.n)}</b></summary>
+        <summary><span><span class="nombre">{p.nombre}</span>&nbsp;<b>{numero(p.n)}</b></span></summary>
         <div class="comunas">
           <div class="plancha colgada t-burdeos">
             <i class="filete" aria-hidden="true"></i>

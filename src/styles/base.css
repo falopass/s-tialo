@@ -106,7 +106,7 @@ h3 { font-size: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem); line-height: 1; }
 .plancha:has(select):hover .cambia { text-decoration: underline; text-decoration-thickness: 2px; }
 .pasa { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; color: var(--plancha); }
 .pasa > p { flex: none; font-size: 1rem; line-height: 1.15; max-width: 5.5rem; }
-.pasa ul { display: flex; gap: 0.5rem; overflow: hidden; flex-wrap: wrap; height: 2.75rem; }
+.pasa ul { flex: 1; min-width: 0; display: flex; gap: 0.5rem; overflow: hidden; flex-wrap: wrap; height: 2.75rem; }
 .chica { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.8rem; color: var(--letra); background: var(--fondo); --fondo: var(--plancha); --letra: var(--burdeos); font: 900 1.375rem/1 var(--letrero); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
 .chica b { font: 700 1rem/1 var(--leer); }
 .chica:hover { --fondo: var(--tinta-amarilla, var(--amarillo)); --letra: var(--tinta); }
@@ -142,8 +142,8 @@ h3 { font-size: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem); line-height: 1; }
 .linea summary::-webkit-details-marker { display: none; }
 .linea summary::before { content: ""; position: absolute; left: 4px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border: 6px solid var(--burdeos); border-radius: 50%; background: var(--crema); transition: background-color 0.2s, transform 0.3s var(--sale); }
 .linea details[open] summary::before { background: var(--amarillo); transform: scale(1.25); }
-.linea summary:hover span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
-.linea summary b { font: 700 1.125rem/1 var(--leer); }
+.linea summary:hover .nombre { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
+.linea summary b { margin-left: 0.4rem; font: 700 1.125rem/1 var(--leer); }
 .comunas { padding: 0.4rem 0 1.4rem 3.25rem; }
 .comunas ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .comunas p { margin-top: 0.8rem; }
@@ -256,6 +256,17 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 .filtros p { align-self: center; font-weight: 700; }
 .pre { white-space: pre-line; }
 
+/* Filtros del listado: en celular, «Con:» y tres casillas cortas en una fila. */
+.de-lista :is(.con, .breve) { display: none; }
+@media (max-width: 35.99rem) {
+  .de-lista { align-items: center; gap: 0.25rem; }
+  .de-lista .con { display: inline; font-size: 0.9375rem; font-weight: 700; }
+  .de-lista .largo { display: none; }
+  .de-lista .breve { display: inline; }
+  .de-lista label { gap: 0.25rem; min-height: 2.75rem; padding-inline: 0.35rem; font-size: 0.9375rem; }
+  .de-lista label::before { width: 0.8125rem; height: 0.8125rem; }
+}
+
 /* Portada: corte.js reparte en --aire lo que sobra de la primera pantalla. */
 .p-portada .parabrisas { padding-top: calc(clamp(4.2rem, 7vw, 6.2rem) + var(--aire, 0px) / 3); padding-bottom: calc(clamp(2.6rem, 5vw, 4rem) + var(--aire, 0px) / 3); }
 @media (max-width: 640px) { .p-portada .parabrisas { padding-top: calc(3.9rem + var(--aire, 0px) / 3); padding-bottom: calc(2.5rem + var(--aire, 0px) / 3); } }
@@ -275,6 +286,14 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
   .p-portada .frente h1 { padding-block: 0 0.5rem; font-size: 2.1rem; }
   .p-portada .parabrisas { padding-top: calc(3rem + var(--aire, 0px) / 3); padding-bottom: calc(1.9rem + var(--aire, 0px) / 3); }
 }
+/* En tablet lo que sobra de la primera pantalla agranda las planchas en vez de dejar huecos. Pasado el
+   tope, corte.js no logra mover el corte y deja las planchas en su alto base. */
+@media (min-width: 40.0625rem) and (max-width: 59.99rem) {
+  .p-portada .parabrisas { padding-top: clamp(4.2rem, 7vw, 6.2rem); padding-bottom: clamp(2.6rem, 5vw, 4rem); }
+  .p-portada .parachoque { padding-top: clamp(1.4rem, 2.4vw, 1.9rem); }
+  .p-portada .letrero :is(.rubro, .comuna, .numero) { display: grid; align-content: center; min-height: calc(10rem + min(var(--aire, 0px), 18rem) / 2); }
+  .p-portada .pasa ul { height: 6rem; align-content: flex-start; }
+}
 
 /* Recorrido: la región abierta no se sale de su capítulo, y la línea simple de región y comuna. */
 @media (min-width: 60rem) { .comunas { top: -20px; padding-top: 20px; max-height: calc(100% + 20px); overflow-y: auto; } }
@@ -289,9 +308,13 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 .paradas a { position: relative; display: flex; align-items: center; gap: 1rem; min-height: 3.25rem; padding-left: 3.25rem; text-decoration: none; font: 900 clamp(1.5rem, 1.2rem + 1.3vw, 2.1rem) / 1 var(--letrero); }
 .paradas a::before { content: ""; position: absolute; left: 4px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border: 6px solid var(--burdeos); border-radius: 50%; background: var(--crema); }
 .paradas a:hover::before { background: var(--amarillo); }
-.paradas a:hover span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
-.paradas b { font: 700 1.125rem/1 var(--leer); }
+.paradas a:hover .nombre { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
+.paradas b { margin-left: 0.4rem; font: 700 1.125rem/1 var(--leer); }
 .muro .grupo + .grupo { margin-top: 2.5rem; }
+/* Una plancha crece a lo más 1,6 veces lo que mide su texto: la fila puede terminar sin llenar. */
+@supports (max-width: calc-size(max-content, size)) { .muro li { max-width: calc-size(max-content, size * 1.6); } }
+/* Sin calc-size(), al menos la última fila queda en su ancho natural. */
+@supports not (max-width: calc-size(max-content, size)) { .muro ul::after { content: ""; flex: 999 1 0; } }
 
 /* En celular las listas largas parten recortadas y un botón muestra el resto (scripts/mas.ts). */
 .mas-celular { margin-top: 1rem; }
@@ -341,18 +364,31 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 .publica .pinta-tu { display: flex; flex-direction: column; align-items: stretch; }
 .publica .lado { display: contents; }
 .apoyado { width: min(100%, 340px); margin-inline: auto; }
+/* En celular no hay parabrisas: la muestra es la plancha pegada arriba, con su bajada. */
+@media (max-width: 59.99rem) {
+  .publica :is(.carril, .pegado, .parabrisas, .letrero) { display: contents; }
+  .publica .parabrisas::before, .publica .parabrisas::after { content: none; }
+  .publica :is(.de-rubro, .de-comuna) { display: none; }
+}
 /* Publicar mi empresa no necesita la dirección de una ficha. Sin JavaScript se ve siempre. */
 @media (scripting: enabled) { #alta:has(input[value="alta"]:checked) .de-ficha { display: none; } }
 .p-taller .filtros label { border-color: currentColor; }
 .p-taller .filtros label:has(:checked) { background: var(--plancha); color: var(--tinta); }
 .p-taller .filtros label:has(:focus-visible) { outline-color: var(--amarillo); }
-@media (min-width: 56.25rem) {
+@media (min-width: 60rem) {
   .publica .pinta-tu { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
   .publica .pinta-tu > :first-child { padding-bottom: 3rem; }
-  .publica .lado { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
-  .publica .muestra { order: 0; position: sticky; top: 0; background: var(--taller); }
-  .publica .apoyado { margin: auto 0 0 auto; }
+  .publica .lado { display: flex; flex-direction: column; gap: 2rem; }
+  /* El carril ocupa todo el alto del formulario: por él baja el parabrisas pegado, sin pisar los tarros. */
+  .publica .carril { flex: 1; }
+  .publica .letrero { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 0.9rem; }
+  .publica .muestra { grid-column: 1 / -1; padding: 0; }
+  .publica .muestra .bajada { display: none; }
+  .publica :is(.de-rubro, .de-comuna) { display: grid; align-content: center; --tope: 3.25rem; }
+  .publica .apoyado { margin: 0 0 0 auto; }
 }
+@media (min-width: 60rem) and (min-height: 38.75rem) { .publica .pegado { position: sticky; top: 1.5rem; } }
+@media (min-width: 68.75rem) { .par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; align-items: end; } }
 
 /* 404: el paradero apoyado en el pie. */
 .transito { max-width: 22rem; padding-top: 2.2rem; margin-bottom: 1.5rem; --tope: 4.5rem; }

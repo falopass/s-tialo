@@ -1,10 +1,11 @@
 ---
 /** Los filtros del listado. Nacen ocultos: sin JavaScript no harían nada. */
 ---
-<div class="filtros" hidden>
-  <label><input type="checkbox" value="wa" />Con WhatsApp</label>
-  <label><input type="checkbox" value="dir" />Con dirección</label>
-  <label><input type="checkbox" value="web" />Con web o Instagram</label>
+<div class="filtros de-lista" hidden>
+  <span class="con" aria-hidden="true">Con:</span>
+  <label><input type="checkbox" value="wa" aria-label="Con WhatsApp" /><span><span class="largo">Con </span>WhatsApp</span></label>
+  <label><input type="checkbox" value="dir" aria-label="Con dirección" /><span class="largo">Con dirección</span><span class="breve">Dirección</span></label>
+  <label><input type="checkbox" value="web" aria-label="Con web o Instagram" /><span class="largo">Con web o Instagram</span><span class="breve">Web</span></label>
   <p data-cuenta role="status"></p>
 </div>
 <script>

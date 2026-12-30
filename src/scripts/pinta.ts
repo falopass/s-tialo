@@ -21,6 +21,12 @@ if (m) {
     lista.addEventListener("change", () => {
       const partes = listas.flatMap((l) => (l.value ? [l.selectedOptions[0]?.text ?? ""] : []));
       bajada.textContent = partes.join(" en ") || "Rubro y comuna";
+      // En escritorio cada uno va en su plancha, bajo la del nombre.
+      const chica = document.querySelector<HTMLElement>(`.de-${lista.name}`);
+      const letrero = chica?.querySelector<HTMLElement>(".rotulo");
+      if (!chica || !letrero) return;
+      rotula(letrero, lista.value ? (lista.selectedOptions[0]?.text ?? "") : lista.name === "rubro" ? "Rubro" : "Comuna");
+      cae(chica);
     });
   for (const tarro of document.querySelectorAll<HTMLInputElement>("[name=tinta]"))
     tarro.addEventListener("change", () => {

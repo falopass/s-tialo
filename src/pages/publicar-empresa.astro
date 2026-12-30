@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import Parabrisas from "../components/Parabrisas.astro";
 import Plancha from "../components/Plancha.astro";
 import Timbre from "../components/Timbre.astro";
 import { TURNSTILE_SITE_KEY, WHATSAPP_CONTACTO } from "../config.ts";
@@ -48,24 +49,30 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
               {TARROS.map(([valor, a, b, nombre]) => <label style={`--a:${a};--b:${b}`}><input type="radio" name="tinta" value={valor} aria-label={nombre} checked={!valor} /></label>)}
             </div>
           </fieldset>
-          <label class="campo">Rubro
-            <select name="rubro" data-pinta="lugar">
-              <option value="">Elige un rubro</option>
-              {porNombre.map((r) => <option value={r.slug}>{r.nombre}</option>)}
-            </select>
-          </label>
-          <label class="campo">Comuna
-            <select name="comuna" data-pinta="lugar">
-              <option value="">Elige una comuna</option>
-              {regiones.map((r) => <optgroup label={r.nombre}>{comunasDe(r.id).map((c) => <option value={c.slug}>{c.nombre}</option>)}</optgroup>)}
-            </select>
-          </label>
+          <div class="par">
+            <label class="campo">Rubro
+              <select name="rubro" data-pinta="lugar">
+                <option value="">Elige un rubro</option>
+                {porNombre.map((r) => <option value={r.slug}>{r.nombre}</option>)}
+              </select>
+            </label>
+            <label class="campo">Comuna
+              <select name="comuna" data-pinta="lugar">
+                <option value="">Elige una comuna</option>
+                {regiones.map((r) => <optgroup label={r.nombre}>{comunasDe(r.id).map((c) => <option value={c.slug}>{c.nombre}</option>)}</optgroup>)}
+              </select>
+            </label>
+          </div>
           <label class="campo">Dirección del negocio<input name="direccion" maxlength="160" autocomplete="street-address" /></label>
-          <label class="campo">Teléfono o WhatsApp del negocio<input name="telefono" type="tel" maxlength="40" /></label>
-          <label class="campo">Sitio web o redes<input name="web" maxlength="200" /></label>
+          <div class="par">
+            <label class="campo">Teléfono o WhatsApp del negocio<input name="telefono" type="tel" maxlength="40" /></label>
+            <label class="campo">Sitio web o redes<input name="web" maxlength="200" /></label>
+          </div>
           <label class="campo">Horario, cambios o comentarios<textarea name="mensaje" maxlength="1500" rows="5"></textarea></label>
-          <label class="campo">Tu nombre<input name="nombre_contacto" required minlength="2" maxlength="80" autocomplete="name" /></label>
-          <label class="campo">Tu correo o teléfono para responderte<input name="contacto" required minlength="5" maxlength="120" /></label>
+          <div class="par">
+            <label class="campo">Tu nombre<input name="nombre_contacto" required minlength="2" maxlength="80" autocomplete="name" /></label>
+            <label class="campo">Tu correo o teléfono para responderte<input name="contacto" required minlength="5" maxlength="120" /></label>
+          </div>
           <p class="nota">Usamos estos datos para revisar tu pedido y responderte. <a href="/privacidad/">Política de privacidad</a></p>
           {TURNSTILE_SITE_KEY ? (
             <Fragment>
@@ -79,8 +86,16 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
         </form>
       </div>
       <div class="lado">
-        <div class="muestra">
-          <Plancha colgada nombre="Tu negocio" bajada="Rubro y comuna" />
+        <div class="carril">
+          <div class="pegado">
+            <Parabrisas>
+              <div class="muestra">
+                <Plancha colgada nombre="Tu negocio" bajada="Rubro y comuna" />
+              </div>
+              <Plancha colgada class="de-rubro" tinta="t-amarillo" nombre="Rubro" />
+              <Plancha colgada class="de-comuna" tinta="t-rojo" nombre="Comuna" />
+            </Parabrisas>
+          </div>
         </div>
         <img class="apoyado" src="/img/taller-recorte.webp" alt="" width="1000" height="410" loading="lazy" />
       </div>
