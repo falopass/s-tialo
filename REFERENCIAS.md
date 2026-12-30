@@ -83,4 +83,13 @@ Amarillo micro no es fondo de portada a propósito: letrasparacopiar abre en ama
 Sin conos ni señales oficiales (roadclosures), sin papel que se arranca (kolejki), sin objeto colgante único (terremoto24), sin nivel de líquido (carburant24) y sin cartulina con cuentas (letrasparacopiar). Sin arcos, etiquetas «01 ·», emojis, insignias de «gratis» ni pie infinito.
 
 ## Veredicto lado a lado
-Pendiente de las capturas de la vista previa.
+Comparado el 29 de diciembre de 2026 a 1440 y 390 px con los cinco sitios de referencia, en la vista previa.
+
+- **Concepto: pasa.** Un solo objeto físico manda en la primera pantalla, igual que el bidón, el calendario o la pulsera
+  de las referencias: el parabrisas de la micro, y las planchas colgadas son los controles, no un adorno.
+- **Composición: pasa.** Color pleno por tipo de página, letra pintada a gran escala y la respuesta (rubro, comuna y
+  cantidad) a la vista sin bajar. En 320, 390 y 412×749 px el timbre queda en la primera pantalla.
+- **Movimiento: pasa.** Las planchas caen y se balancean al elegir. Con movimiento reducido quedan quietas y completas.
+- **Más débil que las referencias:** el listado largo de un rubro repite la misma fila y depende del color de las planchas.
+
+Es una revisión propia, no independiente. No se probó en Safari, Firefox, un teléfono real ni con lector de pantalla.
