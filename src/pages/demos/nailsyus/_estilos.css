@@ -1,0 +1,13 @@
+/* Todo esto se reemplaza: paleta, letras, motivo y secciones propias del negocio. */
+:root { --tinta: #1c1a17; --papel: #ffffff; --marca: #7a1e2c; }
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 100%; scroll-behavior: smooth; }
+body { margin: 0; overflow-x: clip; color: var(--tinta); background: var(--papel); font: 400 1.0625rem/1.55 system-ui, sans-serif; overflow-wrap: break-word; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--marca); outline-offset: 3px; }
+.salto { position: absolute; left: -999rem; }
+.salto:focus { left: 1rem; top: 1rem; z-index: 60; padding: 0.75rem 1rem; background: var(--papel); }
+.ancho { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
+.boton { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.25rem; color: var(--papel); background: var(--marca); font-weight: 700; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

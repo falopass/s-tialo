@@ -2,6 +2,7 @@
 import { conteosDeLugar, conteosDeRegiones, conteosDeRubro, type Conteo } from "../src/lib/conteos.ts";
 import { buscar, consultaFts, idPorSlug, type Resumen } from "../src/lib/empresas.ts";
 import { comunaPorCut, comunaPorSlug, regionPorId, rubroPorSlug } from "../src/lib/lugares.ts";
+import { avisar } from "./aviso.ts";
 import { SEGURIDAD } from "./cabeceras.ts";
 import { excedido } from "./limite.ts";
 
@@ -113,7 +114,7 @@ async function apiClic(request: Request, url: URL, env: Env, ctx: ExecutionConte
   return new Response(null, { status: 204, headers: CABECERAS });
 }
 
-async function apiAlta(request: Request, url: URL, env: Env): Promise<Response> {
+async function apiAlta(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (!mismoOrigen(request, url)) return fallo(403, "Origen no permitido");
   if (await excedido(env.LIMITE_ALTA, request)) return demasiados();
   if (!request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) return fallo(415, "Formato no admitido");
@@ -147,9 +148,10 @@ async function apiAlta(request: Request, url: URL, env: Env): Promise<Response> 
   });
   if (!(await verificacion.json<{ success?: boolean }>()).success) return fallo(400, "La verificación venció. Inténtalo de nuevo.");
 
-  await env.DB.prepare("INSERT INTO reclamos_alta (tipo, empresa_slug, datos, creado_el) VALUES (?1, ?2, ?3, ?4)")
+  const { meta } = await env.DB.prepare("INSERT INTO reclamos_alta (tipo, empresa_slug, datos, creado_el) VALUES (?1, ?2, ?3, ?4)")
     .bind(tipo, empresa || null, JSON.stringify(datos), new Date().toISOString())
     .run();
+  ctx.waitUntil(avisar(env, meta.last_row_id, tipo, empresa, datos));
   return json({ mensaje: "Recibido. Lo revisamos y te escribimos." }, 201);
 }
 
@@ -198,7 +200,7 @@ export async function api(request: Request, url: URL, env: Env, ctx: ExecutionCo
       case "/api/clic":
         return envio ? await apiClic(request, url, env, ctx) : fallo(405, "Método no permitido", { allow: "POST" });
       case "/api/alta":
-        return envio ? await apiAlta(request, url, env) : fallo(405, "Método no permitido", { allow: "POST" });
+        return envio ? await apiAlta(request, url, env, ctx) : fallo(405, "Método no permitido", { allow: "POST" });
       default:
         return fallo(404, "No existe");
     }

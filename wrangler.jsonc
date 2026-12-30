@@ -12,6 +12,8 @@
     { "binding": "DB", "database_name": "sitiazo-directorio", "database_id": "d5dc61af-5520-4a8f-b9ee-3aa392743efb", "migrations_dir": "migrations" }
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sitiazo-media" }],
+  // Avisos del formulario: solo puede enviar como avisos@.
+  "send_email": [{ "name": "CORREO", "allowed_sender_addresses": ["avisos@sitiazo.cl"] }],
   // Cupos por IP y por minuto. La IP solo sirve de llave: no se guarda.
   "ratelimits": [
     { "name": "LIMITE_BUSCAR", "namespace_id": "8301", "simple": { "limit": 30, "period": 60 } },

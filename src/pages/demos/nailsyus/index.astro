@@ -1,0 +1,46 @@
+---
+import Demo from "../../../layouts/Demo.astro";
+import Flotante from "../../../components/demo/Flotante.astro";
+import Mapa from "../../../components/demo/Mapa.astro";
+import { comunaPorSlug } from "../../../lib/lugares.ts";
+import { CACHE_TEXTO, enlaceTelefono, enlaceWhatsApp, telefonoLegible } from "../../../lib/textos.ts";
+import compartir from "./_fotos/compartir.jpg";
+import hero from "./_fotos/hero.webp";
+import n from "./_negocio.json";
+import "./_estilos.css";
+
+const comuna = comunaPorSlug.get(n.comuna)?.nombre ?? "";
+// WhatsApp, teléfono y dirección pueden faltar: en ese caso no se muestran.
+const whatsapp: string | null = n.whatsapp;
+const telefono: string | null = n.telefono;
+const direccion: string | null = n.direccion;
+
+Astro.response.headers.set("cache-control", CACHE_TEXTO);
+---
+<Demo
+  slug="nailsyus"
+  negocio={n.nombre}
+  titulo={`${n.nombre} | ${n.rubro} en ${comuna}`}
+  descripcion={`${n.nombre}, ${n.rubro.toLocaleLowerCase("es")} en ${comuna}.`}
+  compartir={compartir}
+  color="#7a1e2c"
+>
+  <a class="salto" href="#contenido">Ir al contenido</a>
+  <main id="contenido">
+    <section class="ancho">
+      <h1>{n.nombre}</h1>
+      <p>{n.rubro} en {comuna}</p>
+      {whatsapp ? <a class="boton" href={enlaceWhatsApp(whatsapp)} target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>
+        : telefono && <a class="boton" href={enlaceTelefono(telefono)}>Llamar al {telefonoLegible(telefono)}</a>}
+      <img src={hero.src} width={hero.width} height={hero.height} alt="" fetchpriority="high" />
+    </section>
+    {direccion && (
+      <section class="ancho">
+        <h2>Cómo llegar</h2>
+        <p>{direccion}, {comuna}</p>
+        <Mapa busca={`${n.nombre}, ${direccion}, ${comuna}, Chile`} titulo={`Mapa de ${n.nombre}`} />
+      </section>
+    )}
+  </main>
+  <Flotante whatsapp={whatsapp} telefono={telefono} negocio={n.nombre} />
+</Demo>

@@ -1,0 +1,65 @@
+---
+/** Armazón de una demo: cabecera del documento y franja final. Colores, letras y secciones los pone cada demo. */
+import type { ImageMetadata } from "astro";
+import fichas from "../../data/demos-con-ficha.json";
+import { MARCA, SITE, linkWhatsApp } from "../config.ts";
+import { DEMOS_NOINDEX } from "../lib/demos.ts";
+
+interface Props {
+  slug: string;
+  negocio: string;
+  titulo: string;
+  descripcion: string;
+  /** Foto para compartir: JPG de 1200×630. WhatsApp no siempre muestra WebP. */
+  compartir: ImageMetadata;
+  /** Color de la barra del navegador en el celular. */
+  color: string;
+}
+
+const { slug, negocio, titulo, descripcion, compartir, color } = Astro.props;
+const canonica = `${SITE.url}/demos/${slug}/`;
+const foto = new URL(compartir.src, SITE.url).href;
+const ficha = (fichas as Record<string, string>)[slug];
+const fotos = linkWhatsApp(`Hola Sitiazo, vi la página de muestra de ${negocio} y quiero cambiarle algo: `);
+---
+<!doctype html>
+<html lang={SITE.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    {DEMOS_NOINDEX.has(slug) && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonica} />
+    <meta name="theme-color" content={color} />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <meta property="og:site_name" content={MARCA} />
+    <meta property="og:locale" content={SITE.ogLocale} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:image" content={foto} />
+    <meta property="og:image:width" content={String(compartir.width)} />
+    <meta property="og:image:height" content={String(compartir.height)} />
+    <meta property="og:image:alt" content={negocio} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="cabeza" />
+  </head>
+  <body>
+    <slot />
+    <aside class="franja-sitiazo">
+      <p>Página de muestra, moldeable a tu gusto. ¿Tienes mejores fotos? <a href={fotos} target="_blank" rel="noopener noreferrer">Mándanoslas por WhatsApp</a></p>
+      {ficha && <p><a href={`/empresa/${ficha}/`}>Este negocio está en Sitiazo: teléfono, dirección y cómo llegar</a></p>}
+    </aside>
+  </body>
+</html>
+<style>
+  /* El aire de abajo deja libre la franja para el botón flotante de la demo. */
+  .franja-sitiazo { margin: 0; padding: 18px 20px 88px; border-top: 6px solid #7a1e2c; color: #1a1512; background: #f7b512; font: 700 16px/1.5 system-ui, sans-serif; text-align: center; }
+  .franja-sitiazo p { max-width: none; margin: 0; }
+  .franja-sitiazo p + p { margin-top: 6px; }
+  .franja-sitiazo a { display: inline-block; min-height: 24px; color: #1a1512; text-decoration: underline; }
+  .franja-sitiazo a:focus-visible { outline: 3px solid #1a1512; outline-offset: 3px; }
+</style>
