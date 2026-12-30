@@ -149,7 +149,8 @@
 .precio small { font: 700 1rem var(--leer); }
 :is(.planes, .un-plan) .filtros { margin-top: 0.6rem; }
 :is(.planes, .un-plan) .filtros label { border-color: currentColor; }
-:is(.planes, .un-plan) .filtros label:has(:focus-visible) { outline-color: currentColor; }
+/* El anillo va con la letra de la carta: la opción marcada tiene letra clara y no se vería. */
+:is(.planes, .un-plan) .filtros label:has(:focus-visible) { outline-color: var(--letra, var(--tinta)); }
 .un-plan { margin-top: 1.5rem; }
 @media (max-width: 47.99rem) { .planes, .un-plan { font-size: 1rem; } }
 @media (min-width: 60rem) { .planes { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 6fr); } }
