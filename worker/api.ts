@@ -3,6 +3,7 @@ import { conteosDeLugar, conteosDeRegiones, conteosDeRubro, type Conteo } from "
 import { buscar, consultaFts, idPorSlug, type Resumen } from "../src/lib/empresas.ts";
 import { comunaPorCut, comunaPorSlug, regionPorId, rubroPorSlug } from "../src/lib/lugares.ts";
 import { SEGURIDAD } from "./cabeceras.ts";
+import { excedido } from "./limite.ts";
 
 const TIPOS_CLIC = new Set(["tel", "wa", "web", "mapa", "ig", "fb"]);
 const TIPOS_ALTA = new Set(["alta", "correccion", "reclamo"]);
@@ -57,12 +58,15 @@ async function leerCuerpo(request: Request, max: number): Promise<string | null>
 }
 
 /** Los formularios y los clics solo se aceptan desde el propio sitio. */
-const mismoOrigen = (request: Request, url: URL) => {
-  const origen = request.headers.get("origin");
-  return !origen || origen === url.origin;
-};
+const mismoOrigen = (request: Request, url: URL) => request.headers.get("origin") === url.origin;
+
+/** Las direcciones de prueba leen la base real, pero no escriben en ella. */
+const dePrueba = (url: URL) => url.hostname !== "sitiazo.cl";
+
+const demasiados = () => fallo(429, "Demasiados intentos. Espera un minuto.", { "retry-after": "60" });
 
 async function apiBuscar(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  if (await excedido(env.LIMITE_BUSCAR, request)) return demasiados();
   const fts = consultaFts((url.searchParams.get("q") ?? "").slice(0, 60));
   if (!fts) return publico({ resultados: [] }, 3600);
   return conCache(`${url.origin}/api/buscar?q=${encodeURIComponent(fts)}&__v=${env.VERSION?.id ?? "local"}`, ctx, async () => {
@@ -81,6 +85,7 @@ async function apiBuscar(request: Request, url: URL, env: Env, ctx: ExecutionCon
 
 async function apiClic(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (!mismoOrigen(request, url)) return fallo(403, "Origen no permitido");
+  if (await excedido(env.LIMITE_CLIC, request)) return demasiados();
   const cuerpo = await leerCuerpo(request, 500);
   if (cuerpo === null) return fallo(413, "Demasiado grande");
   type Clic = { slug?: unknown; tipo?: unknown } | null;
@@ -94,6 +99,7 @@ async function apiClic(request: Request, url: URL, env: Env, ctx: ExecutionConte
   if (typeof slug !== "string" || !SLUG.test(slug) || typeof tipo !== "string" || !TIPOS_CLIC.has(tipo)) return fallo(400, "Datos no válidos");
   const empresa = await idPorSlug(env.DB, slug).first<{ id: number }>();
   if (!empresa) return fallo(404, "La empresa no existe");
+  if (dePrueba(url)) return new Response(null, { status: 204, headers: CABECERAS });
   // Solo el total por día: ni IP ni navegador.
   const dia = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date());
   ctx.waitUntil(
@@ -108,8 +114,8 @@ async function apiClic(request: Request, url: URL, env: Env, ctx: ExecutionConte
 }
 
 async function apiAlta(request: Request, url: URL, env: Env): Promise<Response> {
-  if (!env.TURNSTILE_SECRET) return fallo(503, "El formulario todavía no está habilitado. Escríbenos por WhatsApp desde la página de contacto.");
   if (!mismoOrigen(request, url)) return fallo(403, "Origen no permitido");
+  if (await excedido(env.LIMITE_ALTA, request)) return demasiados();
   if (!request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) return fallo(415, "Formato no admitido");
   const cuerpo = await leerCuerpo(request, 20_000);
   if (cuerpo === null) return fallo(413, "El mensaje es demasiado largo");
@@ -130,6 +136,8 @@ async function apiAlta(request: Request, url: URL, env: Env): Promise<Response> 
   if (datos.rubro && !rubroPorSlug.has(datos.rubro)) return fallo(400, "Elige un rubro de la lista");
   if (datos.comuna && !comunaPorSlug.has(datos.comuna)) return fallo(400, "Elige una comuna de la lista");
   if (tipo === "alta" && (!datos.rubro || !datos.comuna)) return fallo(400, "Para publicar falta el rubro o la comuna");
+  if (dePrueba(url)) return fallo(503, "Esta es una dirección de prueba");
+  if (!env.TURNSTILE_SECRET) return fallo(503, "El formulario todavía no está habilitado. Escríbenos por WhatsApp desde la página de contacto.");
 
   const token = limpio("cf-turnstile-response");
   if (!token || token.length > 2048) return fallo(400, "Completa la verificación contra robots");
@@ -176,11 +184,13 @@ async function apiLetrero(url: URL, rubro: string, env: Env, ctx: ExecutionConte
 export async function api(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   const lectura = request.method === "GET" || request.method === "HEAD";
   const envio = request.method === "POST";
+  // La zona agrega la barra final con un 308 a toda ruta sin punto, /api/ incluida.
+  const ruta = url.pathname.replace(/\/$/, "");
   try {
-    const letrero = /^\/api\/letrero\/([a-z0-9-]+)\.json$/.exec(url.pathname)?.[1];
+    const letrero = /^\/api\/letrero\/([a-z0-9-]+)\.json$/.exec(ruta)?.[1];
     if (letrero && rubroPorSlug.has(letrero))
       return lectura ? await apiLetrero(url, letrero, env, ctx) : fallo(405, "Método no permitido", { allow: "GET, HEAD" });
-    switch (url.pathname) {
+    switch (ruta) {
       case "/api/buscar":
         return lectura ? await apiBuscar(request, url, env, ctx) : fallo(405, "Método no permitido", { allow: "GET, HEAD" });
       case "/api/directorio/resumen.json":

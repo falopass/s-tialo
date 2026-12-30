@@ -19,7 +19,7 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
   <div class="ancho tope">
     <h1>Buscar en el directorio</h1>
     <Buscar q={q} />
-    {q && !fts && <p>Escribe al menos dos letras.</p>}
+    {q && !fts && <p>Escribe una palabra de al menos dos letras.</p>}
   </div>
   {fts && (
     <div class="ancho bajo-letrero">

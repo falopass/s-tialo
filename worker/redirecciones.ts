@@ -8,12 +8,24 @@ const FIJAS: Record<string, string> = {
   "/blog/caso-roma-crochet-amigurumis-curico/": "/blog/",
 };
 
+/** La ruta sin codificar («zero%6B» es «zerok»), o null si viene mal escrita. */
+export function decodificar(ruta: string): string | null {
+  try {
+    return decodeURIComponent(ruta);
+  } catch {
+    return null;
+  }
+}
+
 /** Dirección absoluta a la que hay que mandar con 301, o null. */
 export function redireccion(url: URL): string | null {
   const { pathname } = url;
   let ruta = FIJAS[pathname];
   if (!ruta) {
     if (pathname.startsWith("/api/") || pathname.startsWith("/_next/")) return null;
+    // /demos/<slug>/index.html es la misma página que su carpeta.
+    const demo = /^\/demos\/([^/]+)\/index\.html$/.exec(decodificar(pathname) ?? "")?.[1];
+    if (demo) return `${url.origin}/demos/${encodeURIComponent(demo)}/${url.search}`;
     ruta = pathname;
     const ultimo = ruta.slice(ruta.lastIndexOf("/") + 1);
     if (ultimo && !ultimo.includes(".")) ruta += "/";

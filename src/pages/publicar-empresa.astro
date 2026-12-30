@@ -33,7 +33,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
         <h1>Pinta tu letrero</h1>
         <p>Escribe el nombre de tu negocio y mira cómo queda. Publicarlo en Sitiazo es gratis.</p>
         <p>También puedes corregir los datos de una ficha, reclamarla si es tu negocio o pedir que la retiremos. Revisamos cada envío antes de publicarlo.</p>
-        <form id="alta" action="/api/alta" method="post">
+        <form id="alta" action="/api/alta/" method="post">
           <fieldset class="campo">
             <legend>Qué quieres hacer</legend>
             <div class="filtros">
@@ -103,7 +103,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
         for (const [campo, valor] of new FormData(form)) cuerpo.append(campo, String(valor));
         // En un alta el campo de la ficha está escondido: no se manda.
         if (cuerpo.get("tipo") === "alta") cuerpo.delete("empresa");
-        const respuesta = await fetch("/api/alta", { method: "POST", body: cuerpo });
+        const respuesta = await fetch("/api/alta/", { method: "POST", body: cuerpo });
         const datos = (await respuesta.json()) as { mensaje?: string; error?: string };
         estado.textContent = datos.mensaje ?? datos.error ?? "No se pudo enviar.";
         if (respuesta.ok) form.reset();

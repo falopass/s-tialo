@@ -1,6 +1,7 @@
 import fichas from "../data/demos-con-ficha.json";
 import { DEMOS_NOINDEX } from "../src/lib/demos.ts";
 import { texto } from "./cabeceras.ts";
+import { decodificar } from "./redirecciones.ts";
 import { noEncontrada } from "./web.ts";
 
 /** Slug de la demo → slug de su ficha. Va en el código para no leer D1 en cada demo. */
@@ -15,20 +16,19 @@ const esRsc = (url: URL) => url.pathname.endsWith(".txt") && url.searchParams.ha
 export const esLegado = (url: URL) =>
   esRsc(url) || (url.pathname !== "/demos/" && /^\/(demos|_next|sitio|images|dither|rancho-itahue)\//.test(url.pathname));
 
-function claveR2(ruta: string): string | null {
-  let clave: string;
-  try {
-    clave = decodeURIComponent(ruta.slice(1));
-  } catch {
-    return null;
-  }
+/** `ruta` llega sin codificar. */
+function claveR2(ruta: string): string {
+  let clave = ruta.slice(1);
   if (clave.startsWith("rancho-itahue/")) clave = `demos/_rancho-itahue/${clave.slice("rancho-itahue/".length)}`;
   return clave.endsWith("/") ? `${clave}index.html` : clave;
 }
 
-/** Franja estática al final de la demo: es el enlace de la demo a la ficha del directorio. */
+/**
+ * Franja estática al final de la demo: es el enlace de la demo a la ficha del directorio. Bajo 768px deja
+ * 88px abajo para que el botón flotante de la demo no la tape; el `clamp` lo hace sin hoja de estilos.
+ */
 const franja = (ficha: string) =>
-  `<aside style="display:block;position:static;box-sizing:border-box;width:100%;flex:0 0 auto;margin:0;padding:18px 20px;border-top:6px solid #7a1e2c;background:#f7b512;color:#1a1512;font:700 16px/1.5 system-ui,sans-serif;text-align:center">` +
+  `<aside style="display:block;position:static;box-sizing:border-box;width:100%;flex:0 0 auto;margin:0;padding:18px 20px clamp(18px,calc((768px - 100vw)*999),88px);border-top:6px solid #7a1e2c;background:#f7b512;color:#1a1512;font:700 16px/1.5 system-ui,sans-serif;text-align:center">` +
   `<a href="/empresa/${ficha}/" style="display:inline-block;min-height:24px;color:#1a1512;text-decoration:underline">Este negocio está en Sitiazo: teléfono, dirección y cómo llegar</a></aside>`;
 
 function armar(objeto: R2ObjectBody, ruta: string, version: string): Response {
@@ -68,19 +68,24 @@ function responder(request: Request, respuesta: Response): Response {
 
 export async function legado(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return texto(405, "Método no permitido", { allow: "GET, HEAD" });
-  const clave = esRsc(url) ? null : claveR2(url.pathname);
-  if (clave === null) return texto(404, "No existe");
+  // Se busca y se compara sin codificar.
+  const ruta = esRsc(url) ? null : decodificar(url.pathname);
+  if (ruta === null) return texto(404, "No existe");
+  const clave = claveR2(ruta);
 
   const version = env.VERSION?.id ?? "local";
-  const esPagina = url.pathname.endsWith("/");
+  const esPagina = ruta.endsWith("/");
+  const noEsta = () => (esPagina ? noEncontrada(request, env, ctx) : texto(404, "No existe"));
+  // R2 no admite llaves de más de 1.024 bytes.
+  if (new TextEncoder().encode(clave).length > 1024) return noEsta();
   // Las páginas se guardan por versión publicada; los archivos, no.
   const enCache = url.origin + url.pathname + (esPagina ? `?__v=${encodeURIComponent(version)}` : "");
 
   let respuesta = await caches.default.match(enCache).catch(() => undefined);
   if (!respuesta) {
     const objeto = await env.MEDIA.get(clave);
-    if (!objeto) return esPagina ? noEncontrada(request, env, ctx) : texto(404, "No existe");
-    respuesta = armar(objeto, url.pathname, version);
+    if (!objeto) return noEsta();
+    respuesta = armar(objeto, ruta, version);
     if (request.method === "GET")
       ctx.waitUntil(caches.default.put(enCache, respuesta.clone()).catch(() => console.warn("Caché de demos no disponible")));
   }

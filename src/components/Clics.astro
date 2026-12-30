@@ -6,6 +6,6 @@
   document.addEventListener("click", (evento) => {
     const enlace = (evento.target as Element).closest<HTMLElement>("[data-clic]");
     const { slug, clic } = enlace?.dataset ?? {};
-    if (slug && clic) navigator.sendBeacon("/api/clic", JSON.stringify({ slug, tipo: clic }));
+    if (slug && clic) navigator.sendBeacon("/api/clic/", JSON.stringify({ slug, tipo: clic }));
   });
 </script>
