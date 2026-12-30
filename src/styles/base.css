@@ -317,6 +317,12 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
   .p-portada .frente h1 { padding-block: 0 0.5rem; font-size: min(2.1rem, 14vw); }
   .p-portada .parabrisas { padding-top: calc(3rem + var(--aire, 0px) / 3); padding-bottom: calc(1.9rem + var(--aire, 0px) / 3); }
 }
+/* En pantallas bajas el rótulo de «También hay en» vuelve al costado: apilado sacaba el timbre de la primera vista. */
+@media (max-width: 30rem) and (max-height: 42rem) {
+  .p-portada .pasa { flex-direction: row; align-items: center; gap: 0.4rem; }
+  .p-portada .pasa > p { max-width: 4.25rem; font-size: 0.875rem; }
+  .p-portada .pasa ul { flex: 1; }
+}
 /* En tablet lo que sobra de la primera pantalla agranda las planchas en vez de dejar huecos. Pasado el
    tope, corte.js no logra mover el corte y deja las planchas en su alto base. */
 @media (min-width: 40.0625rem) and (max-width: 59.99rem) {
