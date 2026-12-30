@@ -12,10 +12,10 @@ const enlace = (p: number) => (p === 1 ? ruta : `${ruta}?p=${p}`);
 ---
 {paginas > 1 && (
   <nav aria-label="Páginas" class="despues">
-    <ul class="acciones">
-      {pagina > 1 && <li><a href={enlace(pagina - 1)} rel="prev">Anterior</a></li>}
+    <ul class="acciones paginas">
+      {pagina > 1 && <li><a class="boton" href={enlace(pagina - 1)} rel="prev">Anterior</a></li>}
       <li>Página {pagina} de {paginas}</li>
-      {pagina < paginas && <li><a href={enlace(pagina + 1)} rel="next">Siguiente</a></li>}
+      {pagina < paginas && <li><a class="boton" href={enlace(pagina + 1)} rel="next">Siguiente</a></li>}
     </ul>
   </nav>
 )}

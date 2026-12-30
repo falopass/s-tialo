@@ -241,6 +241,8 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 
 .cab nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 3px; }
 .pie ul + ul { margin-top: 0.5rem; }
+.cab .logo { display: flex; align-items: center; min-height: 2.75rem; }
+.paginas { align-items: center; }
 .nota, .tope > p, .tope > form, .tope > .campo { margin-top: 1rem; }
 .despues { margin-top: 1.5rem; }
 .tope h1 { padding-top: 0.5rem; }
