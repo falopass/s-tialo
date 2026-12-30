@@ -182,6 +182,7 @@ h3 { font-size: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem); line-height: 1; }
 .tarros input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .tarros label:has(:checked) { border-color: var(--amarillo); box-shadow: 0 0 0 4px var(--taller), 0 0 0 7px var(--plancha); }
 .tarros label:has(:focus-visible) { outline: 3px solid var(--plancha); outline-offset: 8px; }
+@media (max-width: 23.4rem) { .tarros { gap: 0.6rem; } .tarros label { width: 3rem; height: 3rem; } }
 .muestra { padding: 1.6rem 0 0.5rem; }
 @media (max-width: 59.99rem) { .muestra { order: -1; position: sticky; z-index: 3; top: 0; background: var(--taller); } .muestra .rotulo { --tope: 4.2rem; } }
 .muestra .rotulo { --tope: 7rem; min-height: 1em; }
@@ -284,7 +285,7 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 .sola li::before { content: ""; position: absolute; left: 13px; top: 0; bottom: 0; width: 10px; background: var(--burdeos); }
 .sola li:first-child::before { top: 50%; }
 .sola li:last-child::before { bottom: 50%; }
-@media (min-width: 60rem) { .sola .paradas { columns: 3 18rem; column-gap: 2rem; } }
+@media (min-width: 48rem) { .sola .paradas { columns: 3 18rem; column-gap: 2rem; } }
 .paradas a { position: relative; display: flex; align-items: center; gap: 1rem; min-height: 3.25rem; padding-left: 3.25rem; text-decoration: none; font: 900 clamp(1.5rem, 1.2rem + 1.3vw, 2.1rem) / 1 var(--letrero); }
 .paradas a::before { content: ""; position: absolute; left: 4px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border: 6px solid var(--burdeos); border-radius: 50%; background: var(--crema); }
 .paradas a:hover::before { background: var(--amarillo); }
