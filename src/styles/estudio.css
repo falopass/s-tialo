@@ -41,7 +41,7 @@
 .lectura blockquote { margin-inline: 0; padding-left: 1rem; border-left: 8px solid var(--burdeos); }
 .lectura table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: 1rem; text-align: left; }
 .lectura :is(th, td) { padding: 0.5rem 0.6rem 0.5rem 0; border-bottom: 2px solid var(--tinta); text-align: left; vertical-align: top; }
-@media (max-width: 30rem) { .articulo :is(th, td) { padding-right: 0.35rem; font-size: 0.875rem; overflow-wrap: anywhere; hyphens: auto; } }
+@media (max-width: 30rem) { .articulo :is(th, td) { padding-right: 0.35rem; font-size: 0.875rem; hyphens: auto; } .articulo thead th { font-size: 0.75rem; } }
 .tabla { overflow-x: auto; }
 .tabla table { min-width: 30rem; margin-top: 0; }
 @media (max-width: 39.99rem) {
@@ -104,7 +104,7 @@
 .ver-mas { grid-column: 1 / -1; width: 100%; margin-top: 0.75rem; }
 @media (max-width: 39.99rem) {
   .muestras { gap: 1.25rem 0.75rem; }
-  .muestras img { aspect-ratio: 1; object-position: 50% 22%; }
+  .muestras img { aspect-ratio: 1; object-position: 50% 19%; }
   .muestras.corto[data-corto="4"] li:nth-child(n + 5), .muestras.corto[data-corto="6"] li:nth-child(n + 7) { display: none; }
 }
 @media (min-width: 40rem) { .muestras { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ver-mas { display: none; } }
