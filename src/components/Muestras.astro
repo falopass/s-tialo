@@ -6,17 +6,23 @@ import Captura from "./Captura.astro";
 
 interface Props {
   ids: string[];
+  class?: string;
+  sizes?: string;
+  /** Cada captura cuelga de sus dos ganchos. */
+  colgada?: boolean;
+  prioridad?: boolean;
 }
-const lista = Astro.props.ids.flatMap((id) => {
+const { ids, class: clase, sizes = "(min-width: 60rem) 23vw, 45vw", colgada = false, prioridad = false } = Astro.props;
+const lista = ids.flatMap((id) => {
   const i = imagenes.find((x) => x.id === id);
   return i?.demo && i.nombre && i.rubro ? [{ id, demo: i.demo, nombre: i.nombre, rubro: i.rubro, ciudad: i.ciudad }] : [];
 });
 ---
-<ul class="muestras">
+<ul class:list={["muestras", clase]}>
   {lista.map((m) => (
     <li>
-      <a href={`/demos/${m.demo}/`}>
-        <Captura id={m.id} sizes="(min-width: 900px) 20vw, 50vw" />
+      <a class={colgada ? "colgada" : undefined} href={`/demos/${m.demo}/`}>
+        <Captura id={m.id} sizes={sizes} prioridad={prioridad} />
         <h3>{m.nombre}</h3>
         <p>{m.rubro}, {m.ciudad}</p>
       </a>

@@ -4,7 +4,8 @@ import Captura from "../../components/Captura.astro";
 import { SITE } from "../../config.ts";
 import { RANCHO } from "../../contenido/rancho.ts";
 import { CTA_DEMO, linkDemo } from "../../lib/contacto.ts";
-import { CACHE_TEXTO, migasLd } from "../../lib/textos.ts";
+import { CACHE_TEXTO } from "../../lib/textos.ts";
+import "../../styles/estudio.css";
 
 const ruta = "/casos/rancho-itahue/";
 const DESCRIPCION =
@@ -37,30 +38,40 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   descripcion={DESCRIPCION}
   ruta={ruta}
   imagen={{ url: "/sitio/og/caso-rancho-itahue.jpg", alt: "Rancho Itahue ya tiene su web: captura de ranchoitahue.cl en dither y a color" }}
-  ld={[casoLd, migasLd([{ nombre: "Casos", ruta: "/casos/" }, { nombre: "Rancho Itahue", ruta }])]}
+  ld={[casoLd]}
+  migas={[{ nombre: "Casos", href: "/casos/" }, { nombre: "Rancho Itahue" }]}
   estudio
   pintura="web"
 >
-  <div class="ancho bloque lectura caso">
+  <div class="ancho portadilla lectura">
     <h1>Rancho Itahue ya tiene <em>su web.</em></h1>
     <p>Un multiespacio rural de {RANCHO.city}: salón de eventos, quinchos, 2 piscinas y canchas. Su web está publicada en {RANCHO.siteDisplay}.</p>
-    <p>
+    <p class="botones">
       <a class="timbre" href={RANCHO.site} target="_blank" rel="noopener noreferrer">Visitar {RANCHO.siteDisplay}</a>
       <a class="boton" href="/casos/">Ver otros casos</a>
+      <a class="suelto" href="/rancho-itahue/">Ver la primera versión del sitio</a>
     </p>
-    <Captura id="rancho-escritorio" prioridad sizes="(min-width: 768px) 75vw, 100vw" />
-    <Captura id="rancho-movil" sizes="(min-width: 768px) 260px, 70vw" />
+    <div class="capturas-rancho">
+      <Captura id="rancho-escritorio" prioridad sizes="(min-width: 60rem) 75vw, 100vw" />
+      <Captura id="rancho-movil" sizes="(min-width: 60rem) 20vw, 45vw" />
+    </div>
+  </div>
 
+  <section class="ancho tramo fila lectura">
     <h2>Sus palabras, sus fotos.</h2>
-    <p>El dueño nos mandó por WhatsApp su texto oficial, las fotos del rancho y el pin de su ubicación. La web se armó con eso: los párrafos que describen el lugar son suyos, tal cual, y cada foto es del rancho.</p>
-    <p>Las reseñas son citas textuales de su ficha de Google, que tenía {RANCHO.resenas} opiniones cuando armamos la web. Lo que el dueño no confirmó no se publica.</p>
-    <blockquote>
-      <p>“{RANCHO.cita}”</p>
-      <footer>Texto del dueño, publicado en {RANCHO.siteDisplay}</footer>
-    </blockquote>
+    <div>
+      <p>El dueño nos mandó por WhatsApp su texto oficial, las fotos del rancho y el pin de su ubicación. La web se armó con eso: los párrafos que describen el lugar son suyos, tal cual, y cada foto es del rancho.</p>
+      <p>Las reseñas son citas textuales de su ficha de Google, que tenía {RANCHO.resenas} opiniones cuando armamos la web. Lo que el dueño no confirmó no se publica.</p>
+      <blockquote>
+        <p>“{RANCHO.cita}”</p>
+        <footer>Texto del dueño, publicado en {RANCHO.siteDisplay}</footer>
+      </blockquote>
+    </div>
+  </section>
 
+  <section class="ancho tramo lectura">
     <h2>Una página que responde lo que preguntan sus clientes.</h2>
-    <dl>
+    <dl class="tablero">
       {SECCIONES.map((s) => (
         <div>
           <dt>{s.t}</dt>
@@ -68,9 +79,11 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
         </div>
       ))}
     </dl>
+  </section>
 
+  <section class="ancho tramo cierre lectura">
     <h2>¿Quieres la tuya? El demo llega en 48 horas.</h2>
     <p>Mándanos tu Instagram o tu ficha de Google. Verlo no cuesta nada.</p>
     <p><a class="timbre" href={linkDemo()} target="_blank" rel="noopener noreferrer">{CTA_DEMO}</a></p>
-  </div>
+  </section>
 </Base>

@@ -4,6 +4,7 @@ import Preguntas from "../components/Preguntas.astro";
 import { CONTACT, LEGAL, MARCA, SITE, WHATSAPP_CONTACTO } from "../config.ts";
 import { contactFaqs, faqJsonLd } from "../contenido/faqs.ts";
 import { CACHE_TEXTO } from "../lib/textos.ts";
+import "../styles/estudio.css";
 
 const DESCRIPCION =
   "Cotiza la página web de tu negocio por WhatsApp. Mándanos tu Instagram o tu ficha de Google y te armamos un demo gratis. Respondemos en horas hábiles.";
@@ -39,17 +40,31 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   estudio
   pintura="web"
 >
-  <div class="ancho bloque lectura">
+  <div class="ancho portadilla lectura">
     <h1>Hablemos de <em>tu negocio.</em></h1>
-    <p>Todo se conversa por WhatsApp: el demo, los cambios y la publicación. Respondemos en horas hábiles, sin venta agresiva.</p>
-    <p>
-      <a class="timbre" href={WHATSAPP_CONTACTO} target="_blank" rel="noopener noreferrer">WhatsApp {CONTACT.whatsappDisplay}</a>
-    </p>
-    <p>Cuéntanos qué vendes y te respondemos.</p>
-    <h2>Para ir rápido, mándanos:</h2>
-    <ul>{QUE_MANDAR.map((t) => <li>{t}</li>)}</ul>
-    <h2>Estamos en el Maule.</h2>
-    <p>Trabajamos desde {LEGAL.city}, {LEGAL.region}, y atendemos pymes de todo Chile de forma remota.</p>
-    <Preguntas items={contactFaqs} />
+    <div class="par-contacto">
+      <p>Todo se conversa por WhatsApp: el demo, los cambios y la publicación. Respondemos en horas hábiles, sin venta agresiva.</p>
+      <div>
+        <p class="botones">
+          <a class="timbre" href={WHATSAPP_CONTACTO} target="_blank" rel="noopener noreferrer">WhatsApp {CONTACT.whatsappDisplay}</a>
+        </p>
+        <p>Cuéntanos qué vendes y te respondemos.</p>
+      </div>
+    </div>
   </div>
+
+  <section class="ancho tramo fila lectura">
+    <h2>Para ir rápido, mándanos:</h2>
+    <div>
+      <ul>{QUE_MANDAR.map((t) => <li>{t}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="ancho tramo fila lectura">
+    <h2>Estamos en el Maule.</h2>
+    <div>
+      <p>Trabajamos desde {LEGAL.city}, {LEGAL.region}, y atendemos pymes de todo Chile de forma remota.</p>
+      <Preguntas items={contactFaqs} />
+    </div>
+  </section>
 </Base>

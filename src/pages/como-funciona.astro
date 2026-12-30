@@ -6,6 +6,7 @@ import SinRiesgo from "../components/SinRiesgo.astro";
 import { PLANS } from "../config.ts";
 import { processSteps } from "../contenido/process.ts";
 import { CACHE_TEXTO } from "../lib/textos.ts";
+import "../styles/estudio.css";
 
 const DESCRIPCION = "Cómo se hace la página web de tu negocio: primero ves un demo gratis en 48 horas y, si te gusta, la publicamos en 7 días hábiles.";
 
@@ -20,34 +21,42 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   estudio
   pintura="web"
 >
-  <div class="ancho bloque lectura">
+  <div class="ancho portadilla lectura">
     <h1>Primero ves tu web. <em>Después decides.</em></h1>
     <p>El demo es gratis y llega en 48 horas. Si te gusta, la publicamos en {PLANS.basico.deliveryLabel} con el plan Básico.</p>
-
-    <h2>Antes de pagar, un demo con tus datos.</h2>
-    <p>Nos mandas por WhatsApp tu Instagram o tu ficha de Google. Con eso vemos tu rubro, tus fotos y cómo te encuentran hoy.</p>
-    <p>En 48 horas te llega el link de tu demo: una web armada con tus fotos y tus datos reales, para que la abras desde el celular y la muestres a quien quieras. Verla no cuesta nada.</p>
-    <p><a href="/demos/">Ver demos que ya armamos</a></p>
-    <p>
-      <Captura id="los-leones" sizes="(min-width: 768px) 20vw, 50vw" />
-      <Captura id="entre-raices" sizes="(min-width: 768px) 20vw, 50vw" />
-    </p>
-
-    <h2>Si dices que sí, esto pasa en una semana.</h2>
-    <ol>
-      {processSteps.map((p) => (
-        <li>
-          <p>{p.time}</p>
-          <h3>{p.title}</h3>
-          <p>{p.desc}</p>
-        </li>
-      ))}
-    </ol>
-    <p>El plan Recomendado toma {PLANS.recomendado.deliveryLabel} y el Catálogo, {PLANS.catalogo.deliveryLabel}. <a href="/planes/">Ver planes</a></p>
-
-    <p><strong>¿Te quedan dudas sobre pagos, plazos o cambios?</strong></p>
-    <p><a class="boton" href="/preguntas-frecuentes/">Ver preguntas frecuentes</a></p>
   </div>
+
+  <section class="ancho tramo fila lectura">
+    <h2>Antes de pagar, un demo con tus datos.</h2>
+    <div>
+      <p>Nos mandas por WhatsApp tu Instagram o tu ficha de Google. Con eso vemos tu rubro, tus fotos y cómo te encuentran hoy.</p>
+      <p>En 48 horas te llega el link de tu demo: una web armada con tus fotos y tus datos reales, para que la abras desde el celular y la muestres a quien quieras. Verla no cuesta nada.</p>
+      <p class="suelto"><a href="/demos/">Ver demos que ya armamos</a></p>
+      <p class="dos-capturas">
+        <Captura id="los-leones" sizes="(min-width: 40rem) 16rem, 45vw" />
+        <Captura id="entre-raices" sizes="(min-width: 40rem) 16rem, 45vw" />
+      </p>
+    </div>
+  </section>
+
+  <section class="ancho tramo fila lectura">
+    <h2>Si dices que sí, esto pasa en una semana.</h2>
+    <div>
+      <ol class="tablero" style="--cols:2">
+        {processSteps.map((p) => (
+          <li>
+            <p>{p.time}</p>
+            <h3>{p.title}</h3>
+            <p>{p.desc}</p>
+          </li>
+        ))}
+      </ol>
+      <p>El plan Recomendado toma {PLANS.recomendado.deliveryLabel} y el Catálogo, {PLANS.catalogo.deliveryLabel}. <a href="/planes/">Ver planes</a></p>
+
+      <p><strong>¿Te quedan dudas sobre pagos, plazos o cambios?</strong></p>
+      <p><a class="boton" href="/preguntas-frecuentes/">Ver preguntas frecuentes</a></p>
+    </div>
+  </section>
   <SinRiesgo />
   <Cierre />
 </Base>

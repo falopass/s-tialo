@@ -5,9 +5,12 @@ import imagenes from "../contenido/imagenes.json";
 interface Props {
   id: string;
   sizes?: string;
+  /** La imagen principal de la primera pantalla. */
   prioridad?: boolean;
+  /** También se ve en la primera pantalla: sin carga diferida. */
+  temprana?: boolean;
 }
-const { id, sizes = "(min-width: 1024px) 50vw, 100vw", prioridad = false } = Astro.props;
+const { id, sizes = "(min-width: 1024px) 50vw, 100vw", prioridad = false, temprana = false } = Astro.props;
 const i = imagenes.find((x) => x.id === id);
 const anchos = i && i.alto > i.ancho ? [390, 780] : [720, 1440];
 const [chico = 390] = anchos;
@@ -20,7 +23,7 @@ const [chico = 390] = anchos;
     alt={i.alt}
     width={chico}
     height={Math.round((chico * i.alto) / i.ancho)}
-    loading={prioridad ? "eager" : "lazy"}
+    loading={prioridad || temprana ? "eager" : "lazy"}
     fetchpriority={prioridad ? "high" : undefined}
     decoding="async"
   />
