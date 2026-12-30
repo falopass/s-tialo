@@ -1,7 +1,7 @@
 ---
 import Guia from "../../components/Guia.astro";
 import { SITE } from "../../config.ts";
-import { HOSPEDAJE, indice2027, MINIMO, regionesIndice, rubrosIndice } from "../../lib/indice.ts";
+import { HOSPEDAJE, indice2027, MINIMO, regionesIndice, rubrosIndice, SIN_PAGINA } from "../../lib/indice.ts";
 import { rutaRegion, rutaRubro } from "../../lib/lugares.ts";
 import { numero } from "../../lib/textos.ts";
 
@@ -74,7 +74,7 @@ const conjunto = {
     <table class="medidas">
       <thead><tr><th scope="col">Región</th><th scope="col">Registros</th><th scope="col">Por 100.000 habitantes</th></tr></thead>
       <tbody>
-        {porTasa.map((r) => <tr><th scope="row"><a href={rutaRegion(r.region)}>{r.region.nombre}</a></th><td>{numero(r.total)}</td><td><span class="medida-valor">{decimal(r.tasa)}</span><i class="barra" style={`--v:${((100 * r.tasa) / tope.tasa).toFixed(1)}%`} aria-hidden="true"></i></td></tr>)}
+        {porTasa.map((r) => <tr><th scope="row">{SIN_PAGINA.has(r.id) ? r.region.nombre : <a href={rutaRegion(r.region)}>{r.region.nombre}</a>}</th><td>{numero(r.total)}</td><td><span class="medida-valor">{decimal(r.tasa)}</span><i class="barra" style={`--v:${((100 * r.tasa) / tope.tasa).toFixed(1)}%`} aria-hidden="true"></i></td></tr>)}
       </tbody>
     </table>
   </div>
@@ -86,11 +86,11 @@ const conjunto = {
     <table class="medidas">
       <thead><tr><th scope="col">Rubro</th><th scope="col">Registros</th></tr></thead>
       <tbody>
-        {rubrosIndice.map((r) => <tr><th scope="row"><a href={rutaRubro(r.rubro)}>{r.rubro.nombre}</a></th><td><span class="medida-valor">{numero(r.total)}</span><i class="barra" style={`--v:${((100 * r.total) / rubrosIndice[0]!.total).toFixed(1)}%`} aria-hidden="true"></i></td></tr>)}
+        {rubrosIndice.map((r) => <tr><th scope="row"><a href={r.rubro.slug === "farmacias" ? "/farmacias-de-turno/" : rutaRubro(r.rubro)}>{r.rubro.nombre}</a></th><td><span class="medida-valor">{numero(r.total)}</span><i class="barra" style={`--v:${((100 * r.total) / rubrosIndice[0]!.total).toFixed(1)}%`} aria-hidden="true"></i></td></tr>)}
       </tbody>
     </table>
   </div>
-  <p>{`Se muestran los rubros con ${MINIMO} registros o más. Farmacias, ópticas, centros médicos y clínicas dentales aparecen altos porque el Ministerio de Salud publica su nómina. De gasfíter, electricistas o contadores casi no hay registros abiertos: trabajan sin local y se encuentran por recomendación.`}</p>
+  <p>{`Se muestran los rubros con ${MINIMO} registros o más. Farmacias, ópticas, centros médicos y clínicas dentales aparecen altos porque el Ministerio de Salud publica su nómina. De gasfíter, electricistas o contadores casi no hay registros abiertos, y muchos trabajan sin local a la calle.`}</p>
 
   <h2>Quiénes publican su sitio web</h2>
   <p>{`De los ${numero(abierto.total)} registros que vienen de OpenStreetMap, ${numero(abierto.web)} traen sitio web (${parte(abierto.web, abierto.total)} %), ${numero(abierto.telefono)} traen teléfono (${parte(abierto.telefono, abierto.total)} %) y ${numero(abierto.horario)} traen horario (${parte(abierto.horario, abierto.total)} %).`}</p>
@@ -102,7 +102,7 @@ const conjunto = {
       </tbody>
     </table>
   </div>
-  <p>{`${masWeb.rubro.nombre} va primero, con ${decimal(masWeb.tasaWeb)} %, y ${menosWeb.rubro.nombre.toLowerCase()} al final, con ${decimal(menosWeb.tasaWeb)} %. Esto mide lo que alguien anotó en el mapa, no si el negocio tiene página. Para un cliente que busca, el efecto se parece: si el dato no está a la vista, no lo encuentra.`}</p>
+  <p>{`El rubro que más lo muestra es ${masWeb.rubro.nombre.toLowerCase()}, con ${decimal(masWeb.tasaWeb)} %, y el que menos, ${menosWeb.rubro.nombre.toLowerCase()}, con ${decimal(menosWeb.tasaWeb)} %. Esto mide lo que alguien anotó en el mapa, no si el negocio tiene página. Para un cliente que busca, el efecto se parece: si el dato no está a la vista, no lo encuentra.`}</p>
 
   <h2>Qué puede hacer una pyme con esto</h2>
   <ol>
@@ -121,7 +121,7 @@ const conjunto = {
     <li>{`Se juntaron ${numero(oficial)} registros oficiales, del Ministerio de Salud y de SERNATUR, y ${numero(abierto.total)} de OpenStreetMap.`}</li>
     <li>Solo entran los que traen dirección o teléfono, comuna reconocida y un rubro del directorio.</li>
     <li>Se cuentan una vez los que repiten nombre, comuna y dirección. Dos sucursales de una cadena cuentan como dos.</li>
-    <li>Las farmacias suman la nómina oficial y las de OpenStreetMap: si un local está escrito distinto en cada una, puede contarse dos veces.</li>
+    <li>En salud y turismo se suman la nómina oficial y OpenStreetMap: si un local está escrito distinto en cada una, puede contarse dos veces.</li>
     <li>Quedan fuera los negocios que ya estaban publicados en Sitiazo antes de esta lectura.</li>
     <li>OpenStreetMap lo escriben voluntarios. Hay comunas muy completas y otras casi vacías.</li>
   </ul>

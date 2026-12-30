@@ -552,3 +552,4 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 @media (forced-colors: active) { .barra { background: CanvasText; } }
 .con-indice .preguntas { margin-top: 1rem; }
 .siguen .lista a { display: block; padding-block: 0.25rem; font-weight: 700; }
+.notas + p { padding-block: 1.5rem 2.5rem; }

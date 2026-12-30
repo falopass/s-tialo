@@ -20,4 +20,7 @@ export const rubrosIndice = datos.rubros.flatMap((slug, i) => {
   return cuenta && rubro && cuenta.total >= MINIMO ? [{ ...cuenta, rubro, i }] : [];
 });
 
+/** Regiones sin negocios en el directorio: su página da 404. Se vacía después de la carga del 8 de enero de 2027. */
+export const SIN_PAGINA = new Set([2, 4, 11, 12]);
+
 export const HOSPEDAJE = ["hoteles-y-hostales", "cabanas", "campings"].map((slug) => datos.rubros.indexOf(slug));

@@ -74,7 +74,7 @@ export const guias: Guia[] = [
   },
   {
     slug: "licencia-de-conducir-clase-b-precio-chile-2027",
-    nombre: "Licencia de conducir clase B: precio y requisitos 2027",
+    nombre: "Licencia de conducir clase\u00a0B: precio y requisitos 2027",
     seo: "Licencia de conducir clase B: precio y requisitos 2027",
     descripcion: "Cuánto cuesta sacar la licencia clase B por primera vez: derecho municipal en siete comunas, curso de manejo, requisitos, exámenes y qué pasa si repruebas.",
     og: "Derecho municipal por comuna, precio del curso de manejo, requisitos y exámenes.",

@@ -6,13 +6,13 @@ const FICHA = "https://www.chileatiende.gob.cl/fichas/24065-licencia-de-conducir
 const UTM = 73239;
 const enPesos = (utm: number) => `$${Math.round(utm * UTM).toLocaleString("es-CL")}`;
 const COMUNAS: { nombre: string; valor: string; pesos: string; url: string }[] = [
-  { nombre: "Santiago", valor: "0,57 UTM, más 0,17 por examen médico y 0,17 por práctico", pesos: enPesos(0.91), url: "https://www.munistgo.cl/wp-content/uploads/2026/02/Ordenanza-94-2026.pdf" },
   { nombre: "Vitacura", valor: "Fijado en pesos, 2026", pesos: "$42.350", url: "https://vitacura.cl/tramites-online/licencia-de-conducir/" },
   { nombre: "Talagante", valor: "0,60 UTM", pesos: enPesos(0.6), url: "https://www.munitalagante.cl/licencia-de-conducir" },
   { nombre: "Arauco", valor: "0,60 UTM, más $1.050 del certificado de antecedentes", pesos: `$${(Math.round(0.6 * UTM) + 1050).toLocaleString("es-CL")}`, url: "https://muniarauco.cl/conductores-no-profesionales/licencia-de-conducir-clase-b/" },
   { nombre: "Colina", valor: "0,67 UTM, ordenanza 2026", pesos: enPesos(0.67), url: "https://www.colina.cl/pdfs/ordenanza_07-2025b.pdf" },
   { nombre: "Maipú", valor: "0,70 UTM", pesos: enPesos(0.7), url: "https://www.transparenciamaipu.cl/wp-content/uploads/2026/11/modificacion-ordenanza-26.pdf" },
   { nombre: "Talca", valor: "Publicado en pesos, diciembre de 2026", pesos: "$57.836", url: "https://www.talca.cl/transito" },
+  { nombre: "Santiago", valor: "0,57 UTM, más 0,17 por examen médico y 0,17 por práctico", pesos: enPesos(0.91), url: "https://www.munistgo.cl/wp-content/uploads/2026/02/Ordenanza-94-2026.pdf" },
 ];
 const CURSOS: { nombre: string; que: string; pesos: string; url: string }[] = [
   { nombre: "Olivares, Valparaíso y Viña del Mar", que: "5 o 10 clases prácticas", pesos: "$89.990 o $160.000", url: "https://www.conductoresolivares.cl/curso-clase-b-teorico-online-practico" },
