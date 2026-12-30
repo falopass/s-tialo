@@ -3,14 +3,15 @@ import { env } from "cloudflare:workers";
 import Base from "../../layouts/Base.astro";
 import Negocio from "../../components/Negocio.astro";
 import Plancha from "../../components/Plancha.astro";
-import { comunasConMas, conteosDeRubro, type Conteo } from "../../lib/conteos.ts";
+import { comunasConMas, conteosDeLugar, conteosDeRubro, MIN_RUBRO_REGION, type Conteo } from "../../lib/conteos.ts";
 import { destacadas, leer, POR_PAGINA, type Resumen } from "../../lib/empresas.ts";
-import { comunaPorCut, rubroPorSlug, rutaRubro, rutaRubroComuna } from "../../lib/lugares.ts";
+import { WEBS_DE_RUBRO } from "../../contenido/rubros.ts";
+import { comunaPorCut, regiones, rubroPorSlug, rutaRubro, rutaRubroComuna, rutaRubroRegion } from "../../lib/lugares.ts";
 import { CACHE_DIRECTORIO, descripcion, listaLd, negocios, numero, plural, resumenOg, titulo } from "../../lib/textos.ts";
 
 const rubro = rubroPorSlug.get(Astro.params.rubro ?? "");
 if (!rubro) return Astro.rewrite("/404/");
-const datos = await leer(env.DB, [conteosDeRubro(env.DB, rubro.slug)]);
+const datos = await leer(env.DB, [conteosDeRubro(env.DB, rubro.slug), conteosDeLugar(env.DB, "cl")]);
 if (!datos) return Astro.rewrite("/sin-datos/");
 const conteos = datos[0] as Conteo[];
 
@@ -27,6 +28,18 @@ const comunas = conteos
     return comuna ? [{ comuna, n: c.n }] : [];
   })
   .sort((a, b) => b.n - a.n || a.comuna.nombre.localeCompare(b.comuna.nombre, "es"));
+
+const porRegion = regiones
+  .map((region) => ({ region, n: comunas.reduce((n, c) => n + (c.comuna.region === region.id ? c.n : 0), 0) }))
+  .filter((x) => x.n >= MIN_RUBRO_REGION);
+// Rubros del mismo grupo que se indexan.
+const parecidos = (datos[1] as Conteo[])
+  .flatMap((c) => {
+    const otro = rubroPorSlug.get(c.rubro);
+    return otro && otro !== rubro && otro.grupo === rubro.grupo && c.n >= 5 ? [{ rubro: otro, n: c.n }] : [];
+  })
+  .sort((a, b) => b.n - a.n);
+const webs = WEBS_DE_RUBRO[rubro.slug];
 
 const ruta = rutaRubro(rubro);
 const h1 = `${rubro.nombre} en Chile`;
@@ -72,8 +85,24 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
     <ul class="negocios">
       {empresas.map((e) => <Negocio negocio={e} conComuna />)}
     </ul>
-    {total >= 5 && <p class="despues"><a href={`/top/${rubro.slug}/`}>{rubro.nombre}: fichas completas primero</a></p>}
   </div>
+  {(porRegion.length > 0 || parecidos.length > 0) && (
+    <div class="ancho bloque siguen">
+      {porRegion.length > 0 && (
+        <section>
+          <h2>{rubro.nombre} por región</h2>
+          <ul class="acciones">{porRegion.map((x) => <li><a class="chica" href={rutaRubroRegion(rubro, x.region)}>{x.region.nombre} <b>{numero(x.n)}</b></a></li>)}</ul>
+        </section>
+      )}
+      {parecidos.length > 0 && (
+        <section>
+          <h2>Rubros parecidos</h2>
+          <ul class="acciones">{parecidos.map((x) => <li><a class="chica" href={rutaRubro(x.rubro)}>{x.rubro.nombre} <b>{numero(x.n)}</b></a></li>)}</ul>
+        </section>
+      )}
+      {webs && <p>¿Tienes un negocio de este rubro? Mira <a href={`/paginas-web-para/${webs.slug}/`}>páginas web para {webs.nombre}</a>.</p>}
+    </div>
+  )}
   <script>
     import { normalizar } from "../../lib/textos.ts";
     import "../../scripts/mas.ts";

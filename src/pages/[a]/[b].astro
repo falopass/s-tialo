@@ -12,10 +12,10 @@ import Parabrisas from "../../components/Parabrisas.astro";
 import Plancha from "../../components/Plancha.astro";
 import Recorrido from "../../components/Recorrido.astro";
 import Timbre from "../../components/Timbre.astro";
-import { conteosDeLugar, conteosDeRubro, conteosEn, type Conteo } from "../../lib/conteos.ts";
+import { conteosDeLugar, conteosDeRubro, conteosEn, MIN_RUBRO_REGION, seIndexa, type Conteo } from "../../lib/conteos.ts";
 import { deComuna, delRubroEnComuna, leer, POR_PAGINA, type Resumen } from "../../lib/empresas.ts";
-import { comunaPorCut, comunaPorSlug, regionPorId, regionPorSlug, rubroPorSlug, rutaComuna, rutaRegion, rutaRubro, rutaRubroComuna } from "../../lib/lugares.ts";
-import { CACHE_DIRECTORIO, capital, descripcion, listaLd, negocios, numero, paginaPedida, resumenOg, titulo } from "../../lib/textos.ts";
+import { comunaPorCut, comunaPorSlug, regionPorId, regionPorSlug, rubroPorSlug, rutaComuna, rutaRegion, rutaRubro, rutaRubroComuna, rutaRubroRegion } from "../../lib/lugares.ts";
+import { CACHE_DIRECTORIO, capital, descripcion, listaLd, negocios, numero, paginaPedida, plural, resumenOg, titulo } from "../../lib/textos.ts";
 
 const { a = "", b = "" } = Astro.params;
 const comuna = comunaPorSlug.get(b);
@@ -29,7 +29,7 @@ const cuts = vecinas.map((v) => v.cut);
 const datos = await leer(
   env.DB,
   rubro
-    ? [conteosDeRubro(env.DB, rubro.slug), delRubroEnComuna(env.DB, rubro.slug, comuna.cut, pagina)]
+    ? [conteosDeRubro(env.DB, rubro.slug), delRubroEnComuna(env.DB, rubro.slug, comuna.cut, pagina), conteosDeLugar(env.DB, comuna.cut)]
     : [conteosDeLugar(env.DB, comuna.cut), deComuna(env.DB, comuna.cut, pagina), conteosEn(env.DB, "*", cuts)],
 );
 if (!datos) return Astro.rewrite("/sin-datos/");
@@ -65,6 +65,19 @@ const rubrosAqui = rubro
       })
       .sort((x, y) => y.n - x.n || x.rubro.nombre.localeCompare(y.rubro.nombre, "es"));
 
+// Otros rubros de la misma comuna que se indexan: primero los del mismo grupo.
+const hermanos = rubro
+  ? (datos[2] as Conteo[])
+      .flatMap((c) => {
+        const r = rubroPorSlug.get(c.rubro);
+        return r && r !== rubro && seIndexa(c) ? [{ rubro: r, n: c.n }] : [];
+      })
+      .sort((x, y) => Number(y.rubro.grupo === rubro.grupo) - Number(x.rubro.grupo === rubro.grupo) || y.n - x.n)
+      .slice(0, 8)
+  : [];
+const enRegion = rubro ? conteos.reduce((n, c) => n + (comunaPorCut.get(c.lugar)?.region === region.id ? c.n : 0), 0) : 0;
+const completas = propio?.completas ?? 0;
+
 const ruta = rubro ? rutaRubroComuna(rubro, comuna) : rutaComuna(comuna);
 const h1 = rubro ? `${rubro.nombre} en ${comuna.nombre}` : `Empresas y servicios en ${comuna.nombre}`;
 // Con un solo negocio el título va en singular y promete solo lo que su ficha tiene.
@@ -81,7 +94,7 @@ const desc = descripcion(`${tituloBase}: ${negocios(total)} en el directorio.`, 
   "Sin notas ni rankings.",
 ]);
 // Con un solo negocio la ficha ya responde la búsqueda. Con rubro bastan dos si uno está completo.
-const indexable = pagina === 1 && (total >= 3 || (Boolean(rubro) && total === 2 && (propio?.completas ?? 0) >= 1));
+const indexable = pagina === 1 && (rubro ? Boolean(propio && seIndexa(propio)) : total >= 3);
 
 const migas = [
   { nombre: "Directorio", href: "/directorio/" },
@@ -126,7 +139,26 @@ Astro.response.headers.set("cache-control", total ? CACHE_DIRECTORIO : "no-store
             {empresas.map((e) => <Negocio negocio={e} />)}
           </ul>
           <Paginacion ruta={ruta} pagina={pagina} total={total} />
-          {total >= 5 && <p class="despues"><a href={`/top/${rubro.slug}/${comuna.slug}/`}>{h1}: fichas completas primero</a></p>}
+        </div>
+      )}
+      {total > 0 && (
+        <div class="ancho bloque siguen">
+          <section>
+            <h2>{h1}, en corto</h2>
+            <p class="respuesta">
+              El directorio tiene <strong>{plural(total, "negocio de este rubro", "negocios de este rubro")} en {comuna.nombre}</strong>{completas > 0 && <Fragment>, {completas === total ? "con teléfono o WhatsApp y dirección" : `${numero(completas)} con teléfono o WhatsApp y dirección`}</Fragment>}.
+              Cada ficha dice de qué fuente pública salió y qué día se leyó. El orden va de las fichas más completas a las menos completas y luego por nombre: no es un ranking de calidad.
+            </p>
+            {enRegion >= MIN_RUBRO_REGION && enRegion > total && <p class="despues"><a href={rutaRubroRegion(rubro, region)}>{rubro.nombre} en {region.frase}</a></p>}
+          </section>
+          {hermanos.length > 0 && (
+            <section>
+              <h2>Otros rubros en {comuna.nombre}</h2>
+              <ul class="acciones">
+                {hermanos.map((x) => <li><a class="chica" href={rutaRubroComuna(x.rubro, comuna)}>{x.rubro.nombre} <b>{numero(x.n)}</b></a></li>)}
+              </ul>
+            </section>
+          )}
         </div>
       )}
     </Fragment>

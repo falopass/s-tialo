@@ -8,7 +8,7 @@ import { processSteps } from "../contenido/process.ts";
 import { CACHE_TEXTO } from "../lib/textos.ts";
 import "../styles/estudio.css";
 
-const DESCRIPCION = "Cómo se hace la página web de tu negocio: primero ves un demo gratis en 48 horas y, si te gusta, la publicamos en 7 días hábiles.";
+const DESCRIPCION = "Cómo se hace la página web de tu negocio: primero ves un demo gratis en 48 horas y, si te gusta, la publicamos en 7 días hábiles en el plan Básico.";
 
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
@@ -16,6 +16,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   titulo="Cómo funciona: tu página web lista en 7 días | Sitiazo.cl"
   descripcion={DESCRIPCION}
   ogTitulo="Cómo funciona: tu página web en 7 días | Sitiazo.cl"
+  ogDescripcion="Primero ves un demo gratis en 48 horas. Si te gusta, publicamos tu web en 7 días hábiles."
   ruta="/como-funciona/"
   imagen={{ url: "/sitio/og/como-funciona.jpg", alt: "Cómo funciona Sitiazo.cl" }}
   estudio

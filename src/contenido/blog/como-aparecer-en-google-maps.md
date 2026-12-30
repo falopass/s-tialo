@@ -1,3 +1,5 @@
+**Para aparecer en Google Maps crea o reclama gratis tu Perfil de Empresa en business.google.com, verifica que eres el dueño y complétalo con categoría, horario, teléfono y fotos.** Después pide reseñas y cuida que tus datos digan lo mismo en tu ficha, tu web y los directorios donde sales.
+
 ## Por qué importa Google Maps
 
 Cuando alguien busca "veterinaria cerca" o "pastelería en Linares", Google muestra primero un mapa con unos pocos negocios, y mucha gente elige entre esos sin seguir bajando. Para aparecer ahí, tu negocio necesita una ficha en Google, que se llama Perfil de Empresa de Google.
@@ -26,10 +28,10 @@ Las reseñas pesan mucho en quién aparece primero y en quién elige la gente. P
 
 ## Paso 5: que tus datos digan lo mismo en todas partes
 
-Nombre, dirección y teléfono tienen que ser idénticos en tu ficha, tu web y tus redes. Si en un lado dice "Av." y en otro "Avenida", no pasa nada; si cambia el teléfono o la dirección, Google duda.
+Nombre, dirección y teléfono tienen que ser idénticos en tu ficha, tu web, tus redes y los directorios. En Sitiazo puedes [publicar o corregir tu empresa](/publicar-empresa/) gratis. Si en un lado dice "Av." y en otro "Avenida", no pasa nada; si cambia el teléfono o la dirección, Google duda.
 
 ## Dónde entra tu web
 
 La ficha de Google te pone en el mapa; tu web convence. Quien toca tu ficha y entra a tu web encuentra tus servicios, tus precios y el botón de WhatsApp. Una web con tu rubro y tu comuna bien escritos también te ayuda a aparecer en la búsqueda normal, no solo en el mapa.
 
-Si todavía no tienes web, te armamos un [demo gratis](/contacto/) con los datos de tu ficha. Los planes Recomendado y Catálogo incluyen SEO local: revisa los [planes y precios](/planes/).
+Los rubros que más dependen del mapa son los de atención en local: mira ejemplos para [cafeterías](/paginas-web-para/cafeterias/), [peluquerías](/paginas-web-para/peluquerias-y-barberias/) y [veterinarias](/paginas-web-para/veterinarias/). Si todavía no tienes web, te armamos un [demo gratis](/contacto/) con los datos de tu ficha. Los planes Recomendado y Catálogo incluyen SEO local: revisa los [planes y precios](/planes/).

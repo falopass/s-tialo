@@ -30,7 +30,7 @@ export const cases: CaseStudy[] = [
     category: 'PRODUCTO PROPIO · CHILE',
     tagline: 'Calculadoras laborales, tributarias y financieras para Chile',
     description:
-      'Una plataforma gratuita que reúne cálculos cotidianos, valores oficiales y guías chilenas en una experiencia rápida y sin registro.',
+      'Una plataforma gratuita que reúne cálculos cotidianos, valores oficiales y guías para Chile en una experiencia rápida, clara y sin registro.',
     image: '/images/still-lifes/calculachile.webp',
     imageAlt:
       'Laptop con la portada de CalculaChile junto a una calculadora, recibo y papel cuadriculado',

@@ -5,7 +5,7 @@ import { posts } from "../../contenido/posts.ts";
 import { CACHE_TEXTO } from "../../lib/textos.ts";
 import "../../styles/estudio.css";
 
-const DESCRIPCION = "Notas sobre diseño web, pymes y vender en internet. Para emprendedores chilenos que quieren entender su negocio online.";
+const DESCRIPCION = "Notas sobre diseño web, dominios, Google Maps y ventas por WhatsApp, escritas para dueños de pymes chilenas que quieren entender su negocio online.";
 
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
@@ -13,6 +13,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   titulo="Blog: diseño web y ventas online para pymes | Sitiazo.cl"
   descripcion={DESCRIPCION}
   ogTitulo="Notas | Sitiazo.cl"
+  ogDescripcion="Notas cortas sobre web, dominios, Google Maps y WhatsApp para pymes chilenas."
   ruta="/blog/"
   imagen={{ url: "/sitio/og/blog.jpg", alt: "Notas de Sitiazo.cl" }}
   estudio

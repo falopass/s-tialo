@@ -1,3 +1,5 @@
+**La página web muestra qué vendes y WhatsApp cierra la venta.** Para unirlos, pon en cada producto o servicio un botón que abra el chat con el mensaje ya escrito, y configura en WhatsApp Business el perfil, el catálogo y las respuestas rápidas. La aplicación es gratis.
+
 ## Por qué WhatsApp es el mejor canal de venta en Chile
 
 En Chile, WhatsApp es la forma en que la gente le escribe a un negocio. Para una pyme, esto significa que tus clientes ya están ahí. No tienes que convencerlos de descargar otra app ni de crear una cuenta en tu sitio.
@@ -22,4 +24,4 @@ Un formulario de contacto le pide a la persona que escriba un correo y espere. U
 
 ## ¿Listo para integrar WhatsApp en tu web?
 
-Conversemos. Te ayudo a definir la mejor estrategia para tu negocio. 30 minutos sin compromiso.
+Todos nuestros [planes](/planes/) traen el botón directo a WhatsApp, y el plan Catálogo suma un carrito que te manda el pedido al chat. Mira cómo queda en webs para [cafeterías](/paginas-web-para/cafeterias/) o [cabañas](/paginas-web-para/cabanas-y-hospedaje/), y si dudas entre canales lee [página web o solo Instagram](/blog/pagina-web-o-instagram-pyme/). Cuando quieras, [conversemos](/contacto/): 30 minutos sin compromiso.

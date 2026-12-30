@@ -7,7 +7,7 @@ import { RANCHO } from "../../contenido/rancho.ts";
 import { CACHE_TEXTO } from "../../lib/textos.ts";
 import "../../styles/estudio.css";
 
-const DESCRIPCION = "La web de Rancho Itahue y los productos propios del estudio: calculadoras, SaaS y herramientas académicas hechas en Chile.";
+const DESCRIPCION = "La web de Rancho Itahue y los productos propios del estudio Sitiazo: calculadoras, software por suscripción y herramientas académicas hechas en Chile.";
 const propios = cases.filter((c) => c.slug !== "rancho-itahue");
 
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
@@ -16,6 +16,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
   titulo="Casos y productos digitales hechos en Chile | Sitiazo.cl"
   descripcion={DESCRIPCION}
   ogTitulo="Casos | Sitiazo.cl"
+  ogDescripcion="La web de Rancho Itahue y los productos propios del estudio, hechos en Chile."
   ruta="/casos/"
   imagen={{ url: "/sitio/og/casos.jpg", alt: "Casos de Sitiazo.cl" }}
   estudio

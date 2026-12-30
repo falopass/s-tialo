@@ -50,6 +50,12 @@ export function comunasConMas(conteos: Conteo[], max: number, meta: number) {
   return { cuts, soloCompletas: completas >= meta };
 }
 
+/** Desde cuántos negocios un rubro tiene página propia en una región. */
+export const MIN_RUBRO_REGION = 4;
+
+/** Una combinación de rubro y comuna se indexa con tres negocios, o con dos si uno está completo. */
+export const seIndexa = (c: Conteo) => c.n >= 3 || (c.n === 2 && c.completas >= 1);
+
 /** Un rubro (o '*') en una lista corta de lugares: comunas vecinas o de una región. */
 export const conteosEn = (db: D1Database, rubro: string, lugares: string[]) =>
   db

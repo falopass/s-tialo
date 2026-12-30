@@ -1,3 +1,5 @@
+**La web de un restaurante necesita siete cosas: carta legible en el celular, horario de hoy, cómo llegar, un botón para pedir o reservar, fotos reales, carga rápida y tu comuna escrita en la página.** Con eso, quien busca dónde comer decide sin llamar.
+
 ## La web de un restaurante se mira en segundos
 
 Quien busca dónde comer está con hambre y con el celular en la mano. Mira tu web unos segundos y decide. Si no encuentra rápido lo que busca, vuelve a Google y elige otro local. Esto es lo que no puede faltar.
@@ -32,4 +34,4 @@ Tu comuna y tu tipo de comida escritos en la página ("picada de mariscos en Tal
 
 ## Mira ejemplos reales
 
-Armamos webs de muestra para restaurantes y picadas de distintas ciudades de Chile, con sus datos reales. Revísalas en [páginas web para restaurantes](/paginas-web-para/restaurantes/) y, si te gusta alguna, te armamos un demo gratis de la tuya.
+Armamos webs de muestra para restaurantes y picadas de distintas ciudades de Chile, con sus datos reales. Revísalas en [páginas web para restaurantes](/paginas-web-para/restaurantes/), abre la de [El Carrito](/demos/el-carrito/) o recorre los [restaurantes del directorio](/rubro/restaurantes/), y, si te gusta alguna, te armamos un demo gratis de la tuya.

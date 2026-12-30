@@ -4,11 +4,11 @@ import ConIndice from "../components/ConIndice.astro";
 import { CACHE_TEXTO } from "../lib/textos.ts";
 import "../styles/estudio.css";
 
-const DESCRIPCION = "Política de privacidad de Sitiazo y tratamiento de datos personales.";
+const DESCRIPCION = "Política de privacidad de Sitiazo: qué datos públicos muestra el directorio, qué guardamos cuando nos escribes y cómo pedir corrección o retiro.";
 
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
-<Base titulo="Política de Privacidad | Sitiazo.cl" descripcion={DESCRIPCION} ogTitulo="Política de Privacidad" ruta="/privacidad/" estudio pintura="web">
+<Base titulo="Política de privacidad y datos personales | Sitiazo.cl" descripcion={DESCRIPCION} ogTitulo="Política de Privacidad" ogDescripcion="Qué datos muestra Sitiazo, cuáles guarda y cómo pedir que corrijamos o retiremos una ficha." ruta="/privacidad/" estudio pintura="web">
   <article class="ancho articulo">
     <header class="portadilla lectura">
       <h1>Política de Privacidad</h1>
@@ -18,14 +18,14 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <hr>
     <h2>1. Introducción</h2>
     <p>En <strong>Sitiazo</strong> valoramos tu privacidad. Esta política explica qué datos recopilamos, cómo los usamos, con quién los compartimos y qué derechos tienes sobre ellos. Está redactada conforme a la <strong>Ley 19.628 sobre Protección de la Vida Privada de Chile</strong> y alineada con los estándares internacionales de protección de datos.</p>
-    <p>Si tienes dudas sobre cualquier punto, escríbenos a <strong>hola@sitiazo.cl</strong>.</p>
+    <p>Si tienes dudas sobre cualquier punto, escríbenos a <strong>contacto@sitiazo.cl</strong>.</p>
     <hr>
     <h2>2. Quién es responsable de tus datos</h2>
     <p>El responsable del tratamiento de tus datos personales es:</p>
     <ul>
     <li><strong>Sitiazo</strong> (Diego Bravo, persona natural)</li>
     <li><strong>Domicilio</strong>: Curicó, Región del Maule, Chile</li>
-    <li><strong>Email de contacto</strong>: hola@sitiazo.cl</li>
+    <li><strong>Email de contacto</strong>: contacto@sitiazo.cl</li>
     </ul>
     <hr>
     <h2>3. Qué datos recopilamos</h2>
@@ -87,7 +87,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <p><strong>7.4. Oposición</strong>: Oponerte al uso de tus datos para fines específicos (ej: marketing).</p>
     <p><strong>7.5. Portabilidad</strong>: Recibir tus datos en formato estructurado y transferible.</p>
     <p><strong>7.6. Revocación del consentimiento</strong>: Retirar tu consentimiento en cualquier momento.</p>
-    <p>Para ejercer cualquiera de estos derechos, escríbenos a <strong>hola@sitiazo.cl</strong> indicando claramente tu solicitud. Te responderemos dentro de 15 días hábiles.</p>
+    <p>Para ejercer cualquiera de estos derechos, escríbenos a <strong>contacto@sitiazo.cl</strong> indicando claramente tu solicitud. Te responderemos dentro de 15 días hábiles.</p>
     <hr>
     <h2>8. Seguridad de tus datos</h2>
     <p>Implementamos medidas técnicas y organizativas razonables para proteger tus datos:</p>
@@ -121,7 +121,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <h2>13. Contacto</h2>
     <p>Para cualquier consulta, solicitud de derechos, o reclamo sobre el tratamiento de tus datos personales:</p>
     <ul>
-    <li><strong>Email</strong>: hola@sitiazo.cl</li>
+    <li><strong>Email</strong>: contacto@sitiazo.cl</li>
     <li><strong>WhatsApp</strong>: disponible desde sitiazo.cl/contacto</li>
     <li><strong>Domicilio</strong>: Curicó, Región del Maule, Chile</li>
     </ul>
@@ -130,7 +130,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     <h2>14. Directorio de empresas y servicios</h2>
     <p>El directorio muestra datos públicos de negocios: nombre, rubro, comuna, dirección, teléfono, WhatsApp, horario, sitio web y redes sociales, cuando existen. Salen de fichas públicas de cada negocio, de registros oficiales del Estado y de OpenStreetMap, y cada ficha indica su fuente y la fecha en que se leyó.</p>
     <p>Sumamos por día los clics en el teléfono, WhatsApp, mapa, sitio web y redes de cada ficha, sin guardar la IP, el navegador ni nada que identifique a quien hace clic. Lo que envías en el formulario de alta lo usamos solo para revisar tu pedido y responderte; Cloudflare Turnstile filtra los envíos automáticos.</p>
-    <p>Para corregir una ficha o pedir que la retiremos, usa <a href="/publicar-empresa/">el formulario del directorio</a> o escríbenos a hola@sitiazo.cl.</p>
+    <p>Para corregir una ficha o pedir que la retiremos, usa <a href="/publicar-empresa/">el formulario del directorio</a> o escríbenos a contacto@sitiazo.cl.</p>
     <hr>
     <p><em>Esta política está redactada en lenguaje claro y honesto. Si algún punto te genera dudas, conversemos sobre eso antes de entregarnos cualquier dato.</em></p>
     </ConIndice>

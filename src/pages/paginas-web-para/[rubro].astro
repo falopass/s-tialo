@@ -7,15 +7,17 @@ import Cierre from "../../components/Cierre.astro";
 import Muestras from "../../components/Muestras.astro";
 import Preguntas from "../../components/Preguntas.astro";
 import SinRiesgo from "../../components/SinRiesgo.astro";
-import { ACTIVACION_FORMATTED, MESES_PAGADOS_ANUAL, PLANS, PRECIOS_NOTA } from "../../config.ts";
+import { ACTIVACION_FORMATTED, MESES_PAGADOS_ANUAL, PLANS, PRECIOS_NOTA, STARTING_PRICE } from "../../config.ts";
 import { faqJsonLd } from "../../contenido/faqs.ts";
 import imagenes from "../../contenido/imagenes.json";
-import { calzaRubro, rubrosPublicados } from "../../contenido/rubros.ts";
+import { calzaRubro, CERCANAS, rubroDelDirectorio, rubrosPublicados } from "../../contenido/rubros.ts";
 import { demos } from "../../lib/demos.ts";
-import { CACHE_TEXTO } from "../../lib/textos.ts";
+import { rubroPorSlug, rutaRubro } from "../../lib/lugares.ts";
+import { CACHE_TEXTO, resumenOg, titulo } from "../../lib/textos.ts";
 import "../../styles/estudio.css";
 
-const r = rubrosPublicados(demos).find((x) => x.slug === Astro.params.rubro);
+const publicados = rubrosPublicados(demos);
+const r = publicados.find((x) => x.slug === Astro.params.rubro);
 if (!r) return Astro.rewrite("/404/");
 
 const propios = demos.filter((d) => calzaRubro(r, d.rubro)).sort((a, b) => b.creado.localeCompare(a.creado) || a.nombre.localeCompare(b.nombre, "es"));
@@ -25,13 +27,16 @@ const [portada, ...resto] = conFoto.map((i) => i.id);
 const plan = PLANS[r.plan];
 const faqs = r.preguntas.map((p, i) => ({ id: `${r.slug}-${i}`, question: p.pregunta, answer: p.respuesta }));
 const ruta = `/paginas-web-para/${r.slug}/`;
+const enDirectorio = rubroPorSlug.get(rubroDelDirectorio(r.slug) ?? "");
+const cercanas = (CERCANAS[r.slug] ?? []).flatMap((slug) => publicados.find((x) => x.slug === slug) ?? []);
 
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
 <Base
-  titulo={`${r.titulo} | Sitiazo.cl`}
+  titulo={titulo(r.titulo, [" en Chile | Sitiazo.cl", " en Chile | Sitiazo", " | Sitiazo.cl", " | Sitiazo", ""])}
   descripcion={r.descripcion}
   ogTitulo={r.titulo}
+  ogDescripcion={resumenOg(`Webs para ${r.nombre}, con demos que puedes ver y precio desde ${STARTING_PRICE}.`)}
   ruta={ruta}
   imagen={{ url: "/sitio/og/demos.jpg", alt: r.titulo }}
   ld={[faqJsonLd(faqs)]}
@@ -88,6 +93,13 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     </article>
   </section>
   <SinRiesgo enTres />
+  <section class="ancho tramo lectura">
+    <h2>Sigue mirando.</h2>
+    <p>
+      {enDirectorio && <Fragment>En el directorio están los <a href={rutaRubro(enDirectorio)}>negocios de {enDirectorio.nombre.toLocaleLowerCase("es")} en Chile</a>, comuna por comuna. </Fragment>}
+      También hacemos {cercanas.map((x, i) => <Fragment>{i === 0 ? "" : i === cercanas.length - 1 ? " y " : ", "}<a href={`/paginas-web-para/${x.slug}/`}>páginas web para {x.nombre}</a></Fragment>)}.
+    </p>
+  </section>
   <section class="ancho tramo fila lectura">
     <h2>Preguntas de {r.nombre}.</h2>
     <div>

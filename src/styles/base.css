@@ -501,3 +501,22 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
   @keyframes baja { from { transform: translateY(-2.5rem); opacity: 0; } }
 }
 @media (forced-colors: active) { .elige .chica[aria-current] { border-color: Highlight; outline: 2px solid Highlight; } }
+
+/* «Buscar» del menú: un botón con la misma forma que sus enlaces. */
+.cab nav form { display: flex; }
+.cab nav button { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.8rem; border: 0; color: inherit; background: none; font-weight: 700; }
+.cab nav button:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.18em; }
+@media (max-width: 47.99rem) { .cab nav button { padding: 0 0.7rem; } }
+@media (max-width: 25rem) { .cab nav button { padding: 0 0.5rem; } }
+@media (max-width: 23.4rem) { .cab nav button { font-size: 1.0625rem; } }
+@media (max-width: 21rem) { .cab nav button { padding: 0 0.35rem; } }
+
+/* Respuesta corta que abre una página: se puede citar entera. */
+.respuesta { max-width: 46rem; margin-top: 1rem; padding-left: 1rem; border-left: 8px solid var(--burdeos); }
+.respuesta strong { font-weight: 700; }
+/* Enlaces a páginas parecidas, al pie del contenido. */
+.siguen { display: grid; gap: 1.75rem 2.5rem; }
+.siguen h2 { font-size: clamp(1.75rem, 1.5rem + 1vw, 2.5rem); }
+@media (min-width: 60rem) { .siguen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* La región, bajo el nombre del rubro en su letrero. */
+.tablon > .plancha .bajada { margin: 0; padding: 0.2rem 1rem 0.7rem; text-align: center; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }

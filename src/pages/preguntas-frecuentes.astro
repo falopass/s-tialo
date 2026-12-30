@@ -6,14 +6,15 @@ import { faqJsonLd, generalFaqs, planFaqs } from "../contenido/faqs.ts";
 import { CACHE_TEXTO } from "../lib/textos.ts";
 import "../styles/estudio.css";
 
-const DESCRIPCION = "Cuánto cuesta una página web, plazos de entrega, formas de pago y mantención: respuestas claras para pymes chilenas.";
+const DESCRIPCION = "Cuánto cuesta una página web, en cuántos días se entrega, cómo se paga y qué incluye la mantención: respuestas claras para pymes chilenas.";
 
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
 <Base
-  titulo="Preguntas frecuentes sobre páginas web para pymes | Sitiazo.cl"
+  titulo="Preguntas frecuentes de páginas web para pymes | Sitiazo"
   descripcion={DESCRIPCION}
   ogTitulo="Preguntas frecuentes | Sitiazo.cl"
+  ogDescripcion="Precio, plazos, pagos y mantención de una página web: respuestas para pymes chilenas."
   ruta="/preguntas-frecuentes/"
   imagen={{ url: "/sitio/og/preguntas-frecuentes.jpg", alt: "Preguntas frecuentes de Sitiazo.cl" }}
   ld={[faqJsonLd(generalFaqs)]}

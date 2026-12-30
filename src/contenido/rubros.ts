@@ -39,7 +39,7 @@ export const RUBROS: Rubro[] = [
     claves: ['restaur', 'restobar', 'resto bar', 'picada', 'sangucher', 'comida', 'parrill', 'pizzer', 'sushi', 'marisquer', 'fuente de soda'],
     titulo: 'Página web para restaurantes y picadas',
     descripcion:
-      'Página web para tu restaurante o picada: carta, horario, cómo llegar y pedidos por WhatsApp. Mira demos reales de restaurantes de Chile y pide el tuyo gratis.',
+      'Página web para tu restaurante o picada: carta, horario, cómo llegar y pedidos por WhatsApp. Mira demos de restaurantes de Chile y pide el tuyo gratis.',
     intro:
       'La gente decide dónde comer desde el celular, en pocos segundos: busca tu nombre, mira la carta, revisa si estás abierto y quiere saber cómo llegar. Si eso no aparece rápido, se va al local de al lado.',
     necesita: [
@@ -117,7 +117,7 @@ export const RUBROS: Rubro[] = [
     claves: ['cabana', 'hostal', 'hotel', 'lodge', 'camping', 'hospedaje', 'alojamiento'],
     titulo: 'Página web para cabañas y hospedajes',
     descripcion:
-      'Página web para tus cabañas, hostal o camping: fotos, capacidad, cómo llegar y reservas por WhatsApp, sin comisiones. Mira demos reales y pide el tuyo gratis.',
+      'Página web para tus cabañas, hostal o camping: fotos, capacidad, cómo llegar y reservas por WhatsApp, sin comisiones. Mira demos y pide el tuyo gratis.',
     intro:
       'Quien arrienda una cabaña quiere ver fotos, saber para cuántos es, qué incluye y cómo llegar. Si además puede reservar directo contigo, te ahorras la comisión de las plataformas.',
     necesita: [
@@ -170,7 +170,7 @@ export const RUBROS: Rubro[] = [
     claves: ['mecanic', 'automotr', 'lubric', 'neumat', 'desabollad', 'scanner automotriz'],
     titulo: 'Página web para talleres mecánicos',
     descripcion:
-      'Página web para tu taller mecánico: servicios, marcas que atiendes, ubicación y cotización por WhatsApp. Mira demos reales de talleres y pide el tuyo gratis.',
+      'Página web para tu taller mecánico: servicios, marcas que atiendes, ubicación y cotización por WhatsApp. Mira demos de talleres y pide el tuyo gratis.',
     intro:
       'Cuando el auto falla, la gente busca "taller mecánico" más su comuna y llama al primero que le da confianza. Una web clara, con tus servicios y tu dirección, te pone en esa lista.',
     necesita: [
@@ -302,7 +302,7 @@ export const RUBROS: Rubro[] = [
     claves: ['gimnas', 'gym', 'crossfit', 'pilates', 'entrenamiento', 'box '],
     titulo: 'Página web para gimnasios y centros deportivos',
     descripcion:
-      'Página web para tu gimnasio: planes, horarios, clases y matrícula por WhatsApp. Mira demos reales de gimnasios y pide el tuyo gratis.',
+      'Página web para tu gimnasio: planes, horarios, clases y matrícula por WhatsApp. Mira demos reales de gimnasios de Chile y pide el tuyo gratis.',
     intro:
       'Quien busca gimnasio compara tres cosas: cuánto cuesta, qué horario tiene y qué tan cerca queda. Si tu web lo responde, el mensaje que te llega es para inscribirse.',
     necesita: [
@@ -328,7 +328,7 @@ export const RUBROS: Rubro[] = [
     claves: ['construc', 'gasfit', 'electric', 'remodel', 'aluminio', 'vidrio', 'maestro', 'pintor', 'techumbre'],
     titulo: 'Página web para constructoras, maestros y oficios',
     descripcion:
-      'Página web para tu constructora o tu oficio: trabajos realizados, servicios, zona que cubres y cotización por WhatsApp. Mira demos reales y pide el tuyo gratis.',
+      'Página web para tu constructora o tu oficio: trabajos realizados, servicios, zona que cubres y cotización por WhatsApp. Mira demos y pide el tuyo gratis.',
     intro:
       'En construcción y oficios se contrata por confianza: la gente quiere ver trabajos terminados y saber si llegas a su comuna. Una web con fotos reales vale más que cualquier promesa.',
     necesita: [
@@ -358,4 +358,42 @@ export function calzaRubro(r: Rubro, rubroDemo: string) {
 /** Los rubros con página publicada: al menos MIN_DEMOS demos reales en el catálogo. */
 export function rubrosPublicados(demos: { rubro: string }[]): Rubro[] {
   return RUBROS.filter((r) => demos.filter((d) => calzaRubro(r, d.rubro)).length >= MIN_DEMOS)
+}
+
+/** Página de venta → rubro del directorio (data/rubros.json). */
+const EN_DIRECTORIO: Record<string, string> = {
+  restaurantes: 'restaurantes',
+  cafeterias: 'cafeterias',
+  'pastelerias-y-panaderias': 'pastelerias',
+  'cabanas-y-hospedaje': 'cabanas',
+  'peluquerias-y-barberias': 'peluquerias',
+  'talleres-mecanicos': 'talleres-mecanicos',
+  veterinarias: 'veterinarias',
+  'centros-de-salud': 'centros-medicos',
+  dentistas: 'clinicas-dentales',
+  viveros: 'viveros',
+  gimnasios: 'gimnasios',
+  'construccion-y-oficios': 'constructoras',
+}
+export const rubroDelDirectorio = (slug: string): string | undefined => EN_DIRECTORIO[slug]
+
+/** Rubro del directorio → su página de venta. */
+export const WEBS_DE_RUBRO: Record<string, Rubro | undefined> = Object.fromEntries(
+  RUBROS.flatMap((r) => (EN_DIRECTORIO[r.slug] ? [[EN_DIRECTORIO[r.slug], r]] : [])),
+)
+
+/** Las que se leen juntas: cada página de venta enlaza a las de rubros cercanos. */
+export const CERCANAS: Record<string, string[]> = {
+  restaurantes: ['cafeterias', 'pastelerias-y-panaderias', 'cabanas-y-hospedaje'],
+  cafeterias: ['pastelerias-y-panaderias', 'restaurantes', 'cabanas-y-hospedaje'],
+  'pastelerias-y-panaderias': ['cafeterias', 'restaurantes', 'peluquerias-y-barberias'],
+  'cabanas-y-hospedaje': ['restaurantes', 'cafeterias', 'viveros'],
+  'peluquerias-y-barberias': ['centros-de-salud', 'gimnasios', 'pastelerias-y-panaderias'],
+  'talleres-mecanicos': ['construccion-y-oficios', 'viveros', 'veterinarias'],
+  veterinarias: ['centros-de-salud', 'viveros', 'dentistas'],
+  'centros-de-salud': ['dentistas', 'veterinarias', 'gimnasios'],
+  dentistas: ['centros-de-salud', 'peluquerias-y-barberias', 'veterinarias'],
+  viveros: ['construccion-y-oficios', 'cabanas-y-hospedaje', 'veterinarias'],
+  gimnasios: ['centros-de-salud', 'peluquerias-y-barberias', 'cafeterias'],
+  'construccion-y-oficios': ['talleres-mecanicos', 'viveros', 'cabanas-y-hospedaje'],
 }

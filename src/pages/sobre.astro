@@ -6,7 +6,7 @@ import { CACHE_TEXTO } from "../lib/textos.ts";
 import "../styles/estudio.css";
 
 const DESCRIPCION =
-  "Sitiazo es un estudio independiente de diseño web basado en el Maule que atiende pymes de todo Chile de forma remota. Hacemos páginas que venden, no que impresionan.";
+  "Sitiazo es un estudio independiente de diseño web del Maule que atiende a pymes de todo Chile de forma remota. Páginas que venden, no que impresionan.";
 const BIO_FUNDADOR =
   "Estudiante de Ingeniería Civil en Computación en la Universidad de Talca y CEO de Sitiazo. Construyo webs como hobby y sustento para mis estudios. Hice la web de Rancho Itahue (ranchoitahue.cl) y productos propios como CVListo (cvlisto.cl) y CalculaChile. Vivo en el Maule. Disfruto de la computación, el diseño y resolver problemas con el mínimo de código posible.";
 const CREENCIAS = [
@@ -24,9 +24,10 @@ const STACK = [
 Astro.response.headers.set("cache-control", CACHE_TEXTO);
 ---
 <Base
-  titulo="Sobre Sitiazo: estudio de diseño web en el Maule | Sitiazo.cl"
+  titulo="Sobre Sitiazo: estudio de diseño web en el Maule, Chile"
   descripcion={DESCRIPCION}
   ogTitulo="Sobre Sitiazo | Sitiazo.cl"
+  ogDescripcion="Estudio independiente de diseño web con base en el Maule, para pymes de todo Chile."
   ruta="/sobre/"
   imagen={{ url: "/sitio/og/sobre.jpg", alt: "Sobre Sitiazo.cl" }}
   estudio
