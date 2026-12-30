@@ -47,6 +47,9 @@ const {
 } = Astro.props;
 
 const canonica = new URL(ruta, SITE.url).href;
+// La portada en tablet vertical también usa el marco vertical (ver base.css).
+const vertical = pintura === "portada" ? "(max-width: 640px), (max-width: 59.99rem) and (orientation: portrait)" : "(max-width: 640px)";
+const apaisado = pintura === "portada" ? "(min-width: 60rem), (min-width: 641px) and (orientation: landscape)" : "(min-width: 641px)";
 // Una respuesta 404 no tiene dirección propia que declarar.
 const existe = Astro.response.status !== 404;
 const foto = new URL(imagen.url, SITE.url).href;
@@ -94,8 +97,8 @@ const fuentes =
     <meta name="twitter:image:alt" content={imagen.alt} />
     <link rel="preload" as="font" type="font/woff2" href={londrina} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={chivo} crossorigin />
-    {marco && <link rel="preload" as="image" href="/img/parabrisas-marco-vertical.webp" media="(max-width: 640px)" />}
-    {marco && <link rel="preload" as="image" href="/img/parabrisas-marco.webp" media="(min-width: 641px)" />}
+    {marco && <link rel="preload" as="image" href="/img/parabrisas-marco-vertical.webp" media={vertical} />}
+    {marco && <link rel="preload" as="image" href="/img/parabrisas-marco.webp" media={apaisado} />}
     <style is:inline set:html={fuentes}></style>
     {datos.map((d) => <script is:inline type="application/ld+json" set:html={jsonSeguro(d)} />)}
   </head>

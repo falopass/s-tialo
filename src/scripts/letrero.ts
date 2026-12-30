@@ -41,7 +41,7 @@ if (f) {
     rotula($(".comuna .rotulo"), nombreComuna());
     $(".numero b").textContent = "…";
     $(".numero small").textContent = "negocios";
-    $(".pasa").hidden = true;
+    $(".pasa").classList.add("vacia");
     boton.textContent = "Ver los negocios";
     boton.setAttribute("aria-disabled", "true");
     caen(cual);
@@ -54,7 +54,7 @@ if (f) {
         if (rubro.value !== r) return;
         boton.removeAttribute("aria-disabled");
         filtra();
-        arma("comuna");
+        arma();
       })
       // Sin las cantidades, el timbre vuelve a enviar el formulario y decide el servidor.
       .catch(() => {
@@ -63,10 +63,11 @@ if (f) {
       .finally(() => pidiendo.delete(r));
   };
 
-  const arma = (cual: "rubro" | "comuna") => {
+  /** Sin `cual` solo cambian la cantidad y las comunas: las planchas ya cayeron al elegir. */
+  const arma = (cual?: "rubro" | "comuna") => {
     const r = rubro.value;
     const tienen = D.n[r];
-    if (!tienen) return pide(r, cual);
+    if (!tienen) return pide(r, cual ?? "rubro");
     boton.removeAttribute("aria-disabled");
     if (cual === "rubro") filtra();
     const c = comuna.value;
@@ -81,7 +82,8 @@ if (f) {
       .filter((k) => k !== c && nombres.has(k))
       .sort((a, b) => Number(cerca.includes(b)) - Number(cerca.includes(a)) || (tienen[b] ?? 0) - (tienen[a] ?? 0))
       .slice(0, 8);
-    $(".pasa").hidden = !otras.length;
+    // Vacía se esconde sin soltar su sitio: la página no salta.
+    $(".pasa").classList.toggle("vacia", !otras.length);
     $(".pasa ul").replaceChildren(
       ...otras.map((k) => {
         const li = document.createElement("li");
@@ -97,9 +99,10 @@ if (f) {
         return li;
       }),
     );
+    $(".pasa ul").scrollLeft = 0;
     boton.textContent = n === 1 ? "Ver el negocio" : `Ver los ${texto} negocios`;
     aviso.textContent = `${nombreRubro()} en ${c ? nombreComuna() : "todo Chile"}: ${texto}`;
-    caen(cual);
+    if (cual) caen(cual);
   };
 
   rubro.addEventListener("change", () => arma("rubro"));

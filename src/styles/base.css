@@ -37,15 +37,16 @@ img { display: block; max-width: 100%; height: auto; }
 .ancho { width: min(100%, 86rem); margin-inline: auto; padding-inline: var(--orilla); }
 
 h1, h2, h3, .pinta { font-family: var(--letrero); font-weight: 900; text-wrap: balance; }
-h1 { font-size: clamp(2.75rem, 1.7rem + 4.6vw, 5.75rem); line-height: 0.9; letter-spacing: -0.005em; }
+/* El tope en vw deja enteras las palabras con la letra del navegador al doble. */
+h1 { font-size: min(clamp(2.75rem, 1.7rem + 4.6vw, 5.75rem), 14vw); line-height: 0.9; letter-spacing: -0.005em; overflow-wrap: normal; }
 h2 { font-size: clamp(2.4rem, 1.7rem + 3vw, 4.5rem); line-height: 0.92; }
 h3 { font-size: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem); line-height: 1; }
 
 /* Cabecera */
-.cab { position: relative; z-index: 5; display: flex; align-items: center; gap: 1rem; min-height: 4.25rem; padding-block: 0.6rem; }
-.cab .logo { display: block; margin-right: auto; }
+.cab { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; min-height: 4.25rem; padding-block: 0.6rem; }
+.cab .logo { display: flex; align-items: center; min-height: 2.75rem; margin-right: auto; }
 .cab .logo img, .cab .logo svg { display: block; height: 36px; width: auto; }
-.cab nav { display: flex; gap: 0.25rem; }
+.cab nav { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .cab nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.8rem; font-weight: 700; text-decoration: none; }
 .cab nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 .cab nav a.alta { border: 2px solid currentColor; }
@@ -104,13 +105,25 @@ h3 { font-size: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem); line-height: 1; }
 @media (max-width: 23.4rem) { .cambia span { display: none; } }
 .cambia::after { content: ""; display: inline-block; width: 0.5em; height: 0.5em; margin-left: 0.5em; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: translateY(-0.2em) rotate(45deg); }
 .plancha:has(select):hover .cambia { text-decoration: underline; text-decoration-thickness: 2px; }
-.pasa { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; color: var(--plancha); }
+.pasa { grid-column: 1 / -1; min-width: 0; display: flex; align-items: center; gap: 0.5rem; color: var(--plancha); }
 .pasa > p { flex: none; font-size: 1rem; line-height: 1.15; max-width: 5.5rem; }
-.pasa ul { flex: 1; min-width: 0; display: flex; gap: 0.5rem; overflow: hidden; flex-wrap: wrap; height: 2.75rem; }
+/* Una sola fila que se desliza. El relleno (compensado) deja sitio al anillo de foco. */
+.pasa ul { flex: 1; min-width: 0; display: flex; gap: 0.5rem; margin: -4px; padding: 4px; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 4px; }
+.pasa ul::-webkit-scrollbar { display: none; }
+.pasa li { flex: none; }
+.pasa.vacia { visibility: hidden; }
 .chica { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.8rem; color: var(--letra); background: var(--fondo); --fondo: var(--plancha); --letra: var(--burdeos); font: 900 1.375rem/1 var(--letrero); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
 .chica b { font: 700 1rem/1 var(--leer); }
 .chica:hover { --fondo: var(--tinta-amarilla, var(--amarillo)); --letra: var(--tinta); }
-.chica:focus-visible { outline-color: var(--amarillo); outline-offset: -5px; outline-color: var(--letra); }
+.chica:focus-visible { outline-offset: -5px; outline-color: var(--letra); }
+/* En celular el rótulo sube y las planchas se achican: se ven 2 o 3 y asoma la siguiente. */
+@media (max-width: 47.99rem) {
+  .pasa { flex-direction: column; align-items: stretch; gap: 0.4rem; }
+  .pasa > p { max-width: none; }
+  .pasa ul { flex: none; gap: 0.35rem; }
+  .pasa .chica { gap: 0.3rem; padding-inline: 0.55rem; font-size: 1.15rem; }
+  .pasa .chica b { font-size: 0.875rem; }
+}
 .parachoque { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; padding-top: clamp(1.4rem, 2.4vw, 1.9rem); }
 .parachoque p a { display: inline-block; padding-block: 0.5rem; font-weight: 700; }
 @media (min-width: 60rem) {
@@ -217,6 +230,7 @@ h3 { font-size: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem); line-height: 1; }
 .ficha dl { border-top: 3px solid var(--tinta); }
 .ficha dl > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; padding-block: 0.8rem; border-bottom: 2px solid var(--tinta); }
 .ficha dt { font-weight: 700; }
+@media (max-width: 39.99rem) { .ficha dl > div { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; } }
 .ficha .fuente { margin-top: 1rem; font-size: 1.0625rem; }
 @media (min-width: 60rem) { .ficha { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
 .llama { display: grid; justify-items: start; align-content: start; gap: 1rem; }
@@ -242,7 +256,6 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 
 .cab nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 3px; }
 .pie ul + ul { margin-top: 0.5rem; }
-.cab .logo { display: flex; align-items: center; min-height: 2.75rem; }
 .paginas { align-items: center; }
 .nota, .tope > p, .tope > form, .tope > .campo { margin-top: 1rem; }
 .despues { margin-top: 1.5rem; }
@@ -255,6 +268,18 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
 .bajo-letrero .filtros { padding-block: 0.5rem 1.4rem; }
 .filtros p { align-self: center; font-weight: 700; }
 .pre { white-space: pre-line; }
+/* Lo que solo sirve con JavaScript se decide al pintar, no después: nada salta. */
+@media not (scripting: enabled) { .con-js { display: none !important; } }
+#sin-verificacion:empty, [data-estado-comunas]:empty { margin: 0; }
+
+/* El nombre de cada tarro solo se ve en colores forzados, donde la pintura desaparece. */
+.tarros span { display: none; }
+@media (forced-colors: active) {
+  .tarros label { display: flex; align-items: center; width: auto; height: auto; min-height: 2.75rem; padding: 0.3rem 0.8rem; border: 2px solid CanvasText; border-radius: 0; background: none; }
+  .tarros span { display: inline; }
+  .tarros label:has(:checked), .filtros label:has(:checked) { border-color: Highlight; outline: 3px solid Highlight; outline-offset: 2px; }
+  .tarros label:has(:focus-visible), .filtros label:has(:focus-visible) { outline: 3px dashed Highlight; outline-offset: 5px; }
+}
 
 /* Filtros del listado: en celular, «Con:» y tres casillas cortas en una fila. */
 .de-lista :is(.con, .breve) { display: none; }
@@ -277,13 +302,13 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
   .p-portada .letrero .rubro, .p-portada .letrero .comuna, .p-portada .letrero .numero { min-height: 10rem; }
 }
 @media (max-width: 30rem) and (max-height: 50rem) {
-  .p-portada .frente h1 { font-size: 2.5rem; }
+  .p-portada .frente h1 { font-size: min(2.5rem, 14vw); }
   .p-portada .letrero { row-gap: 1.25rem; }
   .p-portada .parachoque { padding-top: calc(0.75rem + var(--aire, 0px) / 3); }
 }
 @media (max-width: 30rem) and (max-height: 37rem) {
   .p-portada .cab { min-height: 3.25rem; padding-block: 0.25rem; }
-  .p-portada .frente h1 { padding-block: 0 0.5rem; font-size: 2.1rem; }
+  .p-portada .frente h1 { padding-block: 0 0.5rem; font-size: min(2.1rem, 14vw); }
   .p-portada .parabrisas { padding-top: calc(3rem + var(--aire, 0px) / 3); padding-bottom: calc(1.9rem + var(--aire, 0px) / 3); }
 }
 /* En tablet lo que sobra de la primera pantalla agranda las planchas en vez de dejar huecos. Pasado el
@@ -292,7 +317,36 @@ h1 + p, h2 + p { margin-top: 0.8rem; }
   .p-portada .parabrisas { padding-top: clamp(4.2rem, 7vw, 6.2rem); padding-bottom: clamp(2.6rem, 5vw, 4rem); }
   .p-portada .parachoque { padding-top: clamp(1.4rem, 2.4vw, 1.9rem); }
   .p-portada .letrero :is(.rubro, .comuna, .numero) { display: grid; align-content: center; min-height: calc(10rem + min(var(--aire, 0px), 18rem) / 2); }
-  .p-portada .pasa ul { height: 6rem; align-content: flex-start; }
+}
+
+/* Menor 6: en celular la muestra va tras la explicación y se pega sobre los campos (en grid no se pegaría). */
+.taller .pinta-tu { row-gap: 1rem; }
+@media (max-width: 59.99rem) {
+  .taller .pinta-tu { display: flex; flex-direction: column; align-items: stretch; }
+  .taller .muestra { order: 0; }
+}
+@media (min-width: 60rem) {
+  .taller .pinta-tu { align-content: center; }
+  .taller .muestra { grid-column: 2; grid-row: 1 / span 2; }
+  /* Las tres planchas comparten la línea del pie. */
+  .p-portada .letrero :is(.rubro, .comuna, .numero) { grid-template-rows: 1fr auto; align-content: stretch; padding-bottom: 0.8rem; }
+  .p-portada .letrero :is(.cabe, .numero b) { align-self: center; }
+  .p-portada .letrero .cambia { padding: 0; }
+  .p-portada .letrero .numero small { margin: 0; line-height: 1.1; }
+}
+.busca-nombre { display: none; }
+@media (min-width: 60rem) {
+  .busca-enlace { display: none; }
+  .busca-nombre { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 0.6rem; width: min(34rem, 100%); margin-left: auto; font-weight: 700; }
+  .busca-nombre label { grid-column: 1 / -1; }
+  .busca-nombre input { min-width: 0; min-height: 3.25rem; padding: 0.5rem 0.9rem; border: 3px solid var(--tinta); border-radius: 0; color: var(--tinta); background: var(--plancha); }
+}
+
+/* En tablet vertical las planchas quedan altas: el marco apaisado se estiraría. */
+@media (min-width: 40.0625rem) and (max-width: 59.99rem) and (orientation: portrait) {
+  .p-portada .parabrisas { padding: clamp(4.2rem, 7vw, 6.2rem) 5rem 4rem 3.2rem; }
+  .p-portada .parabrisas::before { inset: 3% 7% 4% 4%; }
+  .p-portada .parabrisas::after { border-width: 48px 60px 44px 38px; border-image-source: url("/img/parabrisas-marco-vertical.webp"); border-image-slice: 104 150 94 84; }
 }
 
 /* Recorrido: la región abierta no se sale de su capítulo, y la línea simple de región y comuna. */

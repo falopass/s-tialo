@@ -38,7 +38,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
     </p>
   </section>
   <section class="ancho tramo catalogo" aria-label="Catálogo de demos">
-    <label class="campo" for="buscar-demo" hidden>Busca por rubro, nombre o ciudad
+    <label class="campo con-js" for="buscar-demo">Busca por rubro, nombre o ciudad
       <input id="buscar-demo" type="search" placeholder="Busca tu rubro o tu ciudad" autocomplete="off" />
     </label>
     <p id="cuantos" role="status">{demos.length} demos</p>
@@ -85,8 +85,6 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
       if (cuantos) cuantos.textContent = visibles === total ? `${total} demos` : `${visibles} de ${total} demos`;
       if (vacio) vacio.hidden = visibles > 0;
     }
-    const etiqueta = campo?.closest("label");
-    if (etiqueta) etiqueta.hidden = false;
     campo?.addEventListener("input", filtrar);
     // El navegador puede restaurar lo escrito al volver atrás.
     filtrar();

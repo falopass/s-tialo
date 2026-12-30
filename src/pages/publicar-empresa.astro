@@ -46,7 +46,7 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
           <fieldset class="campo">
             <legend>Pintura de la muestra</legend>
             <div class="tarros">
-              {TARROS.map(([valor, a, b, nombre]) => <label style={`--a:${a};--b:${b}`}><input type="radio" name="tinta" value={valor} aria-label={nombre} checked={!valor} /></label>)}
+              {TARROS.map(([valor, a, b, nombre]) => <label style={`--a:${a};--b:${b}`}><input type="radio" name="tinta" value={valor} aria-label={nombre} checked={!valor} /><span aria-hidden="true">{nombre}</span></label>)}
             </div>
           </fieldset>
           <div class="par">
@@ -76,7 +76,8 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
           <p class="nota">Usamos estos datos para revisar tu pedido y responderte. <a href="/privacidad/">Política de privacidad</a></p>
           {TURNSTILE_SITE_KEY ? (
             <Fragment>
-              <div class="cf-turnstile nota" data-sitekey={TURNSTILE_SITE_KEY}></div>
+              <div class="cf-turnstile nota" data-sitekey={TURNSTILE_SITE_KEY} data-error-callback="turnstileFallo" data-callback="turnstileListo"></div>
+              <p class="nota" id="sin-verificacion" role="alert"></p>
               <p class="nota"><Timbre>Enviar</Timbre></p>
             </Fragment>
           ) : (
@@ -101,7 +102,36 @@ Astro.response.headers.set("cache-control", CACHE_TEXTO);
       </div>
     </div>
   </div>
-  {TURNSTILE_SITE_KEY && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  {TURNSTILE_SITE_KEY && (
+    <Fragment>
+      <script is:inline data-wa={WHATSAPP_CONTACTO}>
+        // Van antes de Turnstile, que los llama por su nombre.
+        (function () {
+          var wa = document.currentScript.dataset.wa;
+          var caja = function () { return document.querySelector(".cf-turnstile"); };
+          var aviso = function () { return document.getElementById("sin-verificacion"); };
+          window.turnstileFallo = function () {
+            // Sin la caja no quedan ni el hueco ni las paradas de teclado del widget caído.
+            caja().hidden = true;
+            if (!aviso().firstChild) {
+              var enlace = document.createElement("a");
+              enlace.href = wa;
+              enlace.target = "_blank";
+              enlace.rel = "noopener noreferrer";
+              enlace.textContent = "Escríbenos por WhatsApp";
+              aviso().append("No se pudo cargar la verificación contra robots. ", enlace, ".");
+            }
+            return true;
+          };
+          window.turnstileListo = function () {
+            caja().hidden = false;
+            aviso().textContent = "";
+          };
+        })();
+      </script>
+      <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer onerror="turnstileFallo()"></script>
+    </Fragment>
+  )}
   <script>
     import "../scripts/pinta.ts";
 

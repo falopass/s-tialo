@@ -3,7 +3,6 @@ const filtros = document.querySelector<HTMLElement>(".filtros");
 if (filtros) {
   const filas = [...document.querySelectorAll<HTMLElement>(".negocio")];
   const cuenta = filtros.querySelector<HTMLElement>("[data-cuenta]");
-  filtros.hidden = false;
   filtros.addEventListener("change", () => {
     const pide = [...filtros.querySelectorAll<HTMLInputElement>(":checked")].map((i) => i.value);
     let n = 0;

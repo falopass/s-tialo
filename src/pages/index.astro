@@ -128,7 +128,7 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
         <Plancha colgada class="numero" tinta="t-amarillo">
           <b>{numero(n)}</b><small>{n === 1 ? "negocio" : "negocios"}</small>
         </Plancha>
-        <div class="pasa" hidden={!otras.length}>
+        <div class:list={["pasa", !otras.length && "vacia"]}>
           <p>También hay en</p>
           <ul>
             {otras.map((c) => <li><a class="chica" href={rutaRubroComuna(rubro, c)} data-comuna={c.slug}>{c.nombre} <b>{numero(total0[c.slug] ?? 0)}</b></a></li>)}
@@ -137,11 +137,18 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
       </Parabrisas>
       <div class="parachoque">
         <Timbre>{n === 1 ? "Ver el negocio" : `Ver los ${numero(n)} negocios`}</Timbre>
-        <p><a href="/buscar/">Buscar un negocio por su nombre</a></p>
+        <p class="busca-enlace"><a href="/buscar/">Buscar un negocio por su nombre</a></p>
+        {/* Va en otro formulario (`form="busca"`): no se pueden anidar. */}
+        <div class="busca-nombre" role="search">
+          <label for="busca-portada">Busca un negocio por su nombre</label>
+          <input id="busca-portada" name="q" type="search" form="busca" minlength="2" maxlength="60" autocomplete="off" required />
+          <button type="submit" class="boton" form="busca">Buscar</button>
+        </div>
       </div>
       <p class="sr" role="status"></p>
     </div>
   </form>
+  <form id="busca" action="/buscar/" method="get"></form>
 
   <div class="resto">
     <Franjas arriba="#1fb5ae" abajo="#f5ead0" />
@@ -166,18 +173,20 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
           <div>
             <h2>Pinta tu letrero</h2>
             <p>Escribe el nombre de tu negocio y mira cómo queda. Publicarlo en Sitiazo es gratis.</p>
+          </div>
+          <div class="muestra">
+            <Plancha colgada nombre="Tu negocio" bajada="Rubro y comuna" />
+          </div>
+          <div class="campos">
             <label class="campo">Nombre del negocio<input data-pinta="nombre" maxlength="60" autocomplete="organization" /></label>
             <label class="campo">Rubro y comuna<input data-pinta="bajada" maxlength="60" placeholder="Panadería en Linares" /></label>
             <fieldset class="campo">
               <legend>Pintura</legend>
               <div class="tarros">
-                {TARROS.map(([valor, a, b, nombre]) => <label style={`--a:${a};--b:${b}`}><input type="radio" name="tinta" value={valor} aria-label={nombre} checked={!valor} /></label>)}
+                {TARROS.map(([valor, a, b, nombre]) => <label style={`--a:${a};--b:${b}`}><input type="radio" name="tinta" value={valor} aria-label={nombre} checked={!valor} /><span aria-hidden="true">{nombre}</span></label>)}
               </div>
             </fieldset>
             <p style="margin-top:1.6rem"><Timbre href="/publicar-empresa/">Publicar gratis</Timbre></p>
-          </div>
-          <div class="muestra">
-            <Plancha colgada nombre="Tu negocio" bajada="Rubro y comuna" />
           </div>
         </div>
       </div>

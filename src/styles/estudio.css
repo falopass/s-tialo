@@ -2,7 +2,7 @@
    Solo la importan esas páginas. Donde pisa algo de base.css lleva `.p-web` delante, así no depende del orden. */
 
 .p-web :is(h1, h2) em { font-style: normal; color: var(--burdeos); }
-.p-web article h1 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); }
+.p-web article h1 { font-size: min(clamp(2rem, 1.2rem + 3.2vw, 4rem), 14vw); }
 
 /* Tramos: cada uno separado del anterior por una línea de 3px. */
 .tramo { position: relative; padding-block: clamp(1.75rem, 4.5vw, 4rem); }
@@ -176,8 +176,8 @@
 /* Diseño web: apertura 6 a 5, los pasos como recorrido y la micro asomada en el cierre. */
 .apertura { display: grid; gap: 1.5rem clamp(2rem, 4vw, 4rem); }
 .dice { container-type: inline-size; }
-.p-web .dice h1 { font-size: clamp(2.75rem, calc(100cqi / ((var(--n, 36) / 2 + 4) * 0.47)), 5.5rem); }
-@media (max-width: 39.99rem) { .p-web .rubro-abre h1 { font-size: 2.25rem; } }
+.p-web .dice h1 { font-size: min(clamp(2.75rem, calc(100cqi / ((var(--n, 36) / 2 + 4) * 0.47)), 5.5rem), 14vw); }
+@media (max-width: 39.99rem) { .p-web .rubro-abre h1 { font-size: min(2.25rem, 14vw); } }
 .beneficios { columns: 2 16rem; column-gap: 2rem; margin-top: 1rem; padding-left: 1.2rem; list-style: disc; }
 .beneficios li { break-inside: avoid; margin-bottom: 0.35rem; }
 .pide { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; margin-top: 0.75rem; }

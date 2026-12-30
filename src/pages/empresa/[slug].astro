@@ -114,7 +114,7 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
         <div class="acciones">
           {e.whatsapp && boton.clic !== "wa" && <a class="boton" href={enlaceWhatsApp(e.whatsapp)} data-clic="wa" data-slug={e.slug} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
           {boton.clic !== "mapa" && <a class="boton" href={mapa} data-clic="mapa" data-slug={e.slug} target="_blank" rel="noopener noreferrer">Cómo llegar</a>}
-          {e.telefono && <button type="button" class="boton" data-copia={telefonoLegible(e.telefono)} hidden>Copiar teléfono</button>}
+          {e.telefono && <button type="button" class="boton con-js" data-copia={telefonoLegible(e.telefono)}>Copiar teléfono</button>}
         </div>
       </div>
       <div class="fierro">
@@ -148,8 +148,8 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
   <Clics />
   <script>
     const boton = document.querySelector<HTMLButtonElement>("[data-copia]");
-    if (boton && navigator.clipboard) {
-      boton.hidden = false;
+    if (boton && !navigator.clipboard) boton.remove();
+    else if (boton) {
       boton.addEventListener("click", async () => {
         await navigator.clipboard.writeText(boton.dataset.copia ?? "");
         boton.textContent = "Teléfono copiado";

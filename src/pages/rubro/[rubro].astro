@@ -56,7 +56,12 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
       <Plancha colgada class="numero" tinta="t-amarillo"><b>{numero(total)}</b><small>{total === 1 ? "negocio" : "negocios"}</small></Plancha>
     </div>
     <p>En {plural(comunas.length, "comuna", "comunas")}.</p>
-    {comunas.length > 12 && <label class="campo medida" hidden>Busca tu comuna<input type="search" data-comunas autocomplete="off" /></label>}
+    {comunas.length > 12 && (
+      <Fragment>
+        <label class="campo medida con-js">Busca tu comuna<input type="search" data-comunas autocomplete="off" /></label>
+        <p role="status" data-estado-comunas></p>
+      </Fragment>
+    )}
     <ul class="acciones filtrable">
       {comunas.map(({ comuna, n }) => <li><a class="chica" href={rutaRubroComuna(rubro, comuna)}>{comuna.nombre} <b>{numero(n)}</b></a></li>)}
     </ul>
@@ -77,13 +82,17 @@ Astro.response.headers.set("cache-control", CACHE_DIRECTORIO);
     if (campo) {
       const lista = document.querySelector(".filtrable");
       const filas = [...document.querySelectorAll<HTMLElement>(".filtrable li")].map((fila) => ({ fila, texto: normalizar(fila.textContent ?? "") }));
-      const etiqueta = campo.closest("label");
-      if (etiqueta) etiqueta.hidden = false;
+      const estado = document.querySelector("[data-estado-comunas]");
       const filtra = () => {
         const q = normalizar(campo.value.trim());
         // Al buscar se miran todas, aunque la lista esté recortada.
         lista?.classList.toggle("buscando", q !== "");
-        for (const { fila, texto } of filas) fila.hidden = !texto.includes(q);
+        let n = 0;
+        for (const { fila, texto } of filas) {
+          fila.hidden = !texto.includes(q);
+          n += Number(!fila.hidden);
+        }
+        if (estado) estado.textContent = !q ? "" : n ? `${n} de ${filas.length} comunas` : "Ninguna comuna coincide.";
       };
       campo.addEventListener("input", filtra);
       filtra();
