@@ -21,6 +21,8 @@
 /* Con el título largo, el último paso de las migas sigue en la misma línea que su «/». */
 .p-web .migas li:last-child { padding-block: 0.6rem; }
 .p-web .migas li:last-child span { display: inline; }
+/* En celular las migas van apretadas (base.css): el último paso también, o queda más abajo que el resto. */
+@media (max-width: 47.99rem) { .p-web .migas li:last-child { padding-block: 0; } }
 
 /* Lectura: solo el texto corrido se queda en 40rem. */
 /* :where no suma especificidad: cada composición puede fijar su propio margen. */
