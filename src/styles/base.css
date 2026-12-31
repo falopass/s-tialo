@@ -123,6 +123,11 @@ h3 { font-size: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem); line-height: 1; }
 .chica b { font: 700 1rem/1 var(--leer); }
 .chica:hover { --fondo: var(--tinta-amarilla, var(--amarillo)); --letra: var(--tinta); }
 .chica:focus-visible { outline-offset: -5px; outline-color: var(--letra); }
+/* Con mouse la fila no se desliza: la plancha que no cabe entera baja a una segunda línea que no se ve. */
+@media (min-width: 48rem) {
+  .pasa ul { flex-wrap: wrap; gap: 0.5rem 0.4rem; height: calc(2.75rem + 8px); overflow: hidden; }
+  .pasa .chica { padding-inline: 0.55rem; }
+}
 /* En celular el rótulo sube y las planchas se achican: se ven 2 o 3 y asoma la siguiente. */
 @media (max-width: 47.99rem) {
   .pasa { flex-direction: column; align-items: stretch; gap: 0.4rem; }
