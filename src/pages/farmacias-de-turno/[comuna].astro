@@ -40,7 +40,7 @@ const desc = descripcion(`Farmacias de turno en ${comuna.nombre} hoy: nombre, di
   "Y las comunas vecinas.",
 ]);
 
-Astro.response.headers.set("cache-control", cacheFarmacias(datos.parcial));
+Astro.response.headers.set("cache-control", cacheFarmacias(datos));
 ---
 <Base
   titulo={titulo(h1, [": dirección y horario | Sitiazo", ": dirección y horario", ": horario | Sitiazo", " | Directorio Sitiazo", " | Sitiazo", ""])}
@@ -77,7 +77,7 @@ Astro.response.headers.set("cache-control", cacheFarmacias(datos.parcial));
       ) : datos.parcial ? (
         <Fragment>Todavía no tenemos la lectura de hoy, {fecha}, del Ministerio de Salud. Vuelve en unos minutos o mira el <a href={FUENTE_MINSAL} rel="noopener">buscador oficial</a>.</Fragment>
       ) : (
-        <Fragment>El listado del Ministerio de Salud no trae una farmacia con turno rotativo en {comuna.nombre} para hoy, {fecha}.</Fragment>
+        <Fragment>El listado del Ministerio de Salud no trae a esta hora una farmacia con turno rotativo en {comuna.nombre}, hoy, {fecha}.</Fragment>
       )}
       {deSiempre && (
         <Fragment> {primera ? "Además, " : "Sí figura "}<strong>{donde(deSiempre)}</strong>{primera ? ", figura" : ","} con atención las 24 horas{siempre.length > 1 && `, igual que ${plural(siempre.length - 1, "farmacia", "farmacias")} más`}.</Fragment>
