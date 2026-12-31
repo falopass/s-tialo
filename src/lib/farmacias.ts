@@ -47,16 +47,29 @@ export function ahoraEnChile(cuando = Date.now()) {
 }
 export const sumarDias = (dia: string, n: number) => new Date(Date.parse(`${dia}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
-/** Caché de una página: 15 minutos, sin pasar de la medianoche de Chile. Una lectura parcial dura 1. */
-export function cacheFarmacias(parcial = false): string {
+/** Cuánto vale una lectura del MINSAL, en ms: media hora, y 15 minutos desde las 20:00, cuando cambian los turnos. */
+export const frescura = (hora: string) => (hora >= "20:00" ? 900_000 : 1_800_000);
+
+/**
+ * Caché de una página: 15 minutos, sin pasar del cambio de hora, que es cuando terminan los turnos (y el día).
+ * Con una lectura vencida dura 5 y con una parcial, 1.
+ */
+export function cacheFarmacias({ leido, parcial }: Farmacias): string {
   if (parcial) return "public, max-age=0, s-maxage=60";
-  const [h = 0, m = 0] = ahoraEnChile().hora.split(":").map(Number);
-  return `public, max-age=0, s-maxage=${Math.max(60, Math.min(900, (1440 - h * 60 - m) * 60))}`;
+  const { hora } = ahoraEnChile();
+  const tope = Date.now() - leido > frescura(hora) ? 300 : 900;
+  return `public, max-age=0, s-maxage=${Math.max(60, Math.min(tope, (60 - Number(hora.slice(3))) * 60))}`;
 }
 
 export const es24 = (f: { abre: string; cierra: string }) => f.abre === "00:00" && (f.cierra === "23:59" || f.cierra === "00:00");
 /** El turno termina al día siguiente. */
 export const cruza = (f: { abre: string; cierra: string }) => !es24(f) && f.cierra <= f.abre;
+/** Sin los turnos que ya terminaron a esta hora: el MINSAL también los saca de su lista durante el día. */
+export const vigentes = (datos: Farmacias, hora: string): Farmacias => ({
+  ...datos,
+  turno: datos.turno.filter((f) => es24(f) || cruza(f) || hora < f.cierra),
+  anoche: datos.anoche.filter((f) => hora < f.cierra),
+});
 export const horarioDe = (f: Farmacia) => (es24(f) ? "las 24 horas" : `de ${f.abre} a ${f.cierra}${cruza(f) ? " del día siguiente" : ""}`);
 
 const ALIAS: Record<string, string> = {

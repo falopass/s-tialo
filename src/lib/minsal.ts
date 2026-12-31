@@ -3,10 +3,13 @@
  * región: el que sí puede leer deja la copia del día en R2 y los demás la toman de ahí.
  */
 import { env, waitUntil } from "cloudflare:workers";
-import { ahoraEnChile, cruza, ordenar, sumarDias, type Farmacias, type Fila } from "./farmacias.ts";
+import { ahoraEnChile, cruza, frescura, ordenar, sumarDias, vigentes, type Farmacias, type Fila } from "./farmacias.ts";
 
 const API = "https://midas.minsal.cl/farmacia_v2/WS/";
-const MEDIA_HORA = 1_800_000;
+/** Tras un intento, este proceso no vuelve a leer hasta que pase esto. */
+const PAUSA = 300_000;
+/** Lo que espera una visita por la lectura nueva antes de recibir la copia vencida. */
+const ESPERA = 5000;
 
 async function bajar(archivo: string): Promise<Fila[]> {
   for (let intento = 0; ; intento++) {
@@ -31,7 +34,7 @@ let intentado = 0;
 
 async function guardada(clave: string): Promise<Farmacias | undefined> {
   const mia = memoria.get(clave);
-  if (mia && Date.now() - mia.leido < MEDIA_HORA) return mia;
+  if (mia && Date.now() - mia.leido < frescura(ahoraEnChile().hora)) return mia;
   const objeto = await env.MEDIA.get(clave).catch(() => null);
   const copia = objeto ? ((await objeto.json().catch(() => undefined)) as Farmacias | undefined) : undefined;
   if (copia) memoria.set(clave, copia);
@@ -67,13 +70,16 @@ export async function farmacias(sitio: string): Promise<Farmacias | null> {
   const { dia, hora } = ahoraEnChile();
   const claveDe = (d: string) => `datos/farmacias${sitio === "sitiazo.cl" ? "" : "-prueba"}/${d}.json`;
   const copia = await guardada(claveDe(dia));
-  // El turno del día no cambia: se responde con la copia y se renueva por detrás.
+  // La lista del MINSAL cambia durante el día: con la copia vencida se espera la lectura nueva, y si tarda o falla va la copia.
   if (copia) {
-    if (Date.now() - Math.max(copia.leido, intentado) > MEDIA_HORA) waitUntil(leer(claveDe, dia, hora, copia));
-    return copia;
+    if (Date.now() - copia.leido <= frescura(hora) || Date.now() - intentado <= PAUSA) return vigentes(copia, hora);
+    const lectura = leer(claveDe, dia, hora, copia);
+    waitUntil(lectura);
+    const nueva = await Promise.race([lectura, new Promise<undefined>((listo) => setTimeout(listo, ESPERA))]);
+    return vigentes(nueva ?? copia, hora);
   }
   const nueva = Date.now() - intentado > 60_000 ? await leer(claveDe, dia, hora) : undefined;
-  if (nueva) return nueva;
+  if (nueva) return vigentes(nueva, hora);
   const ayer = await guardada(claveDe(sumarDias(dia, -1)));
   return ayer ? { ...ayer, dia, turno: [], anoche: hora < "10:00" ? ayer.turno.filter(cruza) : [], horario: [], parcial: true } : null;
 }

@@ -30,7 +30,7 @@ const preguntas = [
 ];
 const ruta = "/farmacias-de-turno/";
 
-Astro.response.headers.set("cache-control", cacheFarmacias(datos.parcial));
+Astro.response.headers.set("cache-control", cacheFarmacias(datos));
 ---
 <Base
   titulo="Farmacias de turno hoy en Chile, por comuna | Sitiazo"

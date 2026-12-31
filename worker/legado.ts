@@ -58,7 +58,21 @@ const acortar = {
   },
 };
 
-function armar(objeto: R2ObjectBody, ruta: string, version: string): Response {
+const CORREO_VIEJO = "hola@sitiazo.cl";
+const CORREO = "contacto@sitiazo.cl";
+/** El dato de Next que trae el correo: declara su largo en bytes («4:T677,») y el texto viene en el `push` siguiente. */
+const DATO_CON_CORREO = /:T([0-9a-f]+),("\]\)<\/script><script>self\.__next_f\.push\(\[1,"(?:(?!<\/script>)[\s\S])*?)hola@sitiazo\.cl/g;
+
+/** El HTML guardado en R2 trae un correo que no existe. Se cambia al servir y se corrige el largo, o la página no hidrata. */
+function corregirCorreo(html: string): string {
+  if (!html.includes(CORREO_VIEJO)) return html;
+  const mas = CORREO.length - CORREO_VIEJO.length;
+  return html
+    .replace(DATO_CON_CORREO, (_, largo: string, medio: string) => `:T${(parseInt(largo, 16) + mas).toString(16)},${medio}${CORREO}`)
+    .replaceAll(CORREO_VIEJO, CORREO);
+}
+
+async function armar(objeto: R2ObjectBody, ruta: string, version: string): Promise<Response> {
   const esPagina = ruta.endsWith("/");
   const demo = /^\/demos\/([^/]+)\/$/.exec(ruta)?.[1];
   const cabeceras = new Headers({
@@ -74,7 +88,7 @@ function armar(objeto: R2ObjectBody, ruta: string, version: string): Response {
   });
   if (demo && DEMOS_NOINDEX.has(demo)) cabeceras.set("x-robots-tag", "noindex, nofollow");
 
-  const respuesta = new Response(objeto.body, { headers: cabeceras });
+  const respuesta = new Response(esPagina ? corregirCorreo(await objeto.text()) : objeto.body, { headers: cabeceras });
   if (!demo || demo === "rancho-itahue") return respuesta;
   const reescribe = new HTMLRewriter().on('meta[property="og:description"]', acortar).on('meta[name="twitter:description"]', acortar);
   const ficha = propio(FICHAS, demo);
@@ -114,7 +128,7 @@ export async function legado(request: Request, url: URL, env: Env, ctx: Executio
   if (!respuesta) {
     const objeto = await env.MEDIA.get(clave);
     if (!objeto) return noEsta();
-    respuesta = armar(objeto, ruta, version);
+    respuesta = await armar(objeto, ruta, version);
     if (request.method === "GET")
       ctx.waitUntil(caches.default.put(enCache, respuesta.clone()).catch(() => console.warn("Caché de demos no disponible")));
   }

@@ -33,7 +33,10 @@ La idea, los colores y las letras están en `REFERENCIAS.md`.
 - La Cache API no entiende `stale-while-revalidate`: `worker/web.ts` lo hace a mano.
 - D1 admite 5 `SELECT` por `UNION`.
 - El MINSAL responde 403 a los centros de datos de fuera de la región. La primera visita que lo alcanza deja la copia del
-  día en R2 (`datos/farmacias/`, y `datos/farmacias-prueba/` en vistas previas); las demás la usan.
+  día en R2 (`datos/farmacias/`, y `datos/farmacias-prueba/` en vistas previas); las demás la usan. Su lista cambia durante
+  el día: la copia vale 30 minutos (15 desde las 20:00) y al mostrarla se quitan los turnos terminados.
+- El HTML de las demos en R2 trae `hola@sitiazo.cl`, que no existe: `worker/legado.ts` lo cambia al servir. Next declara el
+  largo en bytes de ese dato, así que todo reemplazo en ese HTML debe corregirlo.
 - Astro borra el espacio cuando queda solo entre dos expresiones dentro de una rama condicional, o junto a un salto de
   línea: ahí se arma la frase entera en una plantilla de texto.
 
