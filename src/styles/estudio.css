@@ -342,3 +342,8 @@
   .en-tres ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .en-tres p, .en-tres li { max-width: none; }
 }
+
+/* Recuadro de estado o aviso de una guía: borde de tinta y costado burdeos sobre crema. */
+.estado { max-width: 40rem; margin-top: 1rem; padding: 1rem 1.1rem; border: 2px solid var(--tinta); border-left: 8px solid var(--burdeos); background: var(--crema); }
+.lectura .estado p { margin: 0; max-width: none; }
+.lectura .estado p + p { margin-top: 0.35rem; }

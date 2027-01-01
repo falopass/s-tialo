@@ -1,0 +1,105 @@
+---
+import Guia from "../../components/Guia.astro";
+
+const DO = "https://www.diariooficial.interior.gob.cl/publicaciones/2026/10/02/44564-B/01/2882089.pdf";
+const OGUC = "https://nuevo.leychile.cl/navegar?idNorma=1228860&idParte=10612518&idVersion=2026-10-02";
+const TC = "https://www.tribunalconstitucional.cl/";
+const COSTOS = "/guias/cuanto-cuesta-construir-casa-m2-chile-2027/";
+const preguntas = [
+  { question: "¿Desde cuándo rige el Decreto 68 de la OGUC?", answer: "Desde el 2 de octubre de 2026, día de su publicación en el Diario Oficial. El Tribunal Constitucional rechazó el requerimiento de inconstitucionalidad el 28 de diciembre de 2026, por lo que la norma continúa vigente." },
+  { question: "¿Qué densidad permite ahora la OGUC?", answer: "Un coeficiente general de 2,8 habitantes por vivienda y uno especial de 1,4 para proyectos a 600 metros peatonales o menos de una estación de metro, tren o telefónico, o dentro de las franjas de vías expresas y troncales que fija el decreto." },
+  { question: "¿Puedo rebajar los estacionamientos de mi proyecto?", answer: "Sí, hasta la mitad de la dotación que exige el plan regulador, si el proyecto de vivienda o de equipamiento clase servicio está en alguna de las situaciones del coeficiente 1,4. No se aplica a los condominios de vivienda de interés público." },
+  { question: "¿El Decreto 68 me da permiso automático para construir más?", answer: "No. La aplicación depende del plan regulador, del certificado de informaciones previas y de la revisión de la Dirección de Obras Municipales. Esta guía no reemplaza ese trámite." },
+];
+const fuentes = [
+  { nombre: "Diario Oficial, D.S. N.º 68 de 2026 del MINVU (edición 44.564-B)", url: DO, fecha: "2 de octubre de 2026" },
+  { nombre: "LeyChile, D.S. N.º 68 de 2026 que modifica la OGUC", url: OGUC, fecha: "texto publicado el 2 de octubre de 2026" },
+  { nombre: "MINVU, Ministerio de Vivienda y Urbanismo", url: "https://www.minvu.gob.cl/", fecha: "consultado el 1 de enero de 2027" },
+  { nombre: "Tribunal Constitucional, rechazo del requerimiento contra la OGUC", url: TC, fecha: "28 de diciembre de 2026" },
+];
+---
+<Guia
+  slug="decreto-68-oguc-2027-construccion-chile"
+  preguntas={preguntas}
+  fuentes={fuentes}
+  sigue={[
+    { texto: "Constructoras por comuna", href: "/rubro/constructoras/" },
+    { texto: "Ferreterías por comuna", href: "/rubro/ferreterias/" },
+    { texto: "Electricistas por comuna", href: "/rubro/electricistas/" },
+    { texto: "Cuánto cuesta construir una casa por m²", href: COSTOS },
+  ]}
+>
+  <p slot="respuesta">El <strong>D.S. N.º 68 de 2026 del MINVU</strong>, publicado en el Diario Oficial el 2 de octubre de 2026 y vigente desde esa fecha, cambió la Ordenanza General de Urbanismo y Construcciones (OGUC): fija un <strong>coeficiente de densidad de 2,8 habitantes por vivienda</strong> general y de <strong>1,4</strong> en zonas cercanas a transporte o a vías expresas y troncales, permite <strong>rebajar hasta 50 % los estacionamientos</strong>, baja a <strong>2.500 m²</strong> el piso de los conjuntos armónicos y abre una <strong>transición de dos años</strong> para permisos ya otorgados. El Tribunal Constitucional rechazó un requerimiento contra la norma el 28 de diciembre de 2026. Es una guía orientativa: no reemplaza el certificado de informaciones previas ni la revisión de la Dirección de Obras Municipales.</p>
+
+  <h2>Tabla resumen del Decreto 68</h2>
+  <div class="tabla">
+    <table>
+      <thead><tr><th scope="col">Tema</th><th scope="col">Qué establece</th><th scope="col">Dónde revisar</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Norma y vigencia</th><td>D.S. N.º 68 de 2026, del MINVU, que modifica el D.S. N.º 47 de 1992 (OGUC). Publicado el 2 de octubre de 2026 y vigente desde esa fecha.</td><td>Diario Oficial y DOM</td></tr>
+        <tr><th scope="row">Coeficiente general</th><td>2,8 habitantes por vivienda. Reemplaza al coeficiente de 4 que usaba la OGUC.</td><td>Artículo 2.1.22</td></tr>
+        <tr><th scope="row">Coeficiente especial</th><td>1,4 habitantes por vivienda para proyectos a 600 metros peatonales o menos de una estación de metro, tren o telefónico, o dentro de las franjas de vías expresas y troncales.</td><td>Artículo 2.1.22</td></tr>
+        <tr><th scope="row">Planes en viviendas por hectárea</th><td>Hay que multiplicar el valor de densidad del plan por 4 antes de aplicar los coeficientes de 2,8 o 1,4.</td><td>Artículo 2.1.22</td></tr>
+        <tr><th scope="row">Estacionamientos</th><td>Los proyectos de vivienda o de equipamiento clase servicio en las situaciones del coeficiente 1,4 pueden rebajar hasta la mitad la dotación exigida por el plan regulador. Quedan fuera los condominios de vivienda de interés público.</td><td>Artículo 2.4.1 y artículo 60 de la Ley 21.442</td></tr>
+        <tr><th scope="row">Conjuntos armónicos</th><td>La superficie mínima del terreno baja a 2.500 m². Se mantienen las demás condiciones del artículo 2.6.4.</td><td>Artículo 2.6.4</td></tr>
+        <tr><th scope="row">Permisos ya otorgados</th><td>Transición de dos años para proyectos con permiso previo y sin recepción definitiva: modificación con aumento de hasta 20 % de la superficie edificada autorizada y sin destinos nuevos.</td><td>Disposición transitoria</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Densidad: 2,8 general y 1,4 cerca de transporte o vías</h2>
+  <p>El decreto reemplazó el coeficiente de 4 habitantes por vivienda que usaba la OGUC para calcular la densidad por uno de 2,8. Además agregó un coeficiente especial de 1,4 para los proyectos que se encuentren en alguna de estas tres situaciones:</p>
+  <ol>
+    <li><strong>Estación de transporte a 600 metros o menos.</strong> La distancia se mide por recorrido peatonal, por vías de tránsito público, hasta una estación de metro, tren, telefónico o similar, existente o proyectada. Si la estación está proyectada, hay que acreditar que las obras de construcción de la estación, o del tramo donde se emplaza, tienen contrato de construcción o de concesión adjudicado, mediante el acto administrativo o instrumento respectivo.</li>
+    <li><strong>Franja de vía expresa.</strong> El acceso del proyecto debe estar dentro de una franja de 400 metros de ancho total, equivalente a 200 metros medidos a cada costado del eje de vías expresas existentes.</li>
+    <li><strong>Franja de vía troncal.</strong> El acceso del proyecto debe estar dentro de una franja de 200 metros de ancho total, equivalente a 100 metros medidos a cada costado del eje de vías troncales existentes.</li>
+  </ol>
+  <p>La franja se mide respecto del acceso del proyecto, no de todo el terreno. Y en el caso de las estaciones, la distancia es un recorrido peatonal real, no una línea recta en el mapa. Por eso conviene revisar el plano y el recorrido antes de suponer que el proyecto califica para el coeficiente 1,4.</p>
+  <p>Si el plan regulador comunal fija la densidad en viviendas por hectárea, la norma ordena multiplicar ese valor por 4. El resultado es la norma urbanística sobre la cual se aplican los coeficientes de 2,8 o 1,4. No es un cálculo que convenga hacer por cuenta propia: pide a la Dirección de Obras Municipales que te confirme por escrito cómo lo aplicará a tu predio.</p>
+
+  <h2>Estacionamientos: rebaja de hasta la mitad</h2>
+  <p>Los proyectos de vivienda o de equipamiento clase servicio que estén en alguna de las situaciones del coeficiente 1,4 pueden rebajar hasta la mitad la dotación de estacionamientos exigida por el plan regulador comunal. La rebaja es una facultad que se invoca en el proyecto; no opera de forma automática. Quedan excluidos los condominios de vivienda de interés público, que deben cumplir lo dispuesto en el artículo 60 de la Ley 21.442.</p>
+  <p>Ejemplo ilustrativo: si el plan regulador exige 10 estacionamientos para un local de servicio que cumple los requisitos, la rebaja máxima es de 5. La Dirección de Obras Municipales revisa la procedencia y cuánto rebaja finalmente. La norma no permite rebajar más de la mitad ni deja el punto sin control municipal.</p>
+
+  <h2>Conjuntos armónicos desde 2.500 m²</h2>
+  <p>El decreto reemplazó el requisito de superficie para acogerse a la figura de conjunto armónico. Antes se exigía un terreno de al menos 5 veces la superficie predial mínima del plan regulador y, en todo caso, nunca inferior a 5.000 m². Ahora basta que la superficie total del terreno sea igual o superior a 2.500 m². También se eliminó el antiguo numeral 2 de las condiciones del artículo 2.6.4.</p>
+  <p>El cambio no suprime las demás exigencias. El conjunto armónico debe emplazarse en un terreno que enfrente en al menos 20 metros a una vía existente o proyectada en el plan regulador, de un ancho mínimo de 20 metros entre líneas oficiales. Cuando el conjunto se emplace en uno o más terrenos que, en conjunto, tengan una superficie total igual o superior a 5.000 m², la vía debe contar además con una calzada de al menos 14 metros de ancho. Por eso el conjunto armónico sigue siendo un instrumento que se estudia con arquitecto y con abogado urbanista.</p>
+  <p>Esta norma no cambia los precios de construcción por m². Si buscas una referencia de costos, revisa la guía de <a href={COSTOS}>cuánto cuesta construir una casa por m² en Chile</a>.</p>
+
+  <h2>Transición para permisos ya otorgados</h2>
+  <p>Los propietarios de proyectos que tengan permiso de edificación otorgado antes del 2 de octubre de 2026 y que a esa fecha no hayan obtenido la recepción definitiva de las obras pueden acogerse a las nuevas normas. Para eso deben solicitar una modificación de proyecto según el artículo 5.1.17 de la OGUC. Se entiende que el propietario se acoge a las nuevas normas cuando la modificación contempla un aumento de la superficie edificada autorizada en el permiso original.</p>
+  <ul>
+    <li>El aumento de superficie no puede superar el <strong>20 %</strong> de la superficie edificada autorizada en el permiso original.</li>
+    <li>No se pueden incorporar destinos nuevos que no estuvieran admitidos por las normas vigentes al momento de solicitar la modificación.</li>
+    <li>La facultad se puede ejercer dentro de los <strong>dos años</strong> contados desde el 2 de octubre de 2026, es decir, hasta el 2 de octubre de 2028.</li>
+    <li>Pasado ese plazo, los permisos deben ajustarse íntegramente a las normas vigentes al momento de su otorgamiento.</li>
+  </ul>
+  <p>Acogerse a la transición es opcional. Si el proyecto ya tiene recepción definitiva o no necesita cambios, no hay nada que hacer por esta vía.</p>
+
+  <h2>Tres casos prácticos</h2>
+  <h3>Una casa nueva en un predio de 1.000 m²</h3>
+  <p>Revisa primero la zona del plan regulador y pide el certificado de informaciones previas. Si el predio está a 600 metros peatonales o menos de una estación existente o contratada, o si su acceso cae dentro de la franja de una vía expresa o troncal, puede aplicar el coeficiente 1,4. Si no cumple ninguna de esas situaciones, rige el 2,8. Además, cuando el plan expresa la densidad en viviendas por hectárea, hay que multiplicar por 4 antes de aplicar el coeficiente. El número final de viviendas lo confirma la DOM en el certificado y en la revisión del proyecto: el tamaño del predio, por sí solo, no decide.</p>
+
+  <h3>Ampliación de un edificio con permiso anterior</h3>
+  <p>Revisa la fecha del permiso original, que no exista recepción definitiva al 2 de octubre de 2026 y cuánta superficie edificada se autorizó. Si el aumento que necesitas no supera el 20 % de esa superficie, puedes pedir la modificación dentro del plazo de dos años, siempre que no incorpores destinos nuevos. Si el aumento supera el 20 %, no entras por la vía transitoria y el proyecto debe revisarse con las normas actuales o reformularse.</p>
+
+  <h3>Un local de equipamiento de servicio con estacionamientos</h3>
+  <p>Si el acceso del local cae dentro de alguna de las franjas del coeficiente 1,4, puedes pedir la rebaja de hasta la mitad de los estacionamientos exigidos por el plan regulador. Presenta el cálculo y la cita del artículo 2.4.1 en la carpeta. Revisa que no se trate de un condominio de vivienda de interés público, porque esos quedan fuera de la rebaja.</p>
+
+  <h2>Checklist para el CIP y la DOM</h2>
+  <ol>
+    <li><strong>Pide el Certificado de Informaciones Previas (CIP) vigente.</strong> Ahí aparecen la zona, el uso permitido, la densidad y los estacionamientos exigidos.</li>
+    <li><strong>Pregunta por escrito qué coeficiente aplica.</strong> Confirma con la Dirección de Obras Municipales si corresponde 2,8 o 1,4 y si el plan regulador expresa la densidad en habitantes o en viviendas por hectárea.</li>
+    <li><strong>Guarda el respaldo de la localización.</strong> Si invocas el coeficiente 1,4, adjunta el plano del recorrido peatonal de 600 metros o la ubicación del acceso en la franja. Si la estación está proyectada, agrega el acto o instrumento que acredita el contrato de construcción o de concesión adjudicado.</li>
+    <li><strong>Prepara el cálculo de estacionamientos.</strong> Si pides la rebaja, indica la dotación que exige el plan, la rebaja solicitada y la cita del artículo 2.4.1. Verifica que el proyecto no sea un condominio de vivienda de interés público.</li>
+    <li><strong>Revisa la transición antes de modificar.</strong> Confirma fecha del permiso original, ausencia de recepción definitiva al 2 de octubre de 2026, aumento no superior al 20 % de la superficie edificada autorizada y que no haya destinos nuevos. Ingresa la solicitud antes del 2 de octubre de 2028.</li>
+    <li><strong>Si planeas un conjunto armónico,</strong> comprueba que el terreno alcanza 2.500 m² y que cumple las condiciones de frente y ancho de vía del artículo 2.6.4.</li>
+    <li><strong>Haz revisar el proyecto por un arquitecto o calculista</strong> y no empieces obras sin permiso de edificación aprobado.</li>
+  </ol>
+
+  <h2>Qué no cambia con el Decreto 68</h2>
+  <p>No cambian los precios de construcción por m², los derechos municipales del permiso de edificación ni los requisitos de seguridad y habitabilidad. Tampoco cambia la obligación de presentar el proyecto ante la Dirección de Obras Municipales ni el hecho de que cada plan regulador comunal mantiene sus propias normas, algunas más restrictivas. El decreto no autoriza por sí solo un proyecto: si el plan regulador no admite el uso o si la densidad resultante es menor, manda el instrumento de planificación territorial.</p>
+
+  <h2>Aviso importante</h2>
+  <p>Esta guía resume el D.S. N.º 68 de 2026 publicado en el Diario Oficial y no es asesoría legal ni técnica. No reemplaza la lectura de la OGUC, del plan regulador comunal, del certificado de informaciones previas ni la revisión de la Dirección de Obras Municipales. La norma fue impugnada ante el Tribunal Constitucional, que rechazó el requerimiento el 28 de diciembre de 2026. Revisa el texto actualizado y consulta a un profesional antes de presentar tu proyecto o de modificar uno existente.</p>
+</Guia>

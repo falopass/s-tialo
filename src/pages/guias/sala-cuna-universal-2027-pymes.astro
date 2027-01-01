@@ -1,0 +1,99 @@
+---
+import Guia from "../../components/Guia.astro";
+
+const LEY21866 = "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/24/44632-B/01/2924757.pdf";
+const MINTRAB = "https://www.mintrab.gob.cl/presidente-kast-y-ministro-tomas-rau-celebran-historica-aprobacion-de-la-ley-de-sala-cuna-universal/";
+const TC = "https://www.tribunalconstitucional.cl/";
+const SUBSIDIO = "/guias/subsidio-contratacion-2027-pymes-chile/";
+const CONTADOR = "/guias/cuanto-cuesta-contador-pyme-chile-2027/";
+const preguntas = [
+  { question: "¿La Sala Cuna Universal ya es ley en Chile?", answer: "No al 1 de enero de 2027. El proyecto fue despachado por el Congreso el 25 de noviembre de 2026 y el Tribunal Constitucional lo declaró conforme el 23 de diciembre de 2026, pero falta la promulgación y la publicación en el Diario Oficial. Mientras no se publique, no es ley vigente ni genera obligaciones nuevas." },
+  { question: "¿Desde cuándo habría que cotizar el 0,30 %?", answer: "No hay una fecha cierta mientras no se publique la ley. El proyecto cuenta los plazos desde la publicación y fija la cotización del empleador desde el mes 6. Sin fecha de publicación, no se puede pasar ese mes a un mes del calendario." },
+  { question: "¿La cotización de 0,30 % aumenta el costo laboral de la pyme?", answer: "El diseño la compensa con una rebaja de 0,30 puntos del Seguro de Cesantía. Según lo informado al despacharse el proyecto, el efecto neto es cero en un caso simplificado sobre la misma base imponible. En la práctica depende de topes y reglas de cada cotización, así que revísalo con tu contador cuando se publique el texto final." },
+  { question: "¿El tope de 20 % es lo máximo que pagará la familia?", answer: "No. El artículo 80 de la Ley 21.866 fija que los establecimientos del registro no podrán cobrar matrícula y mensualidad superiores al aporte legal incrementado en 20 %. Es un límite al cobro del establecimiento sobre el aporte legal, no un tope del 20 % del copago de la familia." },
+  { question: "¿Qué pasa con las empresas que hoy tienen 20 o más trabajadoras?", answer: "La obligación vigente del artículo 203 del Código del Trabajo sigue aplicando mientras la nueva ley no se publique. Si tu empresa tiene 20 o más trabajadoras, mantén ese beneficio. El proyecto elimina el umbral, pero su entrada en vigor es gradual desde la publicación." },
+];
+const fuentes = [
+  { nombre: "Diario Oficial, Ley 21.866 (edición 44.632-B), artículo 80", url: LEY21866, fecha: "24 de diciembre de 2026" },
+  { nombre: "Ministerio del Trabajo, aprobación de la ley de Sala Cuna Universal", url: MINTRAB, fecha: "26 de noviembre de 2026" },
+  { nombre: "Tribunal Constitucional, sentencia 311-26-CPR", url: TC, fecha: "23 de diciembre de 2026" },
+  { nombre: "Ministerio del Trabajo y Previsión Social", url: "https://www.mintrab.gob.cl/", fecha: "consultado el 1 de enero de 2027" },
+];
+---
+<Guia
+  slug="sala-cuna-universal-2027-pymes"
+  preguntas={preguntas}
+  fuentes={fuentes}
+  sigue={[
+    { texto: "Contadores por comuna", href: "/rubro/contadores/" },
+    { texto: "Abogados por comuna", href: "/rubro/abogados/" },
+    { texto: "Colegios y jardines por comuna", href: "/rubro/colegios-y-jardines/" },
+    { texto: "Publicar tu empresa gratis en el directorio", href: "/publicar-empresa/" },
+  ]}
+>
+  <p slot="respuesta">La <strong>Sala Cuna Universal no está vigente al 1 de enero de 2027</strong>: fue despachada por el Congreso el 25 de noviembre de 2026 y declarada conforme por el Tribunal Constitucional el 23 de diciembre de 2026, pero falta su promulgación y publicación en el Diario Oficial. El proyecto <strong>elimina el umbral de 20 trabajadoras</strong>, crea una <strong>cotización del empleador de 0,30 %</strong> compensada con una rebaja de <strong>0,30 puntos del Seguro de Cesantía</strong> y se implementa en forma gradual durante <strong>cuatro años desde la publicación</strong>. No hay fechas ciertas ni valores por región mientras no se publique la ley.</p>
+
+  <div class="estado" role="note">
+    <p><strong>Estado al 1 de enero de 2027</strong></p>
+    <p>Despachada por el Congreso (25-11-2026) y declarada conforme por el TC (23-12-2026) — pendiente de promulgación y publicación en el Diario Oficial al 1 de enero de 2027</p>
+  </div>
+
+  <h2>Qué dice el estado legal</h2>
+  <p>Al 1 de enero de 2027, la iniciativa fue despachada por el Congreso el 25 de noviembre de 2026 y el Tribunal Constitucional la declaró conforme el 23 de diciembre de 2026 (sentencia 311-26-CPR). Sin embargo, no consta publicada en el Diario Oficial ni en LeyChile a esa fecha. En Chile, una ley no rige mientras no se publique. Por eso hoy siguen aplicando las reglas vigentes del Código del Trabajo y no existen obligaciones nuevas de cotización ni de acceso.</p>
+  <p>El Gobierno ha anunciado que la implementación será gradual. Las fechas exactas dependerán de la fecha de publicación y del texto que se promulgue, así que esta guía no las inventa. Lo que sigue es lo que se ha informado oficialmente sobre el contenido del proyecto y lo que ya está en la Ley 21.866.</p>
+
+  <h2>Tabla resumen: qué cambia para tu pyme</h2>
+  <div class="tabla">
+    <table>
+      <thead><tr><th scope="col">Tema</th><th scope="col">Regla vigente o proyecto</th><th scope="col">Estado</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Umbral de 20 trabajadoras</th><td>Hoy, el artículo 203 del Código del Trabajo obliga a dar sala cuna a las empresas que ocupan 20 o más trabajadoras. El proyecto elimina ese umbral y amplía el derecho de forma gradual.</td><td>Proyecto no publicado.</td></tr>
+        <tr><th scope="row">Aporte del empleador</th><td>0,30 % de las remuneraciones imponibles al Fondo de Sala Cuna, compensado con una rebaja de 0,30 puntos del Seguro de Cesantía (0,15 + 0,15).</td><td>Proyecto no publicado.</td></tr>
+        <tr><th scope="row">Gradualidad</th><td>Cuatro años desde la publicación: cotización desde el mes 6; primer acceso desde el mes 12; suplemento solidario desde el mes 18; padres desde el mes 36; régimen general desde el mes 48.</td><td>Proyecto no publicado; verificar el texto final.</td></tr>
+        <tr><th scope="row">Empresas grandes</th><td>Empresas con ingresos anuales sobre 100.000 UF: transición de 48 meses.</td><td>Proyecto no publicado.</td></tr>
+        <tr><th scope="row">Tope de cobro del establecimiento</th><td>Matrícula y mensualidad no pueden superar el aporte legal incrementado en 20 % (artículo 80 de la Ley 21.866). No es un tope del 20 % del copago.</td><td>Ley 21.866 publicada; se aplica cuando opere el sistema.</td></tr>
+        <tr><th scope="row">Obligación actual</th><td>Las empresas con 20 o más trabajadoras siguen obligadas conforme al artículo 203 del Código del Trabajo. No hay cotización nueva exigible.</td><td>Vigente.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Qué significa la cotización de 0,30 % compensada</h2>
+  <p>El diseño busca que la nueva obligación no aumente el costo laboral neto. El empleador cotiza 0,30 % de las remuneraciones imponibles al Fondo de Sala Cuna y, en paralelo, su aporte al Seguro de Cesantía baja 0,30 puntos. Según lo informado al despacharse el proyecto, esa rebaja se reparte en 0,15 puntos de las cuentas individuales y 0,15 puntos del Fondo de Cesantía Solidario.</p>
+  <p>Ejemplo ilustrativo: con una remuneración imponible de $1.000.000 al mes, el 0,30 % son $3.000 que van al Fondo de Sala Cuna. La rebaja de 0,30 puntos del Seguro de Cesantía equivale, sobre la misma base, a $3.000 menos. En ese caso simplificado, el efecto neto es cercano a cero. Es una operación aritmética para entender la lógica, no una simulación de nómina: el Seguro de Cesantía tiene topes y reglas propias, y el monto final depende de la base imponible de cada trabajador.</p>
+  <p>Si tu empresa tiene trabajadores con distintas bases imponibles, pide a tu <a href={CONTADOR}>contador para pyme</a> que calcule el efecto real cuando la ley se publique y se conozca el texto definitivo.</p>
+
+  <h2>Gradualidad: cuatro años que aún no empiezan a correr</h2>
+  <p>Los plazos del proyecto se cuentan desde la publicación en el Diario Oficial, que al 1 de enero de 2027 no ha ocurrido. Por eso no es posible decir «en tal mes» ni «el próximo año» con fechas de calendario. Según el proyecto despachado y lo informado por el Ministerio del Trabajo y la prensa:</p>
+  <ul>
+    <li><strong>Mes 6:</strong> comienza la cotización del empleador al Fondo de Sala Cuna.</li>
+    <li><strong>Mes 12:</strong> parte el primer grupo de acceso, con las trabajadoras dependientes, incluidas las de casa particular, y quienes tienen el cuidado personal exclusivo de un niño por resolución judicial.</li>
+    <li><strong>Mes 18:</strong> se activa el suplemento solidario.</li>
+    <li><strong>Mes 36:</strong> se suman los padres en los supuestos que establece el proyecto.</li>
+    <li><strong>Mes 48:</strong> se amplía al resto de los trabajadores dependientes y rige el régimen general.</li>
+  </ul>
+  <p>Las empresas con ingresos anuales superiores a 100.000 UF tienen una transición especial de 48 meses. El umbral se expresa en UF, no en pesos, y no es un monto que se actualice en esta guía. Cuando la ley se publique, revisa el texto final y las instrucciones de la Dirección del Trabajo, del IPS y del Ministerio del Trabajo antes de cambiar tu política interna.</p>
+
+  <h2>Tope de cobro: aporte legal más 20 % no es «20 % del copago»</h2>
+  <p>El artículo 80 de la Ley 21.866, publicada el 24 de diciembre de 2026, establece que los establecimientos de educación parvularia de sala cuna del Sistema Público de Registro de Salas Cunas no podrán cobrar una matrícula y mensualidad superiores al aporte legal de sala cuna incrementado en 20 %. Los empleadores pueden cubrir voluntariamente diferencias sobre ese monto.</p>
+  <p>Eso no significa que la familia pague como máximo un 20 % de la mensualidad. La norma fija un límite al cobro del establecimiento respecto del aporte legal; el copago de la familia es otra cosa y se rige por el futuro sistema cuando se publique la ley. No uses esa frase para calcular cuánto pagarás.</p>
+
+  <h2>Qué hacer como pyme mientras no se publica la ley</h2>
+  <ol>
+    <li><strong>Revisa tu dotación actual.</strong> Si tienes 20 o más trabajadoras, la obligación del artículo 203 del Código del Trabajo sigue vigente. Si tienes menos, hoy no tienes esa obligación, pero el proyecto elimina el umbral.</li>
+    <li><strong>No empieces a cotizar 0,30 % ni descuentes nada por Sala Cuna Universal.</strong> No hay ley vigente ni instrumento publicado que obligue a hacerlo.</li>
+    <li><strong>Sigue el Diario Oficial y los canales del Ministerio del Trabajo.</strong> Cuando salga la ley, anota el número y la fecha de publicación: esos son los datos que fijan los plazos.</li>
+    <li><strong>Pide a tu proveedor de remuneraciones que deje preparada una línea</strong> para la cotización al Fondo y la rebaja del Seguro de Cesantía, de modo que se pueda activar desde el mes 6 sin atrasos.</li>
+    <li><strong>Si tienes ingresos anuales sobre 100.000 UF,</strong> prepara un calendario para la transición de 48 meses.</li>
+    <li><strong>Ordena la información de tus trabajadores y trabajadoras con hijos menores de dos años.</strong> Resguarda esos datos y limita el acceso por privacidad.</li>
+    <li><strong>Cuando la ley esté publicada,</strong> revisa el texto final, los decretos y las instrucciones oficiales antes de modificar contratos o políticas internas.</li>
+  </ol>
+
+  <h2>Errores frecuentes</h2>
+  <ul>
+    <li><strong>Creer que ya es ley.</strong> Falta la promulgación y la publicación en el Diario Oficial.</li>
+    <li><strong>Usar fechas de calendario sin fecha de publicación.</strong> Al 1 de enero de 2027 no hay fecha oficial para el inicio de la cotización ni del acceso.</li>
+    <li><strong>Decir que el tope del 20 % es el copago familiar.</strong> El artículo 80 fija un límite al cobro del establecimiento sobre el aporte legal.</li>
+    <li><strong>Suponer que ya existen valores por región.</strong> Los montos del aporte se fijarán por decreto cuando el sistema opere; al 1 de enero de 2027 no hay cifras publicadas.</li>
+    <li><strong>Mezclar el 0,30 % con el SUE o con capacitación.</strong> Son programas distintos. El <a href={SUBSIDIO}>apoyo a la contratación 2027</a> y el SUE tienen sus propias reglas.</li>
+  </ul>
+</Guia>
