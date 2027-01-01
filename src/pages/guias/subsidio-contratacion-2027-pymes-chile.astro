@@ -1,0 +1,109 @@
+---
+import Guia from "../../components/Guia.astro";
+
+const CADENA = "https://www.youtube.com/watch?v=In9wXTTB8-E";
+const DO406 = "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/31/44637/01/2927933.pdf";
+const MINTRAB = "https://www.mintrab.gob.cl/";
+const SENCE = "https://www.sence.gob.cl/";
+const SALA_CUNA = "/guias/sala-cuna-universal-2027-pymes/";
+const CONTADOR = "/guias/cuanto-cuesta-contador-pyme-chile-2027/";
+const preguntas = [
+  { question: "¿Cuánto paga el apoyo a la contratación 2027 por trabajador?", answer: "No hay ningún monto oficial publicado al 1 de enero de 2027. La Cadena Nacional solo anunció que se destinarán «sobre 500 millones de dólares» durante 2027, con foco en jóvenes y mujeres. Las bases y los montos por trabajador se esperan para la primera semana de enero de 2027, pero no hay decreto ni reglamento publicado." },
+  { question: "¿El SUE 2027 es lo mismo que el anuncio de la Cadena Nacional?", answer: "No. El SUE 2027 ya está vigente por el Decreto Exento N.º 406, publicado en el Diario Oficial el 31 de diciembre de 2026: fija un ingreso mínimo del subsidio de $554.392 y mantiene un aporte de 20 % de la empresa en el primer año. El apoyo anunciado en la Cadena todavía no tiene bases." },
+  { question: "¿Puedo postular hoy al nuevo subsidio de contratación?", answer: "No hay ventanilla, reglamento ni bases publicadas. Es un anuncio presidencial, no un programa operativo. Espera la publicación oficial en el Diario Oficial y en los sitios del Ministerio del Trabajo y SENCE antes de preparar una postulación." },
+  { question: "¿Sirve el subsidio SENCE 2026 para este nuevo plan?", answer: "No es el mismo programa. El subsidio a la contratación que administra SENCE corresponde a convocatorias anteriores y tiene requisitos, porcentajes y cupos propios. No mezcles sus reglas con el anuncio 2027." },
+];
+const fuentes = [
+  { nombre: "Presidencia de la República de Chile, Cadena Nacional del 31 de diciembre de 2026", url: CADENA, fecha: "31 de diciembre de 2026" },
+  { nombre: "Diario Oficial, Decreto Exento N.º 406 de Hacienda (edición 44.637)", url: DO406, fecha: "31 de diciembre de 2026" },
+  { nombre: "Ministerio del Trabajo y Previsión Social", url: MINTRAB, fecha: "consultado el 1 de enero de 2027" },
+  { nombre: "SENCE, Servicio Nacional de Capacitación y Empleo", url: SENCE, fecha: "consultado el 1 de enero de 2027" },
+];
+---
+<Guia
+  slug="subsidio-contratacion-2027-pymes-chile"
+  preguntas={preguntas}
+  fuentes={fuentes}
+  sigue={[
+    { texto: "Contadores por comuna", href: "/rubro/contadores/" },
+    { texto: "Abogados por comuna", href: "/rubro/abogados/" },
+    { texto: "Servicios a empresas por comuna", href: "/rubro/servicios-a-empresas/" },
+    { texto: "Publicar tu empresa gratis en el directorio", href: "/publicar-empresa/" },
+  ]}
+>
+  <p slot="respuesta">Al 1 de enero de 2027, el apoyo a la contratación anunciado en la Cadena Nacional del 31 de diciembre de 2026 <strong>no tiene bases, montos por trabajador ni requisitos publicados</strong>. Lo único oficial es que el Gobierno destinará <strong>«sobre 500 millones de dólares» durante 2027</strong> para apoyar la contratación, partiendo por jóvenes y mujeres. El <strong>SUE 2027 sí está vigente</strong> y tiene cifras propias: ingreso mínimo del subsidio de <strong>$554.392</strong> y aporte de la empresa de <strong>20 %</strong> el primer año.</p>
+
+  <div class="estado" role="note">
+    <p><strong>Estado al 1 de enero de 2027</strong></p>
+    <p>Anunciado en Cadena Nacional (31-dic-2026) — Bases, montos por trabajador y requisitos oficiales aún no publicados (esperados la primera semana de enero de 2027)</p>
+  </div>
+
+  <h2>Qué se anunció en la Cadena Nacional</h2>
+  <p>El 31 de diciembre de 2026, el Presidente de la República anunció en Cadena Nacional: «Durante el año destinaremos sobre 500 millones de dólares para apoyar la contratación, partiendo por los jóvenes y las mujeres». Esa es la información oficial disponible al 1 de enero de 2027. No hay decreto, resolución exenta, reglamento ni bases administrativas publicadas. Tampoco hay monto por trabajador, porcentaje de cobertura, requisitos para la empresa, plazo de postulación ni número de cupos.</p>
+  <p>El anuncio se hizo el mismo día en que se publicó el Decreto Exento N.º 406, que reajusta el SUE. Son dos cosas distintas: el apoyo a la contratación es un plan que se espera para la primera semana de enero de 2027, mientras que el SUE es un subsidio vigente desde el 1 de octubre de 2026, cuyos valores cambiaron el 1 de enero de 2027.</p>
+  <p>Si ves en redes sociales o en un intermediario un «monto por trabajador» para el plan nuevo, pide el decreto o las bases. Hasta ahora no existen. Esta guía no completa lo que falta con cifras de prensa ni con proyecciones.</p>
+
+  <h2>Tabla resumen: no confundas tres programas</h2>
+  <div class="tabla">
+    <table>
+      <thead><tr><th scope="col">Programa o anuncio</th><th scope="col">Estado al 1 de enero de 2027</th><th scope="col">Cifras oficiales disponibles</th><th scope="col">Qué es</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Apoyo a la contratación 2027</th><td>Anunciado. Sin bases, reglamento ni montos por trabajador publicados.</td><td>Sobre US$ 500 millones para 2027, con foco en jóvenes y mujeres.</td><td>Plan nuevo anunciado en la Cadena Nacional; aún no operativo.</td></tr>
+        <tr><th scope="row">SUE 2027</th><td>Vigente. Decreto Exento N.º 406, D.O. 31-12-2026, para postulaciones desde el 1 de enero de 2027.</td><td>Ingreso mínimo del subsidio $554.392; 1,25 IMM $692.990; 2,25 IMM $1.247.382; aporte mínimo del trabajador $13.860; aporte empresa 20 % el primer año.</td><td>Subsidio Unificado de Empleo, administrado por SENCE.</td></tr>
+        <tr><th scope="row">Subsidio SENCE 2026</th><td>Programa anterior, con convocatorias y reglas propias.</td><td>No se muestra aquí porque no es el plan nuevo. Revisa la ficha vigente en el sitio de SENCE.</td><td>Herramienta separada; no es el anuncio de la Cadena.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>El SUE 2027 que sí está vigente</h2>
+  <p>El Decreto Exento N.º 406, firmado el 28 de diciembre de 2026 y publicado en el Diario Oficial N.º 44.637 del 31 de diciembre de 2026, fijó en <strong>$554.392</strong> el ingreso mínimo mensual del Subsidio Unificado de Empleo. El monto sube 4,8 % desde los $529.000 que regían en 2026. El decreto rige desde el 1 de enero de 2027 y se aplica solo a los subsidios postulados desde esa fecha; no modifica las condiciones de los beneficios ya otorgados.</p>
+  <ul>
+    <li><strong>1,25 ingresos mínimos mensuales:</strong> $692.990.</li>
+    <li><strong>2,25 ingresos mínimos mensuales:</strong> $1.247.382.</li>
+    <li><strong>Tope de renta bruta del Tramo A:</strong> $554.392.</li>
+    <li><strong>Aporte mínimo para el trabajador:</strong> $13.860, equivalente al 2,5 % del ingreso mínimo del subsidio.</li>
+    <li><strong>Aporte de la empresa en el primer año:</strong> 20 %. El aporte del trabajador es de 10 %. El decreto no cambió esos porcentajes.</li>
+  </ul>
+  <p>Para revisar requisitos y postular hay que usar los canales de SENCE y la Ventanilla Única Social. El SUE no es el plan nuevo: sus montos y reglas ya están publicados. Si tu duda es cuánto cuesta mantener a un trabajador, el costo laboral y contable lo revisa un <a href={CONTADOR}>contador para pyme</a>; aquí solo separamos los programas.</p>
+
+  <h2>El subsidio SENCE 2026: otro programa</h2>
+  <p>El subsidio a la contratación que SENCE administra en 2026 corresponde a convocatorias con requisitos, porcentajes y cupos propios. No es el plan anunciado en la Cadena ni el SUE. Si tienes una carpeta armada para el programa anterior, no la presentes como si fuera el nuevo apoyo 2027: cada convocatoria tiene su propia ventana, sus propios formularios y su propia fuente de financiamiento. Antes de gastar en asesorías, verifica el programa vigente en <a href={SENCE} rel="noopener">sence.gob.cl</a>.</p>
+  <p>Una empresa puede recibir el SUE por un trabajador si cumple sus requisitos y, además, postular a otros programas de SENCE cuando estén abiertos. Son beneficios independientes. Para evitar confusiones, guarda una hoja con el nombre exacto de cada programa, su norma y su fecha de postulación.</p>
+
+  <h2>Checklist para tu pyme cuando salgan las bases</h2>
+  <p>No hay nada que postular todavía. Lo que sí puedes dejar listo es la carpeta. Estos documentos no son requisitos oficiales del plan, porque no hay bases publicadas; son los antecedentes que suelen pedirse en programas de fomento del empleo.</p>
+  <h3>Empresa y representante</h3>
+  <ul>
+    <li>RUT de la empresa e inicio de actividades.</li>
+    <li>Poder o designación del representante legal que va a firmar la postulación.</li>
+    <li>ClaveÚnica del representante, correo institucional y teléfono de contacto.</li>
+  </ul>
+  <h3>Tributario y previsional</h3>
+  <ul>
+    <li>Últimas declaraciones de IVA (Formulario 29) y de renta (Formulario 22).</li>
+    <li>Certificado de cotizaciones previsionales al día o autorización para verificarlas.</li>
+    <li>Si tienes trabajadores: contratos, planilla de remuneraciones y pago de cotizaciones al día.</li>
+    <li>Ten a mano el RUT de los trabajadores que vas a contratar y la descripción del puesto.</li>
+  </ul>
+  <h3>SENCE y Ventanilla Única Social</h3>
+  <ul>
+    <li>Usuario y clave de SENCE de la empresa, o crea uno si no lo tienes.</li>
+    <li>Datos actualizados de la empresa en la Ventanilla Única Social.</li>
+    <li>Cuenta bancaria de la empresa a nombre del mismo RUT.</li>
+  </ul>
+  <h3>Seguimiento</h3>
+  <ul>
+    <li>Revisa el Diario Oficial y los sitios del Ministerio del Trabajo y de SENCE cuando anuncien las bases.</li>
+    <li>Lee el texto completo: requisitos, incompatibilidades, plazos, cupos y montos.</li>
+    <li>No pagues por «reservar un cupo». Un programa público no cobra por postular.</li>
+  </ul>
+
+  <h2>Cómo distinguir una comunicación oficial</h2>
+  <ul>
+    <li>El anuncio oficial está en los canales de Presidencia, Gobierno y Ministerio del Trabajo. Las bases deben aparecer publicadas en el Diario Oficial o en el sitio del organismo que administra el programa.</li>
+    <li>Desconfía de quien pida un porcentaje del subsidio o una transferencia anticipada para gestionarlo.</li>
+    <li>No compartas tu ClaveÚnica, la contraseña del SII ni tu clave de SENCE. Los trámites se hacen en los sitios oficiales con tu propia cuenta.</li>
+    <li>Si guardas datos de trabajadores, usa un archivo con acceso restringido y elimina lo que no necesites.</li>
+  </ul>
+  <p>La Sala Cuna Universal también anunciada en la Cadena es otro tema: su estado legal y lo que cambia para las pymes está en la guía de <a href={SALA_CUNA}>Sala Cuna Universal 2027</a>.</p>
+</Guia>

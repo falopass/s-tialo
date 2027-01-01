@@ -16,6 +16,8 @@ export interface Guia {
 }
 
 const HOY = { publicada: "2026-12-30", revisada: "2026-12-30" };
+const NUEVA = { publicada: "2027-01-01", revisada: "2027-01-01" };
+const REVISADA = { publicada: "2026-12-30", revisada: "2027-01-01" };
 
 export const guias: Guia[] = [
   {
@@ -52,7 +54,7 @@ export const guias: Guia[] = [
     descripcion: "Planes de contador para pymes en Chile, desde $19.990 más IVA al mes: qué incluye cada uno, qué se cobra aparte y en qué fechas vence el F29 en 2027.",
     og: "Planes mensuales comparados, lo que se cobra aparte y las fechas del F29 en 2027.",
     enlace: "Cuánto cobra un contador para una pyme",
-    ...HOY,
+    ...REVISADA,
   },
   {
     slug: "cuanto-cuesta-consulta-veterinaria-chile-2027",
@@ -70,7 +72,7 @@ export const guias: Guia[] = [
     descripcion: "Valor del metro cuadrado de construcción en Chile por material y terminaciones, la tabla oficial del MINVU para el permiso y lo que no trae el presupuesto.",
     og: "Precio de mercado por m², tabla oficial del MINVU y los gastos que el presupuesto no trae.",
     enlace: "Cuánto cuesta construir una casa por m²",
-    ...HOY,
+    ...REVISADA,
   },
   {
     slug: "licencia-de-conducir-clase-b-precio-chile-2027",
@@ -80,6 +82,33 @@ export const guias: Guia[] = [
     og: "Derecho municipal por comuna, precio del curso de manejo, requisitos y exámenes.",
     enlace: "Precio de la licencia de conducir clase B",
     ...HOY,
+  },
+  {
+    slug: "decreto-68-oguc-2027-construccion-chile",
+    nombre: "Decreto 68 de la OGUC: qué cambia al construir en 2027",
+    seo: "Decreto 68 OGUC 2027: densidad y estacionamientos | Sitiazo",
+    descripcion: "Densidad de 2,8 y 1,4 habitantes por vivienda, rebaja de estacionamientos hasta 50 % y conjuntos armónicos desde 2.500 m²: guía práctica del D.S. 68.",
+    og: "D.S. 68/2026: densidad 2,8 y 1,4, estacionamientos hasta 50 % menos y conjuntos armónicos.",
+    enlace: "Decreto 68 de la OGUC: densidad y estacionamientos",
+    ...NUEVA,
+  },
+  {
+    slug: "subsidio-contratacion-2027-pymes-chile",
+    nombre: "Subsidio a la contratación 2027 para pymes: qué se sabe",
+    seo: "Subsidio contratación 2027 pymes: qué se sabe | Sitiazo",
+    descripcion: "Qué se sabe del anuncio de la Cadena Nacional del 31 de diciembre: sobre US$ 500 millones en 2027, sin bases ni montos. Diferencias con el SUE y checklist.",
+    og: "Anuncio de la Cadena: sobre US$ 500 millones en 2027. Sin bases ni montos aún; checklist para tu pyme.",
+    enlace: "Subsidio a la contratación 2027: qué hay y qué falta",
+    ...NUEVA,
+  },
+  {
+    slug: "sala-cuna-universal-2027-pymes",
+    nombre: "Sala Cuna Universal 2027: qué cambia para las pymes",
+    seo: "Sala Cuna Universal 2027 para pymes: qué cambia | Sitiazo",
+    descripcion: "Estado legal al 1 de enero de 2027, qué cambia con el umbral de 20 trabajadoras, cotización de 0,30 % compensada y gradualidad de 4 años.",
+    og: "Despachada y con visto bueno del TC, aún sin publicación. Umbral, cotización 0,30 % y gradualidad.",
+    enlace: "Sala Cuna Universal 2027: qué cambia para tu pyme",
+    ...NUEVA,
   },
 ];
 
